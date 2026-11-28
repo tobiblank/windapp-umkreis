@@ -274,7 +274,9 @@ pruefe($am['det']['geht'] && $am['det']['windlage'] === 'West', 'Ammersee morgen
 pruefe(in_array($am['spot'], ['stegen', 'herrsching'], true), "Ammersee morgen: bester Spot Stegen oder Herrsching (ist {$am['spot']})");
 $eching = array_values(array_filter($am['alle'], fn($s) => $s['spot'] === 'eching'))[0];
 pruefe(!$eching['det']['geht'] && $eching['det']['grund'] === 'Richtung passt nicht', 'Eching morgen: Richtung passt nicht');
-pruefe(abs($am['ens']['chance'] - 36 / 51) < 1e-9, sprintf('Ammersee morgen: 36 von 51 Läufen (ist %.3f)', $am['ens']['chance']));
+// Seit 28.11.2026 ans Modellmittel angeglichen: Modelle im Ersatz 0,95-1,15 (Mittel 1,05), Ensemble 0,7-1,3 (Mittel 1,0),
+// also jeder Lauf mal 1,05; ab 14 kn statt 36 jetzt 39 Laeufe (16 x f x 1,05 >= 14 ab Lauf 12)
+pruefe(abs($am['ens']['chance'] - 39 / 51) < 1e-9, sprintf('Ammersee morgen: 39 von 51 Läufen, angeglichen (ist %.3f)', $am['ens']['chance']));
 pruefe(!$rl[1]['tage'][$uebermorgen]['det']['geht'], 'Ammersee übermorgen: geht nicht');
 
 $nah = rangliste($regionen, $stand, $kite, $inning, 100, [$morgen]);
@@ -369,6 +371,31 @@ $kat['regionen'][2]['windlagen'][0]['druck'][0]['plus'] = 'gibtsnicht';
 unset($kat['regionen'][3]['windlagen'][0]['staerke']);
 $kat['regionen'][0]['spots'][1]['windlagen'][0]['zeit'] = [10, 12];
 pruefe(count(regionen_pruefen($kat)) === 3, 'Prüfung: unbekannter Druckpunkt, Regel ohne Stärke, zeit ohne Regel');
+
+echo "Ensemble angleichen\n";
+// Seit 28.11.2026: Modellmittel bestimmt die Hoehe, das Ensemble die Streuung (Fall Viana do Castelo)
+$vhX = ['2026-11-29' => [10 => ['kn' => 12.0], 11 => ['kn' => 12.0], 12 => ['kn' => 1.0]]];
+$ensX = [];
+foreach ([15.0, 16.0, 17.0, 18.0] as $i => $k) {
+    foreach ([10, 11] as $st) {
+        $ensX["_m$i"]['2026-11-29'][$st] = ['kn' => $k, 'richtung' => 0.0, 'wolken' => null];
+    }
+    $ensX["_m$i"]['2026-11-29'][12] = ['kn' => 1.0 + $i * 0.2, 'richtung' => 0.0, 'wolken' => null];   // Mittel 1,3
+    $ensX["_m$i"]['2026-11-29'][13] = ['kn' => $k, 'richtung' => 0.0, 'wolken' => null];             // ohne Modellmittel
+}
+$angX = ensemble_angleichen($ensX, $vhX);
+$knX = array_map(fn($l) => $l['2026-11-29'][10]['kn'], $angX);
+pruefe(abs(array_sum($knX) / 4 - 12.0) < 1e-9 && abs(max($knX) / min($knX) - 18 / 15) < 1e-9 && max($knX) < 14,
+       'Mittel = Modellmittel, Streuung anteilig, kein Lauf mehr ab 14 kn');
+pruefe(abs($angX['_m0']['2026-11-29'][12]['kn'] - 0.7) < 1e-9 && $angX['_m0']['2026-11-29'][13]['kn'] === 15.0
+       && $angX['_m0']['2026-11-29'][10]['richtung'] === 0.0, 'unter 2 kn verschoben, ohne Modellmittel roh, Richtung bleibt');
+$vhY = ['2026-11-29' => [10 => ['kn' => 40.0]]];
+pruefe(abs(ensemble_angleichen($ensX, $vhY)['_m0']['2026-11-29'][10]['kn'] - 15.0 * ENS_FAKTOR_MAX) < 1e-9
+       && ensemble_angleichen($ensX, []) === $ensX, 'Faktor begrenzt; ohne Vorhersage unverändert');
+$fx = [10, 12];
+$chX = ensemble_chance($angX, '2026-11-29', $fx, ['min' => 14], [['name' => 'alle', 'sektor' => [0, 360]]], null);
+$chRoh = ensemble_chance($ensX, '2026-11-29', $fx, ['min' => 14], [['name' => 'alle', 'sektor' => [0, 360]]], null);
+pruefe($chRoh['chance'] == 1.0 && $chX['chance'] == 0.0, 'Chance: roh 100 %, angeglichen 0 %');
 
 echo "Sortierung\n";
 $heuteT = gmdate('Y-m-d');
