@@ -166,9 +166,12 @@ if ($pfad === '/v1/timeseries/historical/snowgrid_cl-v2-1d-1km') {
 }
 // Lageberichte (seit 8.11.2026)
 $jetztTs = time();
-$gueltig = ['startTime' => gmdate('Y-m-d\TH:i:s\Z', $jetztTs - 86400), 'endTime' => gmdate('Y-m-d\TH:i:s\Z', $jetztTs + 2 * 86400)];
+// Gueltigkeit an heute 6 Uhr UTC statt an die Uhr gebunden (seit 28.11.2026): sonst deckte der
+// Bericht abends einen Tag mehr ab, und die Seitentests schlugen ab etwa 17 Uhr fehl
+$basisTs = strtotime(gmdate('Y-m-d', $jetztTs) . ' 06:00 UTC');
+$gueltig = ['startTime' => gmdate('Y-m-d\TH:i:s\Z', $basisTs - 86400), 'endTime' => gmdate('Y-m-d\TH:i:s\Z', $basisTs + 2 * 86400)];
 // Tendenz (seit 28.11.2026): gilt fuer den Tag nach dem Bericht
-$tendenzZeit = ['startTime' => $gueltig['endTime'], 'endTime' => gmdate('Y-m-d\TH:i:s\Z', $jetztTs + 3 * 86400)];
+$tendenzZeit = ['startTime' => $gueltig['endTime'], 'endTime' => gmdate('Y-m-d\TH:i:s\Z', $basisTs + 3 * 86400)];
 if ($pfad === '/api/bulletin/caaml/de/json') {
     header('Content-Type: application/json');
     echo json_encode(['bulletins' => [[

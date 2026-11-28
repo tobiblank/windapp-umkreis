@@ -221,7 +221,7 @@ function stunden_svg(array $st, array $sport, float $ymax, bool $modellHinweis =
         }
     }
     if ($obenP) {
-        $o[] = '<polygon class="s-spanne" points="' . implode(' ', array_merge($obenP, array_reverse($untenP))) . '"><title>Ensemble: 80 % der Läufe liegen in diesem Band</title></polygon>';
+        $o[] = '<polygon class="s-spanne" points="' . implode(' ', array_merge($obenP, array_reverse($untenP))) . '"><title>Ensemble: 80 % der Läufe liegen in diesem Band (auf das Modellmittel angeglichen)</title></polygon>';
     }
     // Linien je Modell, Boeen, Mittel
     $linie = function (callable $wert, string $klasse, string $titel) use ($st, $xm, $y, $r): string {
@@ -494,7 +494,7 @@ function abschnitt(array $r, ?array $st, array $sport, float $ymax, string $tag,
     $kalLeg = $fr !== null && !empty($fr['stunden']);
     $o .= '<details class="klein leise legende-auf"><summary>Was zeigt das Diagramm?</summary><p>Wind: '
         . ($kalLeg ? 'blaue Linie = kalibrierter Wind (Vorhersage oben), weiße = Modellmittel' : 'dicke Linie = Modellmittel')
-        . ', dünne = einzelne Modelle, orange gestrichelt = Böen (Modellmittel), Band = 80 % der Ensemble-Läufe, grün gestrichelt = Windfenster, Pfeile = wohin der Wind weht. '
+        . ', dünne = einzelne Modelle, orange gestrichelt = Böen (Modellmittel), Band = 80 % der Ensemble-Läufe (auf das Modellmittel angeglichen), grün gestrichelt = Windfenster, Pfeile = wohin der Wind weht. '
         . ($kalLeg ? 'Grüne Balken = Stunde fahrbar nach dem kalibrierten Wind, % = Anteil der Ensemble-Läufe, die sie fahrbar sehen (Modell, nicht kalibriert).'
           : 'Grüne Balken = Stunde fahrbar, % = Anteil der Ensemble-Läufe, die sie fahrbar sehen' . ($fr !== null ? ' (beides Modell, nicht kalibriert).' : '.'))
         . ' Darunter Wetter und Lufttemperatur je Stunde (Modellmittel)</p></details>';

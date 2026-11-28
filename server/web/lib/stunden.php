@@ -45,7 +45,7 @@ function region_stunden(array $region, array $daten, array $sport, string $tag, 
     $vh = vorhersage_stunden($daten['vorhersage'], $tz);
     $ws = welle_stunden($daten['welle'] ?? null, $tz);
     $wd = welle_details($daten['welle'] ?? null, $tz);
-    $ens = ensemble_stunden($daten['ensemble'] ?? null, $tz);
+    $ens = ensemble_angleichen(ensemble_stunden($daten['ensemble'] ?? null, $tz), $vh);
     [$vh, $ens] = regel_daten_einmischen($region, $daten, $tz, $vh, $ens);
     $ens = ensemble_welle_einmischen($ens, $ws, $sport, ($region['typ'] ?? '') === 'meer');
 

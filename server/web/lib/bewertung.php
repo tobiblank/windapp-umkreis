@@ -1039,6 +1039,65 @@ function lauf_mittel(array $lauf): float
     return $v ? array_sum($v) / count($v) : 0.0;
 }
 
+// Ensemble ans Modellmittel angleichen (seit 28.11.2026), Grenzen des Faktors je Stunde
+const ENS_FAKTOR_MIN = 0.5;
+const ENS_FAKTOR_MAX = 2.0;
+const ENS_FAKTOR_AB_KN = 2.0;   // darunter wird verschoben statt multipliziert
+
+/**
+ * Ensemble ans Modellmittel angleichen (seit 28.11.2026). Anlass: Viana do
+ * Castelo zeigte fuer den 29.11.2026 "zu wenig Wind" (Modellmittel rund 12 kn,
+ * alle fuenf Modelle 8-15 kn) und zugleich 100 % Chance, weil 80 % der
+ * Ensemble-Laeufe bei 14-19 kn lagen. Das ECMWF-Ensemble rechnet mit 0,25 Grad
+ * (rund 25 km); seine Gitterzelle liegt an Kuesten und in Bergen oft anders als
+ * die der feineren Modelle (Vermutung, nicht an den Rohdaten geprueft).
+ * Jetzt bestimmt das Modellmittel die Hoehe, das Ensemble nur die Streuung:
+ * je Stunde werden alle Laeufe mit Modellmittel / Ensemble-Mittel
+ * multipliziert (Grenzen ENS_FAKTOR_MIN..MAX; bei Ensemble-Mittel unter
+ * ENS_FAKTOR_AB_KN um die Differenz verschoben). Stunden ohne Modellmittel
+ * bleiben roh. Richtung und Bewoelkung bleiben.
+ * $vh: Stundenwerte aus vorhersage_stunden() (ohne Regel-Einmischung).
+ */
+function ensemble_angleichen(array $ens, array $vh): array
+{
+    if (!$ens || !$vh) {
+        return $ens;
+    }
+    $summe = [];
+    foreach ($ens as $proTag) {
+        foreach ($proTag as $t => $proStunde) {
+            foreach ($proStunde as $s => $e) {
+                $summe[$t][$s][0] = ($summe[$t][$s][0] ?? 0.0) + $e['kn'];
+                $summe[$t][$s][1] = ($summe[$t][$s][1] ?? 0) + 1;
+            }
+        }
+    }
+    $anpassung = [];   // [tag][stunde] => ['f' => faktor] oder ['d' => differenz]
+    foreach ($summe as $t => $proStunde) {
+        foreach ($proStunde as $s => [$sum, $n]) {
+            if (!isset($vh[$t][$s]['kn'])) {
+                continue;
+            }
+            $mittel = $sum / $n;
+            $ziel = (float)$vh[$t][$s]['kn'];
+            $anpassung[$t][$s] = $mittel >= ENS_FAKTOR_AB_KN
+                ? ['f' => max(ENS_FAKTOR_MIN, min(ENS_FAKTOR_MAX, $ziel / $mittel))]
+                : ['d' => $ziel - $mittel];
+        }
+    }
+    foreach ($ens as $lid => $proTag) {
+        foreach ($proTag as $t => $proStunde) {
+            foreach ($proStunde as $s => $e) {
+                $a = $anpassung[$t][$s] ?? null;
+                if ($a !== null) {
+                    $ens[$lid][$t][$s]['kn'] = isset($a['f']) ? $e['kn'] * $a['f'] : max(0.0, $e['kn'] + $a['d']);
+                }
+            }
+        }
+    }
+    return $ens;
+}
+
 /**
  * Chance aus dem Ensemble: Anteil der Laeufe, an denen der Tag geht.
  * Nur Laeufe mit Werten fuer alle Fensterstunden zaehlen (bei Wave-Sportarten
@@ -1094,7 +1153,7 @@ function region_bewerten(array $region, array $daten, array $sport, array $tage,
     $ws = welle_stunden($daten['welle'] ?? null, $tz);
     $wd = welle_details($daten['welle'] ?? null, $tz);
     $wt = wasser_stunden($daten['wasser'] ?? null, $tz);
-    $ens = ensemble_stunden($daten['ensemble'] ?? null, $tz);
+    $ens = ensemble_angleichen(ensemble_stunden($daten['ensemble'] ?? null, $tz), $vh);
     [$vh, $ens] = regel_daten_einmischen($region, $daten, $tz, $vh, $ens);
     $meer = ($region['typ'] ?? '') === 'meer';
     $ens = ensemble_welle_einmischen($ens, $ws, $sport, $meer);
@@ -2062,6 +2121,9 @@ function verlauf_rechnen(array $regionen, string $dataDir, array $stand, array $
                 if ($fehlt) {
                     continue;
                 }
+                // Modellmittel aus derselben Zeit, damit die fruehere Chance genauso
+                // angeglichen wird wie die jetzige (seit 28.11.2026); ohne bleibt sie roh
+                $daten['vorhersage'] = begleitdaten($dataDir, 'vorhersage', $kopf['ts'], $merk, $jetzt->getTimestamp())[$id] ?? null;
                 foreach (region_bewerten($region, $daten, $sport, $tage, $jetzt) as $tag => $t) {
                     if ($t['ens'] !== null) {
                         $out[$id][$tag] ??= [];
@@ -2089,13 +2151,14 @@ function verlauf_mit_cache(array $regionen, string $dataDir, ?string $cacheDir, 
 {
     $jetzt ??= new DateTimeImmutable('now');
     $dateien = [];
-    foreach (['ensemble', 'druck_ensemble', 'hoehe_ensemble'] as $q) {
+    foreach (['ensemble', 'druck_ensemble', 'hoehe_ensemble', 'vorhersage'] as $q) {
         foreach (ndjson_dateien($dataDir, $q, VERLAUF_SUCHTAGE, $jetzt->getTimestamp()) as $f) {
             $dateien[] = basename($f) . ':' . @filesize($f);
         }
     }
+    // Aenderungszeit dieser Datei: nach einem Deploy mit neuer Rechnung neu (seit 28.11.2026)
     $key = md5(json_encode([$sport, $tage, $jetzt->format('Y-m-d H'), $dateien, $stand['_ts']['ensemble'] ?? [],
-                            $katalogDatei !== '' ? @filemtime($katalogDatei) : null, VERLAUF_FRUEHER]));
+                            $katalogDatei !== '' ? @filemtime($katalogDatei) : null, VERLAUF_FRUEHER, @filemtime(__FILE__)]));
     $datei = $cacheDir !== null ? "$cacheDir/verlauf-$key.json" : null;
     if ($datei !== null && is_file($datei)) {
         $v = json_decode((string)@file_get_contents($datei), true);

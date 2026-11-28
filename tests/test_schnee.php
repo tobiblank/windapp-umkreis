@@ -81,6 +81,7 @@ pruefe($lt[0]['tendenz'] === [['typ' => 'steady', 'wortlaut' => '', 'von' => '20
        && $lt[1]['tendenz'] === [['typ' => null, 'wortlaut' => 'Die Gefahr nimmt langsam ab.', 'von' => '2026-11-28T16:00:00Z', 'bis' => '2026-11-29T16:00:00Z']]
        && $xmlT[0]['tendenz'][0]['typ'] === 'increasing' && $real[0]['tendenz'][0]['wortlaut'] === 'No change for the time being.',
        'Tendenz: tendencyType aus JSON und XML; ohne Typ der Kommentar im Wortlaut (SLF: 24 h nach dem Bericht)');
+$um9 = (new DateTimeImmutable('2026-11-28 09:00', new DateTimeZone('Europe/Rome')))->getTimestamp();   // fester Zeitpunkt, sonst haengt der Test an der Uhr (vor dem ersten Gebrauch)
 $regS = ['warndienst' => 'slf', 'zeitzone' => 'Europe/Zurich', 'eaws' => ['CH-7111']];
 $tS = lawine_tendenz($regS, ['slf' => ['bulletins' => $lt, 'ts' => '2026-11-28T07:30:00Z']], '2026-11-29', $um9);
 pruefe($tS && $tS['typ'] === null && $tS['pfeil'] === '' && $tS['wortlaut'] === 'Die Gefahr nimmt langsam ab.'
@@ -88,7 +89,6 @@ pruefe($tS && $tS['typ'] === null && $tS['pfeil'] === '' && $tS['wortlaut'] === 
        'SLF: Tendenz für morgen als Kommentar im Wortlaut, ohne Pfeil');
 $regT = ['warndienst' => 'euregio', 'zeitzone' => 'Europe/Rome', 'eaws' => ['IT-32-BZ-08']];
 $lagenT = ['euregio' => ['bulletins' => $lt, 'ts' => '2026-11-28T07:30:00Z']];
-$um9 = (new DateTimeImmutable('2026-11-28 09:00', new DateTimeZone('Europe/Rome')))->getTimestamp();
 $tT = lawine_tendenz($regT, $lagenT, '2026-11-29', $um9);
 pruefe($tT && $tT['text'] === '→ gleichbleibend' && $tT['pfeil'] === '→' && lawine_tendenz($regT, $lagenT, '2026-11-30', $um9) === null
        && lawine_lage($regT, $lagenT, '2026-11-29', $um9) === null, 'Tendenz für morgen aus dem Bericht von heute, übermorgen keine');
@@ -468,7 +468,10 @@ pruefe(preg_match('#<svg class="landkarte-bild".*?</svg>#s', $html, $mKarte) ===
        && !str_contains($html, 'Lawinenwarnstufe ab 3 (orange)'), 'Karte: kein Lawinenzeichen (seit 25.11.2026)');
 preg_match_all('#title="(Schneehöhe [^"]*)"><span class="k">Höhe</span> ([^<]*)<#u', $html, $mH, PREG_SET_ORDER);
 $hoehen = array_map(fn($m) => $m[2], $mH);
-pruefe(count($hoehen) >= 6 && $hoehen[0] === '26 cm' && $hoehen[1] === '≈ 26 cm' && str_contains($mH[1][1], 'ohne Setzen und Schmelzen')
+// Abends ist heute "vorbei" und zeigt keine Hoehe (seit 28.11.2026 im Test beruecksichtigt): dann beginnt es mit morgen
+$heuteVorbei = str_contains($html, 'title="Für heute ist das Tourenfenster vorbei"');
+pruefe(count($hoehen) >= ($heuteVorbei ? 5 : 6) && ($heuteVorbei ? $hoehen[0] === '≈ 26 cm' && str_contains($mH[0][1], 'heute 26 cm (gemessen)')
+                                                    : $hoehen[0] === '26 cm' && $hoehen[1] === '≈ 26 cm') && str_contains($mH[1][1], 'ohne Setzen und Schmelzen')
        && (bool)array_filter($mH, fn($m) => preg_match('#^Schneehöhe am \d+\.\d+\. 18 cm \(Modell SNOWGRID\) plus (\d+) cm#u', $m[1], $g) && $m[2] === '≈ ' . (18 + (int)$g[1]) . ' cm'),
        'Kacheln: Höhe heute gemessen, danach ≈ plus Neuschnee; SNOWGRID vom Vortag plus Neuschnee seitdem');
 pruefe(preg_match('#<details class="karte klein hinweise"><summary><b>Hinweise:</b> Lawinenlage ohne Gewähr · Höhe ab morgen geschätzt</summary>\s*<p class="haftung"><b>Lawinen:</b>.*?<p class="hs-hinweis"><b>Höhe:</b>.*?</details>#su', $html) === 1,
