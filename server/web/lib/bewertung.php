@@ -54,7 +54,7 @@ const SPORTARTEN = [
     'kite_directional' => ['name' => 'Kite Directional', 'gruppe' => 'kite', 'min' => 14, 'ammerseewind' => 'directional'],
     'kite_twintip'     => ['name' => 'Kite Twintip', 'gruppe' => 'kite', 'min' => 14, 'ammerseewind' => 'twintip'],
     'kitefoil'         => ['name' => 'Kitefoil', 'gruppe' => 'kite', 'min' => 11, 'ammerseewind' => 'kitefoil'],
-    'wingfoil'         => ['name' => 'Wingfoil', 'gruppe' => 'wing', 'min' => 16, 'ammerseewind' => 'wing'],
+    'wingfoil'         => ['name' => 'Wingfoil', 'gruppe' => 'wing', 'min' => 11, 'ammerseewind' => 'wing'], // seit 30.11.2026 wie ammerseewind.de (vorher 16)
     'windsurf'         => ['name' => 'Windsurf', 'gruppe' => 'windsurf', 'min' => 17, 'ammerseewind' => 'windsurf'],
     'windsurf_foil'    => ['name' => 'Windsurf Foil', 'gruppe' => 'windsurf', 'min' => 12, 'ammerseewind' => 'windsurffoil'],
     // Seit 7.11.2026: Wave-Varianten mit Mindestwelle, Wellenreiten ohne Mindestwind (Faustwerte, nicht kalibriert)
