@@ -371,7 +371,8 @@ function lawine_abzeichen(?array $lage, string $wort = 'LWS'): string
     }
     $s = $lage['stufe'];
     $w = lawine_warnung($lage);
-    return '<span class="lw lw' . $s . ($w ? ' ' . $w['klasse'] : '') . '" title="' . h('Lawinenwarnstufe (Gefahrenstufe des Warndiensts): ' . lawine_stufen_text($lage['teile']) . ($w ? '. ' . $w['text'] : '')) . '">'
+    $alt = !empty($lage['abgelaufen']) ? '. Bericht abgelaufen (' . lawine_zeit_text($lage['bis'], new DateTimeZone('Europe/Berlin')) . '), der neue ist noch nicht abgerufen' : '';
+    return '<span class="lw lw' . $s . ($w ? ' ' . $w['klasse'] : '') . ($alt ? ' lw-abgelaufen' : '') . '" title="' . h('Lawinenwarnstufe (Gefahrenstufe des Warndiensts): ' . lawine_stufen_text($lage['teile']) . ($w ? '. ' . $w['text'] : '') . $alt) . '">'
          . ($w ? '<span class="warn" aria-label="Warnung">⚠&#xFE0E;</span> ' : '') . h($wort) . ' ' . ($s ?: '–') . '</span>';
 }
 
