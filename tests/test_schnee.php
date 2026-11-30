@@ -396,9 +396,12 @@ $bNeu = ['id' => 'neu', 'veroeffentlicht' => '2026-01-15T16:00:00Z', 'von' => '2
 $bNeu['stufen'][0]['stufe'] = 1;
 $nurAlt = [$sR['schnee-b']['warndienst'] => ['ts' => 'x', 'bulletins' => [$bAlt]]];
 $beide = [$sR['schnee-b']['warndienst'] => ['ts' => 'x', 'bulletins' => [$bAlt, $bNeu]]];
-pruefe(lawine_lage($sR['schnee-b'], $nurAlt, '2026-01-15', $um('10:00'))['stufe'] === 3 && lawine_lage($sR['schnee-b'], $nurAlt, '2026-01-15', $um('18:00')) === null
-       && lawine_lage($sR['schnee-b'], $beide, '2026-01-15', $um('18:00'))['stufe'] === 1 && lawine_lage($sR['schnee-b'], $nurAlt, '2026-01-15', $um('10:00') + 2 * 86400) !== null,
-       'heute nach 17 Uhr: abgelaufener Bericht gilt nicht mehr, der neue schon; andere Tage weiter um 12 Uhr');
+$l18 = lawine_lage($sR['schnee-b'], $nurAlt, '2026-01-15', $um('18:00'));
+pruefe(lawine_lage($sR['schnee-b'], $nurAlt, '2026-01-15', $um('10:00'))['stufe'] === 3 && !lawine_lage($sR['schnee-b'], $nurAlt, '2026-01-15', $um('10:00'))['abgelaufen']
+       && $l18['stufe'] === 3 && $l18['abgelaufen'] && str_contains(lawine_gueltig_text($l18, $tzR, $um('18:00')), 'galt bis heute 17:00, der neue Bericht ist noch nicht abgerufen')
+       && lawine_lage($sR['schnee-b'], $beide, '2026-01-15', $um('18:00'))['stufe'] === 1 && !lawine_lage($sR['schnee-b'], $beide, '2026-01-15', $um('18:00'))['abgelaufen']
+       && lawine_lage($sR['schnee-b'], $nurAlt, '2026-01-15', $um('10:00') + 2 * 86400) !== null,
+       'heute nach 17 Uhr: der neue Bericht, solange er fehlt der von 12 Uhr als abgelaufen (seit 30.11.2026); andere Tage weiter um 12 Uhr');
 $jetzt0 = time();
 pruefe(lawine_stoerung(null)['stand'] === '' && lawine_stoerung(['ts' => gmdate('Y-m-d\TH:i:s\Z', $jetzt0 - 3600), 'bulletins' => [], 'versuch_ok' => true], $jetzt0) === null
        && str_contains(lawine_stoerung(['ts' => gmdate('Y-m-d\TH:i:s\Z', $jetzt0 - 3600), 'bulletins' => [], 'versuch_ok' => false], $jetzt0)['text'], 'fehlgeschlagen')

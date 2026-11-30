@@ -405,6 +405,7 @@ a.tag:active { filter: brightness(.94); }
 .lw.lw-leer { background: transparent; color: var(--leise); border-color: var(--linie); font-weight: 400; }
 .lw.lw-tendenz { background: transparent; color: var(--text); border: 1px dashed var(--leise); font-weight: 400; } /* Tendenz: bewusst kein EAWS-Farbabzeichen (seit 28.11.2026) */
 .lw.lw-platz { visibility: hidden; }
+.lw.lw-abgelaufen { outline: 1px dashed var(--leise); outline-offset: 2px; } /* Bericht von heute abgelaufen, neuer noch nicht abgerufen (seit 30.11.2026) */
 .tendenz-wortlaut { font-style: italic; } /* SLF: Tendenz nur als Kommentar, im Wortlaut (seit 28.11.2026) */
 /* Lawinen-Warnzeichen (seit 10.11.2026): Dreieck ab Stufe 3, Tag rot umrandet ab Stufe 4; Platz bleibt */
 .lw .warn { font-size: .95em; }

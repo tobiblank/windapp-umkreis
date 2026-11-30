@@ -344,37 +344,21 @@ function lawine_lage(array $region, array $lagen, string $tag, ?int $jetzt = nul
     }
     $jetzt ??= time();
     $tz = new DateTimeZone($region['zeitzone']);
-    $mittag = (new DateTimeImmutable("$tag 12:00", $tz))->getTimestamp();
-    if ($tag === (new DateTimeImmutable('@' . $jetzt))->setTimezone($tz)->format('Y-m-d')) {
-        $mittag = max($mittag, $jetzt);
-    }
-    $eaws = $region['eaws'] ?? [];
-    $namen = $region['eaws_namen'] ?? [];
-    $treffer = [];
-    foreach ($lage['bulletins'] as $b) {
-        $von = strtotime($b['von']);
-        $bis = strtotime($b['bis']);
-        if ($von === false || $bis === false || $mittag < $von || $mittag >= $bis) {
-            continue;
-        }
-        $passt = array_values(array_filter($b['regionen'], function ($r) use ($eaws, $namen) {
-            if ($eaws) {
-                return lawine_praefix($r[0], $eaws);
-            }
-            foreach ($namen as $n) {
-                if ($n !== '' && mb_stripos($r[1], $n) !== false) {
-                    return true;
-                }
-            }
-            return false;
-        }));
-        if ($passt) {
-            $treffer[] = [$b, $passt];
-        }
+    $mittag12 = (new DateTimeImmutable("$tag 12:00", $tz))->getTimestamp();
+    $istHeute = $tag === (new DateTimeImmutable('@' . $jetzt))->setTimezone($tz)->format('Y-m-d');
+    $treffer = lawine_treffer($region, $lage['bulletins'], $istHeute ? max($mittag12, $jetzt) : $mittag12);
+    // Seit 30.11.2026: Heute nach Ablauf des Berichts (meist 17 Uhr), solange der neue noch nicht
+    // abgerufen ist, der Bericht von 12 Uhr, als abgelaufen gekennzeichnet. Vorher stand dann
+    // "kein Bericht", und die Tendenz fuer morgen fehlte auch (Hinweis Tobias).
+    $abgelaufen = false;
+    if (!$treffer && $istHeute && $jetzt > $mittag12) {
+        $treffer = lawine_treffer($region, $lage['bulletins'], $mittag12);
+        $abgelaufen = (bool)$treffer;
     }
     if (!$treffer) {
         return null;
     }
+    $eaws = $region['eaws'] ?? [];
     // Neueste Ausgabe zuerst; bei gleicher Ausgabe der Bericht mit der hoechsten Stufe
     usort($treffer, fn($a, $b) => [$b[0]['veroeffentlicht'], lawine_max($b[0])] <=> [$a[0]['veroeffentlicht'], lawine_max($a[0])]);
     $neu = $treffer[0][0]['veroeffentlicht'];
@@ -396,7 +380,38 @@ function lawine_lage(array $region, array $lagen, string $tag, ?int $jetzt = nul
         'ueber_namen'     => !$eaws,
         'abgerufen'       => (string)($lage['ts'] ?? ''),
         'tendenz'         => $b['tendenz'] ?? [],
+        'abgelaufen'      => $abgelaufen,
     ];
+}
+
+/** Berichtsteile, die zum Zeitpunkt $mittag gelten und die Region betreffen: [[bericht, [regionen]], ...] */
+function lawine_treffer(array $region, array $bulletins, int $mittag): array
+{
+    $eaws = $region['eaws'] ?? [];
+    $namen = $region['eaws_namen'] ?? [];
+    $treffer = [];
+    foreach ($bulletins as $b) {
+        $von = strtotime($b['von']);
+        $bis = strtotime($b['bis']);
+        if ($von === false || $bis === false || $mittag < $von || $mittag >= $bis) {
+            continue;
+        }
+        $passt = array_values(array_filter($b['regionen'], function ($r) use ($eaws, $namen) {
+            if ($eaws) {
+                return lawine_praefix($r[0], $eaws);
+            }
+            foreach ($namen as $n) {
+                if ($n !== '' && mb_stripos($r[1], $n) !== false) {
+                    return true;
+                }
+            }
+            return false;
+        }));
+        if ($passt) {
+            $treffer[] = [$b, $passt];
+        }
+    }
+    return $treffer;
 }
 
 /**
@@ -621,7 +636,8 @@ function lawine_gueltig_text(array $lage, DateTimeZone $tz, ?int $jetzt = null):
     $aus = lawine_zeit_text($lage['veroeffentlicht'] ?? '', $tz, $jetzt);
     $bis = lawine_zeit_text($lage['bis'] ?? '', $tz, $jetzt);
     $ab = lawine_zeit_text($lage['abgerufen'] ?? '', $tz, $jetzt);
-    return implode(', ', array_filter([$aus !== '' ? "ausgegeben $aus" : '', $bis !== '' ? "gültig bis $bis" : '', $ab !== '' ? "abgerufen $ab" : '']));
+    $gilt = !empty($lage['abgelaufen']) ? "galt bis $bis, der neue Bericht ist noch nicht abgerufen" : "gültig bis $bis";
+    return implode(', ', array_filter([$aus !== '' ? "ausgegeben $aus" : '', $bis !== '' ? $gilt : '', $ab !== '' ? "abgerufen $ab" : '']));
 }
 
 /**
