@@ -2002,9 +2002,17 @@ function ensemble_fingerabdruck(array $e): string
  * Begleitdaten (druck_ensemble, hoehe_ensemble) zu einem frueheren Ensemble-Abruf:
  * je Druckpunkt bzw. Region der Eintrag mit dem naechsten ts, hoechstens
  * VERLAUF_BEGLEIT_MIN entfernt. Rueckgabe [id => eintrag].
- * $merk haelt den Kopf-Index und die zuletzt entpackte Zeile je Quelle.
+ * $merk haelt den Kopf-Index und die zuletzt geoeffnete Zeile je Quelle.
+ *
+ * $nur (seit 3.12.2026): nur diese ids suchen und entpacken. Vorher lieferte jeder
+ * Aufruf alle Regionen der Zeit, obwohl verlauf_rechnen() nur eine brauchte; bei
+ * 'vorhersage' (seit 28.11.2026) hiess das je Region und frueherem Lauf alle
+ * Zeilen neu entpacken (Datei gzdecode + json_decode). Verlauf_s stieg dadurch
+ * auf dem Server von rund 3,5 s auf 28-34 s je Sportart und Stunde.
+ * Aus der Zeile werden die Eintraege einzeln entpackt (payload_teile) und fuer
+ * diese Zeile gemerkt; hoechstens so viel Speicher wie vorher die ganze Zeile.
  */
-function begleitdaten(string $dataDir, string $q, string $ts, array &$merk, int $jetzt): array
+function begleitdaten(string $dataDir, string $q, string $ts, array &$merk, int $jetzt, ?array $nur = null): array
 {
     if (!isset($merk[$q]['index'])) {
         $merk[$q]['index'] = [];
@@ -2026,6 +2034,9 @@ function begleitdaten(string $dataDir, string $q, string $ts, array &$merk, int 
             continue;
         }
         foreach ($k['regionen'] as $id) {
+            if ($nur !== null && !in_array($id, $nur, true)) {
+                continue;
+            }
             if (!isset($abstand[$id]) || $d < $abstand[$id]) {
                 $abstand[$id] = $d;
                 $wahl[$id] = $i;
@@ -2037,14 +2048,27 @@ function begleitdaten(string $dataDir, string $q, string $ts, array &$merk, int 
         $k = $merk[$q]['index'][$i];
         $schluessel = $k['datei'] . '#' . $k['nr'];
         if (($merk[$q]['zeile'] ?? null) !== $schluessel) {
-            $merk[$q]['daten'] = null;   // erst freigeben, dann die naechste Zeile entpacken
-            $zeilen = ndjson_zeilen($k['datei']);
+            // erst freigeben, dann die naechste Zeile oeffnen
+            $merk[$q]['teile'] = null;
+            $merk[$q]['eintraege'] = [];
+            $zeile = ndjson_zeilen($k['datei'])[$k['nr']] ?? '';
             $merk[$q]['zeile'] = $schluessel;
-            $merk[$q]['daten'] = json_decode($zeilen[$k['nr']] ?? 'null', true);
+            $merk[$q]['teile'] = payload_teile($zeile, count($k['regionen']));
+            if ($merk[$q]['teile'] === null) {
+                // Form passt nicht: ganze Zeile entpacken (wie vor dem 3.12.2026)
+                $merk[$q]['eintraege'] = json_decode($zeile, true)['payload'] ?? [];
+            }
+            unset($zeile);
         }
         $pos = array_search($id, $k['regionen'], true);
-        if ($pos !== false && isset($merk[$q]['daten']['payload'][$pos]['hourly'])) {
-            $ergebnis[$id] = $merk[$q]['daten']['payload'][$pos];
+        if ($pos === false) {
+            continue;
+        }
+        if (!array_key_exists($pos, $merk[$q]['eintraege']) && isset($merk[$q]['teile'][$pos])) {
+            $merk[$q]['eintraege'][$pos] = json_decode($merk[$q]['teile'][$pos], true);
+        }
+        if (isset($merk[$q]['eintraege'][$pos]['hourly'])) {
+            $ergebnis[$id] = $merk[$q]['eintraege'][$pos];
         }
     }
     return $ergebnis;
@@ -2109,13 +2133,14 @@ function verlauf_rechnen(array $regionen, string $dataDir, array $stand, array $
                           'druck_ensemble' => [], 'hoehe_ensemble' => null];
                 $fehlt = false;
                 if ($achsen) {
-                    $daten['druck_ensemble'] = begleitdaten($dataDir, 'druck_ensemble', $kopf['ts'], $merk, $jetzt->getTimestamp());
+                    $daten['druck_ensemble'] = begleitdaten($dataDir, 'druck_ensemble', $kopf['ts'], $merk, $jetzt->getTimestamp(),
+                                                               array_merge(...array_values($achsen)));
                     foreach ($achsen as [$plus, $minus]) {
                         $fehlt = $fehlt || !isset($daten['druck_ensemble'][$plus], $daten['druck_ensemble'][$minus]);
                     }
                 }
                 if (array_diff($hoehen, ['10m'])) {
-                    $daten['hoehe_ensemble'] = begleitdaten($dataDir, 'hoehe_ensemble', $kopf['ts'], $merk, $jetzt->getTimestamp())[$id] ?? null;
+                    $daten['hoehe_ensemble'] = begleitdaten($dataDir, 'hoehe_ensemble', $kopf['ts'], $merk, $jetzt->getTimestamp(), [$id])[$id] ?? null;
                     $fehlt = $fehlt || $daten['hoehe_ensemble'] === null;
                 }
                 if ($fehlt) {
@@ -2123,7 +2148,7 @@ function verlauf_rechnen(array $regionen, string $dataDir, array $stand, array $
                 }
                 // Modellmittel aus derselben Zeit, damit die fruehere Chance genauso
                 // angeglichen wird wie die jetzige (seit 28.11.2026); ohne bleibt sie roh
-                $daten['vorhersage'] = begleitdaten($dataDir, 'vorhersage', $kopf['ts'], $merk, $jetzt->getTimestamp())[$id] ?? null;
+                $daten['vorhersage'] = begleitdaten($dataDir, 'vorhersage', $kopf['ts'], $merk, $jetzt->getTimestamp(), [$id])[$id] ?? null;
                 foreach (region_bewerten($region, $daten, $sport, $tage, $jetzt) as $tag => $t) {
                     if ($t['ens'] !== null) {
                         $out[$id][$tag] ??= [];
