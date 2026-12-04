@@ -54,7 +54,7 @@ foreach ($dienste as $id => $d) {
             $fehler++;
             continue;
         }
-        $b = lawine_filtern($b, $d['freigegeben']);
+        $b = lawine_ohne_fremdtext(lawine_filtern($b, $d['freigegeben']), $d);
         $roh = roh_bulletins($body, $d['format']);
         $roh_t = roh_tendenz($body, $d['format']);
         $ohneStufe = 0;
@@ -70,7 +70,7 @@ foreach ($dienste as $id => $d) {
                 echo "     Problem: {$p['text']}\n";
             }
             // Tendenz (seit 28.11.2026): gelesener Typ und, zur Pruefung, die Rohdaten
-            echo '     Tendenz: ' . ($x['tendenz'] ? implode('; ', array_map(fn($t) => LAWINE_TENDENZ[$t['typ']] . " ({$t['von']} bis {$t['bis']})", $x['tendenz'])) : '–')
+            echo '     Tendenz: ' . ($x['tendenz'] ? implode('; ', array_map(fn($t) => ($t['typ'] ? LAWINE_TENDENZ[$t['typ']] : "Wortlaut \"{$t['wortlaut']}\"") . " ({$t['von']} bis {$t['bis']})", $x['tendenz'])) : '–')
                  . ' | roh: ' . mb_substr(json_encode($roh_t[$x['id']] ?? null, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 300) . "\n";
         }
         if (!$b || $ohneStufe) {

@@ -100,6 +100,9 @@ pruefe($lt[0]['tendenz'] === [['typ' => 'steady', 'wortlaut' => '', 'von' => '20
        && $lt[1]['tendenz'] === [['typ' => null, 'wortlaut' => 'Die Gefahr nimmt langsam ab.', 'von' => '2026-11-28T16:00:00Z', 'bis' => '2026-11-29T16:00:00Z']]
        && $xmlT[0]['tendenz'][0]['typ'] === 'increasing' && $real[0]['tendenz'][0]['wortlaut'] === 'No change for the time being.',
        'Tendenz: tendencyType aus JSON und XML; ohne Typ der Kommentar im Wortlaut (SLF: 24 h nach dem Bericht)');
+$fremd = lawine_ohne_fremdtext($lt, ['sprache' => 'en']);
+pruefe($fremd[0]['tendenz'][0]['typ'] === 'steady' && $fremd[1]['tendenz'] === [] && lawine_ohne_fremdtext($lt, []) === $lt,
+       'EAWS-Sammlung englisch (Bayern seit 4.12.2026): Tendenz-Typ bleibt, englischer Wortlaut fällt weg; deutsche Dienste unverändert');
 $um9 = (new DateTimeImmutable('2026-11-28 09:00', new DateTimeZone('Europe/Rome')))->getTimestamp();   // fester Zeitpunkt, sonst haengt der Test an der Uhr (vor dem ersten Gebrauch)
 $regS = ['warndienst' => 'slf', 'zeitzone' => 'Europe/Zurich', 'eaws' => ['CH-7111']];
 $tS = lawine_tendenz($regS, ['slf' => ['bulletins' => $lt, 'ts' => '2026-11-28T07:30:00Z']], '2026-11-29', $um9);

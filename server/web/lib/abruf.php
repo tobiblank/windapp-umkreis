@@ -112,7 +112,7 @@ function lawine_abrufen(string $id, array $dienst, ?string $ersatz, int $timeout
             if ($b === null) {
                 $fehler[] = implode(', ', $daten) . ': Antwort ist kein CAAML-v6-Bericht: ' . substr(preg_replace('/\s+/', ' ', $r['body']), 0, 150);
             } else {
-                $b = lawine_filtern($b, $dienst['freigegeben']);
+                $b = lawine_ohne_fremdtext(lawine_filtern($b, $dienst['freigegeben']), $dienst);
                 $bericht[] = sprintf('lawine/%s: %s ok, %d Berichtsteile, %d KB, %d ms', $id, implode(', ', $daten), count($b), $r['bytes'] / 1024, $r['ms']);
             }
         } else {

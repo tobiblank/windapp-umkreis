@@ -221,6 +221,23 @@ function lawine_filtern(array $bulletins, array $freigegeben): array
     return $out;
 }
 
+/**
+ * Seit 4.12.2026: Dienste aus der EAWS-Sammlung (Katalogfeld "sprache": "en", z. B. Bayern)
+ * liefern ihre Texte englisch. Die Tendenz ohne Typ stuende sonst als englischer Wortlaut da
+ * (Bayern am 4.12.2026: "Not much has changed."); dann nur den Typ behalten, Freitext weg.
+ */
+function lawine_ohne_fremdtext(array $bulletins, array $dienst): array
+{
+    if (($dienst['sprache'] ?? 'de') === 'de') {
+        return $bulletins;
+    }
+    foreach ($bulletins as &$b) {
+        $b['tendenz'] = array_values(array_map(fn($t) => ['wortlaut' => ''] + $t,
+                                               array_filter($b['tendenz'] ?? [], fn($t) => $t['typ'] !== null)));
+    }
+    return $bulletins;
+}
+
 function lawine_praefix(string $id, array $praefixe): bool
 {
     foreach ($praefixe as $p) {
