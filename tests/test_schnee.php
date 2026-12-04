@@ -41,7 +41,7 @@ $slf = '{"bulletins":[{"bulletinID":"x","publicationTime":"2026-01-10T16:00:00Z"
      . '"dangerRatings":[{"mainValue":"considerable","elevation":{"lowerBound":"2200"},"validTimePeriod":"all_day"},{"mainValue":"moderate","elevation":{"upperBound":"2200"}}],'
      . '"avalancheProblems":[{"problemType":"wind_slab","aspects":["N","NE","X"],"elevation":{"lowerBound":"treeline"}}]}]}';
 $lj = lawine_lesen($slf, 'json');
-pruefe($lj && $lj[0]['stufen'][0] === ['stufe' => 3, 'ab' => '2200', 'bis' => null, 'zeit' => 'all_day'] && $lj[0]['probleme'][0]['aspekte'] === ['N', 'NE'],
+pruefe($lj && $lj[0]['stufen'][0] === ['stufe' => 3, 'ab' => '2200', 'bis' => null, 'zeit' => 'all_day', 'aspekte' => []] && $lj[0]['probleme'][0]['aspekte'] === ['N', 'NE'],
        'JSON: Stufe mit Höhengrenze, Problem mit Expositionen (Unbekanntes verworfen)');
 pruefe(lawine_stufen_text($lj[0]['stufen']) === '3 erheblich über 2.200 m, 2 mäßig unter 2.200 m' && lawine_problem_text($lj[0]['probleme'][0]) === 'Triebschnee (N, NO über Waldgrenze)',
        'Texte: Stufen und Problem auf Deutsch');
@@ -57,7 +57,7 @@ pruefe(lawine_lesen('<ObsCollection xmlns="http://caaml.org/Schemas/V5.0/Profile
        'CAAML v5 und Unsinn werden nicht gelesen');
 $real = lawine_lesen((string)file_get_contents(__DIR__ . '/lawine_bayern_2026-04-17.xml'), 'xml');
 pruefe($real && count($real) === 2 && count($real[0]['regionen']) === 4 && count($real[0]['stufen']) === 3 && count($real[0]['probleme']) === 4 && lawine_max($real[0]) === 2
-       && $real[0]['stufen'][0] === ['stufe' => 1, 'ab' => null, 'bis' => null, 'zeit' => 'earlier'] && $real[0]['stufen'][2]['ab'] === '1600'
+       && $real[0]['stufen'][0] === ['stufe' => 1, 'ab' => null, 'bis' => null, 'zeit' => 'earlier', 'aspekte' => []] && $real[0]['stufen'][2]['ab'] === '1600'
        && $real[1]['stufen'][0]['ab'] === null && $real[0]['bis'] === '2026-04-17T15:00:00Z',
        'Bayern, Aufbau wie die echte Datei vom 17.4.2026: Tageszeiten, Höhe mit uom, leeres elevation');
 pruefe(lawine_stufen_text($real[0]['stufen'], true) === 'vormittags 1 gering; nachmittags 2 mäßig über 1.600 m, 1 gering unter 1.600 m'
@@ -67,6 +67,25 @@ $ohneGrenze = [['stufe' => 2, 'ab' => null, 'bis' => null, 'zeit' => 'all_day'],
 pruefe(lawine_mehrdeutig($ohneGrenze) && !lawine_mehrdeutig($real[0]['stufen']) && !lawine_mehrdeutig($lj[0]['stufen'])
        && lawine_stufen_text($ohneGrenze) === '2 mäßig, 1 gering (wo welche Stufe gilt, fehlt in den Daten; siehe Bericht)',
        'zwei Stufen ohne Höhengrenze (Trentino, 17.4.2026): Lücke wird genannt, nicht geraten');
+// Stufe nach Hangrichtung (seit 4.12.2026, LWD Bayern ab Saison 2026/27): "Ost ueber 1.800 m 3, sonst 2"
+$asp = '{"bulletins":[{"bulletinID":"a","publicationTime":"2026-12-04T16:00:00Z","validTime":{"startTime":"2026-12-04T16:00:00Z","endTime":"2026-12-05T16:00:00Z"},'
+     . '"regions":[{"regionID":"DE-BY-30","name":"Werdenfels"}],'
+     . '"dangerRatings":[{"mainValue":"considerable","elevation":{"lowerBound":"1800"},"aspects":["E","NE","SE"],"validTimePeriod":"all_day"},{"mainValue":"moderate","validTimePeriod":"all_day"}]}]}';
+$la = lawine_lesen($asp, 'json');
+$aspX = '<?xml version="1.0"?><bulletins xmlns="http://caaml.org/Schemas/V6.0/Profiles/BulletinEAWS"><bulletin bulletinID="ax"><region regionID="DE-BY-30"><name>W</name></region>'
+      . '<dangerRating><mainValue>considerable</mainValue><aspect>E</aspect><aspect>NE</aspect></dangerRating><dangerRating><mainValue>moderate</mainValue></dangerRating></bulletin></bulletins>';
+$lax = lawine_lesen($aspX, 'xml');
+pruefe($la && $la[0]['stufen'][0]['aspekte'] === ['NE', 'E', 'SE'] && $la[0]['stufen'][1]['aspekte'] === [] && lawine_max($la[0]) === 3
+       && $lax && $lax[0]['stufen'][0]['aspekte'] === ['NE', 'E'] && !lawine_mehrdeutig($la[0]['stufen']) && !lawine_mehrdeutig($lax[0]['stufen']),
+       'Stufe nach Hangrichtung (JSON und XML): gelesen, nicht mehrdeutig, Abzeichen die höhere');
+pruefe(lawine_stufen_text($la[0]['stufen']) === '3 erheblich über 1.800 m an NO, O, SO, sonst 2 mäßig'
+       && lawine_stufen_text($la[0]['stufen'], true) === 'erheblich über 1.800 m an NO, O, SO, sonst Stufe 2 mäßig'
+       && lawine_stufen_text($lax[0]['stufen']) === '3 erheblich an NO, O, sonst 2 mäßig'
+       && lawine_stufen_text([['stufe' => 2, 'ab' => '2000', 'bis' => null, 'zeit' => 'all_day', 'aspekte' => LAWINE_ASPEKTE]]) === '2 mäßig über 2.000 m',
+       'Texte mit Hangrichtung: „an NO, O, SO“, Rest als „sonst“; alle acht Richtungen ohne Zusatz');
+pruefe(lawine_stufen_text([['stufe' => 3, 'ab' => '2000', 'bis' => null, 'zeit' => 'all_day', 'aspekte' => ['N']], ['stufe' => 2, 'ab' => null, 'bis' => '2000', 'zeit' => 'all_day', 'aspekte' => ['N']]], true)
+       === 'erheblich über 2.000 m an N, Stufe 2 mäßig unter 2.000 m an N',
+       'Hangrichtung unten: kein „darunter“, das die Richtung verschlucken würde');
 pruefe(array_column(lawine_probleme_liste($real[0]['probleme']), 'text') === ['Altschnee (N, NO, NW über 2.200 m)', 'nachmittags: Nassschnee (alle Expositionen über 1.600 m)', 'nachmittags: Nassschnee (alle Expositionen unter 1.600 m)'],
        'Probleme: Altschnee vor- und nachmittags nur einmal, Nassschnee mit „nachmittags“');
 // Tendenz (seit 28.11.2026): Typ wie bei Euregio/Kaernten/Lombardei, SLF nur mit Kommentar ohne Typ

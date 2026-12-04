@@ -4,8 +4,8 @@
  * .github/workflows/lawine-pruefen.yml (mit Netz). Liest je freigegebenem Dienst die Datei
  * fuer heute und morgen, dazu die angegebenen Tage; Dienste ohne {datum} (SLF) einmal den
  * aktuellen Bericht. Seit 28.11.2026 ohne Angabe zusaetzlich der 27.3.2026 als Archivtag:
- * static.lawinen-warnung.eu (Bayern, GeoSphere) haelt aeltere Dateien nicht mehr vor, nur
- * avalanche.report (Euregio, Kaernten, Lombardei). 404 ist deshalb nur bei ausdruecklich
+ * static.lawinen-warnung.eu (bis 4.12.2026 Bayern und GeoSphere, seitdem nur noch Vorarlberg auf
+ * static.at-08.lawinen-warnung.eu) haelt aeltere Dateien nicht mehr vor, nur avalanche.report. 404 ist deshalb nur bei ausdruecklich
  * angegebenen vergangenen Tagen ein Fehler; heute, morgen und der Archivtag sind ein Hinweis
  * (ausserhalb der Saison und vor 17 Uhr fuer morgen gibt es keinen Bericht).
  *
