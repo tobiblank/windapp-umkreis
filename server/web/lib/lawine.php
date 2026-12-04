@@ -10,7 +10,7 @@
  *
  * Quellen stehen im Katalog (daten/schneeregionen.json, "lawinendienste"):
  *   abruf       URL, {datum} = Tag, fuer den der Bericht gilt (YYYY-MM-DD)
- *   format      json (SLF, Euregio) oder xml (Bayern)
+ *   format      json (SLF, Euregio, seit 4.12.2026 auch Bayern) oder xml
  *   praefixe    Mikroregionen dieses Diensts (Anfang der regionID)
  *   freigegeben Praefixe, deren Daten gezeigt werden duerfen (Lizenz geklaert).
  *               Leer: der Sammler ruft den Dienst nicht ab, die Seite zeigt nur
@@ -88,9 +88,23 @@ function lawine_hoehe($e): array
 }
 
 /**
+ * Expositionen aus aspects (JSON: ["N", ...]) bzw. aspect (XML: direkt oder in aspects),
+ * in der Reihenfolge LAWINE_ASPEKTE; leer = keine Angabe (gilt fuer alle Hangrichtungen)
+ */
+function lawine_aspekte(array $x): array
+{
+    $asp = $x['aspects'] ?? $x['aspect'] ?? [];
+    if (is_array($asp) && isset($asp[0]['aspect'])) {
+        $asp = $asp[0]['aspect'];
+    }
+    return array_values(array_intersect(LAWINE_ASPEKTE, array_map(fn($a) => strtoupper((string)lawine_eins($a)), (array)$asp)));
+}
+
+/**
  * Bericht (CAAML v6, JSON oder XML) in die Form der App:
  *   [['id', 'veroeffentlicht', 'von', 'bis', 'regionen' => [[id, name], ...],
- *     'stufen' => [['stufe' => 1..5|0, 'ab' => '2200'|'treeline'|null, 'bis' => ..., 'zeit' => 'all_day'|'earlier'|'later']],
+ *     'stufen' => [['stufe' => 1..5|0, 'ab' => '2200'|'treeline'|null, 'bis' => ..., 'zeit' => 'all_day'|'earlier'|'later',
+ *                   'aspekte' => ['NE', 'E', ...] (seit 4.12.2026; leer = alle Hangrichtungen)]],
  *     'probleme' => [['typ', 'aspekte' => [...], 'ab', 'bis', 'zeit']]], ...]
  * Stufe 0 = no_snow / no_rating. Rueckgabe null, wenn der Text kein Bericht ist.
  */
@@ -134,8 +148,11 @@ function lawine_lesen(string $text, string $format): ?array
                 continue;
             }
             [$ab, $bis] = lawine_hoehe($d['elevation'] ?? null);
+            // Seit 4.12.2026 auch die Hangrichtung (LWD Bayern ab der Saison 2026/27: Stufe nach
+            // Hoehe und Exposition, z. B. "oestliche Sektoren ueber 1.800 m Stufe 3, sonst 2")
             $stufen[] = ['stufe' => LAWINE_STUFEN[$wert] ?? 0, 'ab' => $ab, 'bis' => $bis,
-                         'zeit' => (string)(lawine_eins($d['validTimePeriod'] ?? null) ?? 'all_day')];
+                         'zeit' => (string)(lawine_eins($d['validTimePeriod'] ?? null) ?? 'all_day'),
+                         'aspekte' => lawine_aspekte($d)];
         }
         $probleme = [];
         foreach ($b['avalancheProblems'] ?? $b['avalancheProblem'] ?? [] as $p) {
@@ -143,12 +160,7 @@ function lawine_lesen(string $text, string $format): ?array
             if (!is_string($typ)) {
                 continue;
             }
-            // JSON: aspects = ["N", ...]; XML: aspect = [..] direkt oder in aspects
-            $asp = $p['aspects'] ?? $p['aspect'] ?? [];
-            if (is_array($asp) && isset($asp[0]['aspect'])) {
-                $asp = $asp[0]['aspect'];
-            }
-            $asp = array_values(array_intersect(LAWINE_ASPEKTE, array_map(fn($a) => strtoupper((string)lawine_eins($a)), (array)$asp)));
+            $asp = lawine_aspekte($p);
             [$ab, $bis] = lawine_hoehe($p['elevation'] ?? null);
             $probleme[] = ['typ' => $typ, 'aspekte' => $asp, 'ab' => $ab, 'bis' => $bis,
                            'zeit' => (string)(lawine_eins($p['validTimePeriod'] ?? null) ?? 'all_day')];
@@ -207,6 +219,23 @@ function lawine_filtern(array $bulletins, array $freigegeben): array
         }
     }
     return $out;
+}
+
+/**
+ * Seit 4.12.2026: Dienste aus der EAWS-Sammlung (Katalogfeld "sprache": "en", z. B. Bayern)
+ * liefern ihre Texte englisch. Die Tendenz ohne Typ stuende sonst als englischer Wortlaut da
+ * (Bayern am 4.12.2026: "Not much has changed."); dann nur den Typ behalten, Freitext weg.
+ */
+function lawine_ohne_fremdtext(array $bulletins, array $dienst): array
+{
+    if (($dienst['sprache'] ?? 'de') === 'de') {
+        return $bulletins;
+    }
+    foreach ($bulletins as &$b) {
+        $b['tendenz'] = array_values(array_map(fn($t) => ['wortlaut' => ''] + $t,
+                                               array_filter($b['tendenz'] ?? [], fn($t) => $t['typ'] !== null)));
+    }
+    return $bulletins;
 }
 
 function lawine_praefix(string $id, array $praefixe): bool
@@ -504,18 +533,26 @@ function lawine_freigegeben(array $region, array $dienste): bool
 
 /**
  * Mehrdeutig (seit 10.11.2026): mindestens zwei Stufen zur selben Tageszeit, von denen
- * mindestens zwei keine Hoehengrenze haben. Dann ist nicht klar, wo welche Stufe gilt.
+ * mindestens zwei weder Hoehengrenze noch (seit 4.12.2026) Hangrichtung haben. Dann ist
+ * nicht klar, wo welche Stufe gilt. "Ost ueber 1.800 m 3, sonst 2" ist eindeutig.
  */
 function lawine_mehrdeutig(array $teile): bool
 {
     $ohne = [];
     foreach ($teile as $t) {
-        if ($t['ab'] === null && $t['bis'] === null) {
+        if ($t['ab'] === null && $t['bis'] === null && !lawine_teil_aspekte($t)) {
             $z = $t['zeit'] ?? 'all_day';
             $ohne[$z] = ($ohne[$z] ?? 0) + 1;
         }
     }
     return $ohne && max($ohne) > 1;
+}
+
+/** Hangrichtungen einer Stufe, nur wenn sie nicht alle acht umfassen (seit 4.12.2026) */
+function lawine_teil_aspekte(array $t): array
+{
+    $a = $t['aspekte'] ?? [];
+    return count($a) < 8 ? $a : [];
 }
 
 /** "2200 m", "Waldgrenze"; null bleibt null */
@@ -558,15 +595,29 @@ function lawine_stufen_text(array $teile, bool $nachAbzeichen = false): string
     foreach ($teile as $t) {
         $name = $t['stufe'] ? $t['stufe'] . ' ' . LAWINE_STUFEN_NAMEN[$t['stufe']] : 'keine Einstufung';
         $wo = $t['ab'] !== null ? ' über ' . lawine_hoehe_text($t['ab']) : ($t['bis'] !== null ? ' unter ' . lawine_hoehe_text($t['bis']) : '');
+        // Seit 4.12.2026: Hangrichtung, wenn der Bericht die Stufe danach teilt ("3 erheblich über 1.800 m an NO, O, SO")
+        $asp = lawine_teil_aspekte($t);
+        $wo .= $asp ? ' an ' . implode(', ', array_map(fn($a) => LAWINE_ASPEKTE_DE[$a], $asp)) : '';
         $out[] = $name . $wo;
     }
     $out = array_values(array_unique($out));
     // Mehrere Stufen ohne Hoehengrenze (gesehen bei Trentino, 17.4.2026): nicht raten, sagen
-    $luecke = lawine_mehrdeutig($teile) ? ' (wo welche Stufe gilt, fehlt in den Daten; siehe Bericht)' : '';
+    $mehrdeutig = lawine_mehrdeutig($teile);
+    $luecke = $mehrdeutig ? ' (wo welche Stufe gilt, fehlt in den Daten; siehe Bericht)' : '';
+    // Seit 4.12.2026: eine Stufe ohne Hoehe und Hangrichtung neben geteilten ist der Rest ("sonst 2 mäßig")
+    if (!$mehrdeutig && count($out) > 1) {
+        foreach (array_slice(array_keys($out), 1) as $i) {
+            $out[$i] = preg_match('/^\d [^ ]+( groß)?$/u', $out[$i]) ? 'sonst ' . $out[$i] : $out[$i];
+        }
+    }
     if ($nachAbzeichen && $out) {
         $out[0] = preg_replace('/^\d /', '', $out[0]);
         foreach (array_slice(array_keys($out), 1) as $i) {
-            $out[$i] = preg_match('/^(\d) (.+) unter /u', $out[$i], $m) ? "darunter Stufe $m[1] $m[2]" : 'Stufe ' . $out[$i];
+            $out[$i] = match (true) {
+                (bool)preg_match('/^sonst (\d .+)$/u', $out[$i], $m) => "sonst Stufe $m[1]",
+                !str_contains($out[$i], ' an ') && preg_match('/^(\d) (.+) unter /u', $out[$i], $m) => "darunter Stufe $m[1] $m[2]",
+                default => 'Stufe ' . $out[$i],
+            };
         }
     }
     return implode(', ', $out) . $luecke;
