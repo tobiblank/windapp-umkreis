@@ -93,12 +93,13 @@ jobs:
           curl -fsS --ssl-reqd --user "${FTP_USER}:${FTP_PASSWORD}" -o alle/fahrzeiten.json "ftp://${FTP_HOST}/${home}umkreisdaten/fahrzeiten.json" || true
           cp daten/regionen.json server/web/lib/regionen.json
           cp daten/schneeregionen.json server/web/lib/schneeregionen.json
+          mkdir -p server/web/karte/daten && echo x > server/web/karte/daten/basis.pmtiles   # mit grosser Karte messen
           echo "<?php return ['data_dir' => '$PWD/alle', 'cache_dir' => '$PWD/cache'];" > server/web/config.php
           php -d memory_limit=192M -d max_execution_time=30 -d display_errors=0 -d log_errors=1 -d error_log=$PWD/php.log \
               -S 127.0.0.1:8099 -t server/web > server.log 2>&1 &
           sleep 1
           for s in $SEITEN; do
             curl -sS --max-time 90 -o seite.html -w "$s: http=%{http_code} %{size_download} Bytes %{time_total} s\n" "http://127.0.0.1:8099/$s"
-            grep -o "<!-- Speicher: [0-9]* MB -->" seite.html || true
+            grep -o "<!-- Speicher: [^>]* -->" seite.html || true
           done
-          echo "--- PHP-Fehlerprotokoll"; cat php.log 2>/dev/null | cut -c1-400 | tail -20
+          echo "--- PHP-Fehlerprotokoll"; { cat php.log 2>/dev/null || true; } | cut -c1-400 | tail -20

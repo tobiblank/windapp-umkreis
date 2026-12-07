@@ -214,6 +214,10 @@ foreach ($stand['_ts'] as $proRegion) {
         $zeiten[] = $ts;
     }
 }
+// Rohdaten freigeben (seit 7.12.2026): danach braucht die Seite nur noch $liste. Mit echten Daten
+// lag die Spitze bei 182 von 192 MB; die Karten (auch die grosse) bauen erst danach.
+unset($stand['schnee_vorhersage'], $stand['schnee_ensemble']);
+gc_collect_cycles();
 $standText = null;
 if ($zeiten) {
     $neu = (new DateTimeImmutable(max($zeiten)))->setTimezone($tzSeite);
@@ -1008,4 +1012,4 @@ document.addEventListener('click', function (e) {
 </script>
 </body>
 </html>
-<!-- Speicher: <?= round(memory_get_peak_usage() / 1048576) ?> MB -->
+<!-- Speicher: <?= round(memory_get_peak_usage() / 1048576) ?> MB, am Ende <?= round(memory_get_usage() / 1048576) ?> MB -->
