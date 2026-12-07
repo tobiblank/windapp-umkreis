@@ -51,6 +51,28 @@ jobs:
                       meldungen.append(f'warten: {e}')
                   pg.wait_for_timeout(4000)
                   pg.screenshot(path=f'fotos/{name}.png')
+                  if name == 'stubai-geneigt':   # Kacheln pruefen, an denen die Hoehenlinien scheiterten
+                      bericht = pg.evaluate('''async () => {
+                        const p = new pmtiles.PMTiles(new URL('karte/daten/gelaende.pmtiles', location.href).href);
+                        const out = [];
+                        for (const [z, x, y] of [[12,2175,1438],[12,2174,1439],[12,2176,1437],[12,2170,1438],[11,1087,719],[12,2175,1440]]) {
+                          const r = await p.getZxy(z, x, y);
+                          if (!r) { out.push(`${z}/${x}/${y}: fehlt`); continue; }
+                          const b = new Uint8Array(r.data);
+                          const kopf = String.fromCharCode(...b.slice(0, 4)) + '..' + String.fromCharCode(...b.slice(8, 16));
+                          let dekodiert;
+                          try { const bm = await createImageBitmap(new Blob([r.data], {type: 'image/webp'})); dekodiert = bm.width + 'x' + bm.height; }
+                          catch (e) { dekodiert = 'FEHLER ' + e.message; }
+                          let img;
+                          try { const i = new Image(); i.src = URL.createObjectURL(new Blob([r.data], {type: 'image/webp'})); await i.decode(); img = i.naturalWidth + 'x' + i.naturalHeight; }
+                          catch (e) { img = 'FEHLER ' + e.message; }
+                          out.push(`${z}/${x}/${y}: ${b.length} B, ${kopf}, Byte12-15 ${Array.from(b.slice(12,16)).map(v=>v.toString(16)).join(' ')}, createImageBitmap ${dekodiert}, img ${img}`);
+                        }
+                        return out;
+                      }''')
+                      for zeile in bericht:
+                          print('   Kachel', zeile)
+
                   print(f'== {name}: {len(meldungen)} Meldungen')
                   for m in meldungen[:40]:
                       print('   ', m[:300])
