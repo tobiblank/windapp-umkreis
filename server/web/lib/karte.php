@@ -255,6 +255,25 @@ function relief_svg(array $ausschnitt, ?string $dir = null, array $jsons = ['rel
     return $html;
 }
 
+/**
+ * Grosse, zoombare Karte im Schnee-Modus (seit 7.12.2026, karte/zoomkarte.js). Die Kartendaten
+ * baut die Action "Karte bauen" fuer ZOOMKARTE_GEBIET (Laenge, Breite: West, Sued, Ost, Nord) und
+ * legt sie nach <WEB_DIR>/karte/; ohne ZOOMKARTE_DATEI zeigt die Seite keinen Knopf.
+ */
+const ZOOMKARTE_GEBIET = [9.3, 45.9, 15.1, 48.2];   // wie GEBIET in .github/workflows/karte-bauen.yml
+const ZOOMKARTE_DATEI = 'karte/daten/basis.pmtiles';
+const ZOOMKARTE_DEM_MAXZOOM = 12;                   // hoechste Zoomstufe der Hoehen (gelaende.pmtiles)
+
+/** "rgb(1, 2, 3)" oder "#rrggbb" als [r, g, b] */
+function farbe_rgb(string $farbe): array
+{
+    if (preg_match('/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i', $farbe, $m)) {
+        return [hexdec($m[1]), hexdec($m[2]), hexdec($m[3])];
+    }
+    preg_match_all('/\d+/', $farbe, $m);
+    return array_map('intval', array_slice($m[0], 0, 3));
+}
+
 /** Legende als Farbverlauf 0-40 kn mit Marken */
 function windskala_legende(): string
 {

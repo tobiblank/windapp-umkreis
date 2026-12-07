@@ -1,6 +1,6 @@
 name: Karte Foto
 
-# Seit 7.12.2026: fotografiert karte-probe.php auf wohinfahrma.de mit Chromium (WebGL per
+# Seit 7.12.2026: fotografiert die grosse Karte (schnee.php#grosse-karte) auf wohinfahrma.de mit Chromium (WebGL per
 # SwiftShader) in einigen Ansichten, schreibt Konsolenfehler ins Log und legt die Bilder in
 # den Branch "karte-foto" (nicht main, also kein Deploy). Von Hand starten.
 
@@ -25,22 +25,28 @@ jobs:
           mkdir -p fotos
           python3 - <<'EOF'
           from playwright.sync_api import sync_playwright
-          ansichten = [
-              ('uebersicht', ''),                                  # ganzer Probe-Ausschnitt
-              ('garmisch-z13', '#13/47.43/11.05'),                 # Wetterstein, Alpspitze
-              ('karwendel-z14', '#14/47.38/11.42'),
-              ('innsbruck-3d', '#12.5/47.25/11.38/20/60'),         # mit Neigung, ohne 3D-Gelaende
+          ansichten = [   # Name, Farbschema, Kamera (None = Ausschnitt der Seite)
+              ('uebersicht', 'light', None),
+              ('uebersicht-dunkel', 'dark', None),
+              ('garmisch-z13', 'light', {'center': [11.05, 47.43], 'zoom': 13}),
+              ('oetztal-z11', 'light', {'center': [11.0, 46.9], 'zoom': 11}),
+              ('stubai-geneigt', 'light', {'center': [11.2, 47.05], 'zoom': 12, 'pitch': 55, 'bearing': 20}),
           ]
+          warte = "() => window.__karte && window.__karte.loaded() && window.__karte.areTilesLoaded()"
           with sync_playwright() as p:
               b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-              for name, frag in ansichten:
-                  pg = b.new_page(viewport={'width': 412, 'height': 760}, device_scale_factor=2)
+              for name, schema, kamera in ansichten:
+                  pg = b.new_page(viewport={'width': 412, 'height': 760}, device_scale_factor=2, color_scheme=schema)
                   meldungen = []
                   pg.on('console', lambda m: meldungen.append(f'{m.type}: {m.text}') if m.type in ('error', 'warning') else None)
                   pg.on('pageerror', lambda e: meldungen.append(f'pageerror: {e}'))
-                  pg.goto('https://wohinfahrma.de/karte-probe.php' + frag, wait_until='load')
+                  pg.goto('https://wohinfahrma.de/schnee.php?km=800#grosse-karte', wait_until='load')
                   try:
-                      pg.wait_for_function('() => window.__karte && window.__karte.loaded() && window.__karte.areTilesLoaded()', timeout=45000)
+                      pg.wait_for_function(warte, timeout=60000)
+                      if kamera:
+                          pg.evaluate('k => window.__karte.jumpTo(k)', kamera)
+                          pg.wait_for_timeout(1500)
+                          pg.wait_for_function(warte, timeout=60000)
                   except Exception as e:
                       meldungen.append(f'warten: {e}')
                   pg.wait_for_timeout(4000)
@@ -58,5 +64,5 @@ jobs:
           git checkout --orphan karte-foto
           git rm -rfq --cached . > /dev/null
           git add fotos
-          git commit -qm "Fotos karte-probe.php"
+          git commit -qm "Fotos grosse Karte"
           git push -f origin karte-foto

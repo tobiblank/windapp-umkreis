@@ -484,6 +484,33 @@ foreach (['schnee.php', 'schnee.php?km=800', 'schnee.php?km=800&ansicht=reise', 
     [$code, $html] = holen($wPort, $u);
     pruefe($code === 200 && ohne_php_meldung($html), "$u: 200 ohne PHP-Meldung");
 }
+// Grosse Karte (seit 7.12.2026): Knopf nur mit Kartendaten auf dem Server
+[, $html] = holen($wPort, 'schnee.php?km=800');
+pruefe(!str_contains($html, 'id="zoomkarteKnopf"') && !str_contains($html, 'zoomkarte.js'), 'Große Karte: ohne Kartendaten kein Knopf');
+@mkdir("$sSite/karte/daten", 0777, true);
+file_put_contents("$sSite/karte/daten/basis.pmtiles", 'x');
+[$code, $html] = holen($wPort, 'schnee.php?km=800');
+$zkJson = preg_match('#<script type="application/json" id="zoomkarte-daten">(.*?)</script>#s', $html, $mz) ? json_decode($mz[1], true) : null;
+pruefe($code === 200 && ohne_php_meldung($html) && str_contains($html, 'id="zoomkarteKnopf"') && str_contains($html, 'src="karte/zoomkarte.js?v=')
+       && is_array($zkJson) && count($zkJson['regionen']['features']) > 0 && isset($zkJson['regionen']['features'][0]['properties']['link'], $zkJson['gebiet'], $zkJson['ausschnitt'][1][0])
+       && is_array($zkJson['zellen']) && $zkJson['demMaxzoom'] === ZOOMKARTE_DEM_MAXZOOM,
+       'Große Karte: Knopf, Skript und Daten (Regionen mit Link, Gebiet, Ausschnitt, Raster) als JSON');
+$zkFarbe = array_values(array_filter(array_column($zkJson['zellen'] ?? [], 2)));
+pruefe(farbe_rgb('rgb(12, 34, 56)') === [12, 34, 56] && farbe_rgb('#0a0B0c') === [10, 11, 12] && (!$zkFarbe || count($zkFarbe[0]) === 3),
+       'Große Karte: Farben als [r, g, b]');
+foreach ($zkJson['regionen']['features'] ?? [] as $f) {
+    [$lo, $la] = $f['geometry']['coordinates'];
+    if ($lo < ZOOMKARTE_GEBIET[0] || $lo > ZOOMKARTE_GEBIET[2] || $la < ZOOMKARTE_GEBIET[1] || $la > ZOOMKARTE_GEBIET[3]) {
+        pruefe(false, "Große Karte: {$f['properties']['name']} außerhalb ZOOMKARTE_GEBIET");
+    }
+}
+unlink("$sSite/karte/daten/basis.pmtiles");
+$echt = json_decode((string)file_get_contents("$ROOT/daten/schneeregionen.json"), true);
+$aussen = array_filter($echt['regionen'] ?? [], fn($r) => $r['punkt'][1] < ZOOMKARTE_GEBIET[0] || $r['punkt'][1] > ZOOMKARTE_GEBIET[2]
+                                                       || $r['punkt'][0] < ZOOMKARTE_GEBIET[1] || $r['punkt'][0] > ZOOMKARTE_GEBIET[3]);
+pruefe(!$aussen, 'Große Karte: alle Schnee-Regionen im Kartengebiet' . ($aussen ? ' (außerhalb: ' . implode(', ', array_column($aussen, 'id')) . ')' : ''));
+$wf = (string)file_get_contents("$ROOT/.github/workflows/karte-bauen.yml");
+pruefe(str_contains($wf, 'GEBIET: "' . implode(',', ZOOMKARTE_GEBIET) . '"'), 'Große Karte: Gebiet in Action und lib/karte.php gleich');
 [, $html] = holen($wPort, 'schnee.php?km=800');
 pruefe(str_contains($html, 'id="r-schnee-a"') && str_contains($html, 'class="tag s-go') && !preg_match('/class="tag (go|maybe|no)\b/', $html),
        'Kacheln in der Blau-Skala, nie Grün/Gelb/Rot');

@@ -18,7 +18,7 @@ DirectoryIndex index.php index.html
   </FilesMatch>
 </IfModule>
 
-# Zoombare Karte (Probe seit 7.12.2026): PMTiles werden mit Range-Anfragen gelesen und
+# Zoombare Karte im Schnee-Modus (seit 7.12.2026): PMTiles werden mit Range-Anfragen gelesen und
 # duerfen nicht gezippt werden, sonst passen die Byte-Bereiche nicht.
 <IfModule mod_mime.c>
   AddType application/vnd.pmtiles .pmtiles

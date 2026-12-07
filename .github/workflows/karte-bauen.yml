@@ -1,0 +1,106 @@
+name: Karte bauen
+
+# Seit 7.12.2026 (vorher "Karte Probe"): Daten der grossen, zoombaren Karte im Schnee-Modus
+# (karte/zoomkarte.js, SCHNEE.md "Zoombare Karte"). Von Hand starten, z. B. ein- bis zweimal
+# im Jahr fuer eine neue Grundkarte.
+#   1. Grundkarte (Protomaps, OpenStreetMap) bis z13 und Hoehen (Mapterhorn) bis z12 fuer GEBIET
+#      (wie ZOOMKARTE_GEBIET in server/web/lib/karte.php), Schriften und Symbole (hell, dunkel).
+#   2. Per FTPS nach <WEB_DIR>/karte/ (ersetzt die Dateien), danach die Reste der Probe loeschen.
+#   3. Range-Test: Liefert der Webspace Teile einer Datei (HTTP 206), ungezippt?
+
+on:
+  workflow_dispatch:
+    inputs:
+      hochladen:
+        description: "Hochladen (sonst nur bauen und Groessen zeigen)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GEBIET: "9.3,45.9,15.1,48.2"        # wie ZOOMKARTE_GEBIET
+      BASIS_Z: "13"
+      HOEHE_Z: "12"
+      MT: "https://download.mapterhorn.com"
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: pmtiles-Programm
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -R protomaps/go-pmtiles -p '*Linux_x86_64.tar.gz' -O pm.tgz
+          tar xzf pm.tgz pmtiles && ./pmtiles version
+
+      - name: Neueste Protomaps-Grundkarte
+        run: |
+          for i in $(seq 0 10); do
+            d=$(date -u -d "-$i day" +%Y%m%d)
+            if ./pmtiles show "https://build.protomaps.com/$d.pmtiles" > show.txt 2>&1; then
+              echo "PM=https://build.protomaps.com/$d.pmtiles" >> "$GITHUB_ENV"; echo "Build $d"; head -30 show.txt; exit 0
+            fi
+          done
+          echo "::error::keine Grundkarte gefunden"; exit 1
+
+      - name: Bauen
+        run: |
+          set -e
+          mkdir -p karte/daten
+          ./pmtiles extract "$PM" karte/daten/basis.pmtiles --bbox="$GEBIET" --maxzoom="$BASIS_Z"
+          ./pmtiles extract "$MT/planet.pmtiles" karte/daten/gelaende.pmtiles --bbox="$GEBIET" --maxzoom="$HOEHE_Z"
+          ./pmtiles show karte/daten/gelaende.pmtiles | head -12
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/protomaps/basemaps-assets assets
+          (cd assets && git sparse-checkout set "fonts/Noto Sans Regular" "fonts/Noto Sans Medium" "fonts/Noto Sans Italic" sprites/v4)
+          for f in "Noto Sans Regular" "Noto Sans Medium" "Noto Sans Italic"; do
+            mkdir -p "karte/fonts/$f"
+            for r in 0-255 256-511 512-767 768-1023 8192-8447; do cp "assets/fonts/$f/$r.pbf" "karte/fonts/$f/" || echo "fehlt $f $r"; done
+          done
+          mkdir -p karte/sprites
+          for t in light dark; do cp assets/sprites/v4/$t.json assets/sprites/v4/$t.png assets/sprites/v4/$t@2x.json assets/sprites/v4/$t@2x.png karte/sprites/; done
+          du -sh karte/* | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -la karte/daten | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Hochladen
+        if: inputs.hochladen
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          WEB_DIR: ${{ vars.WEB_DIR }}
+        run: |
+          set -euo pipefail
+          web="${WEB_DIR%/}/"
+          ftp() { curl --fail --silent --show-error --ssl-reqd --user "${FTP_USER}:${FTP_PASSWORD}" "$@"; }
+          (cd karte && find . -type f | sed 's#^\./##' | while read -r f; do
+            ziel=$(printf '%s' "$f" | sed 's/ /%20/g')
+            ftp --ftp-create-dirs -T "$f" "ftp://${FTP_HOST}/${web}karte/${ziel}"
+          done)
+          echo "hochgeladen: $(find karte -type f | wc -l) Dateien"
+          # Reste der Probe (7.12.2026) loeschen; "*" = Fehler (schon weg) ignorieren
+          q=()
+          for f in daten/basis.pmtiles daten/gelaende.pmtiles sprites/light.json sprites/light.png sprites/light@2x.json sprites/light@2x.png \
+                   lib/maplibre-gl.js lib/maplibre-gl.css lib/pmtiles.js lib/basemaps.js lib/mlcontour.min.js; do q+=(-Q "*DELE ${web}karte-probe/$f"); done
+          for f in "Noto Sans Regular" "Noto Sans Medium" "Noto Sans Italic"; do
+            for r in 0-255 256-511 512-767 768-1023 8192-8447; do q+=(-Q "*DELE ${web}karte-probe/fonts/$f/$r.pbf"); done
+            q+=(-Q "*RMD ${web}karte-probe/fonts/$f")
+          done
+          for d in fonts sprites daten lib; do q+=(-Q "*RMD ${web}karte-probe/$d"); done
+          q+=(-Q "*RMD ${web}karte-probe" -Q "*DELE ${web}karte-probe.php")
+          ftp "${q[@]}" "ftp://${FTP_HOST}/" -o /dev/null && echo "Probe gelöscht"
+
+      - name: Range-Test
+        if: inputs.hochladen
+        run: |
+          u=https://wohinfahrma.de/karte/daten/basis.pmtiles
+          echo "== ohne Range"; curl -sS -o /dev/null -D - "$u" | grep -iE "^HTTP|content-(length|type|encoding)|accept-ranges"
+          echo "== Range 0-126"; curl -sS -o teil.bin -D - -H 'Range: bytes=0-126' -H 'Accept-Encoding: gzip, deflate, br' "$u" | grep -iE "^HTTP|content-(length|type|encoding|range)"
+          echo "Bytes erhalten: $(wc -c < teil.bin), Anfang: $(head -c 7 teil.bin)"
+          echo "== Range mitten drin"; curl -sS -o /dev/null -D - -H 'Range: bytes=100000-100999' -H 'Accept-Encoding: gzip' "$u" | grep -iE "^HTTP|content-(length|encoding|range)"
+          echo "== Schrift"; curl -sS -o /dev/null -D - "https://wohinfahrma.de/karte/fonts/Noto%20Sans%20Regular/0-255.pbf" | grep -iE "^HTTP|content-(length|type)"
+          echo "== Probe weg?"; curl -sS -o /dev/null -w '%{http_code}\n' https://wohinfahrma.de/karte-probe/daten/gelaende.pmtiles

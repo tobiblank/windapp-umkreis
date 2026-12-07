@@ -719,6 +719,55 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
     <button type="button" class="feldknopf" data-feld="hs" aria-pressed="false">Schneehöhe</button><?php endif ?>
     <button type="button" class="feldknopf" data-feld="aus" aria-pressed="false">aus</button></p>
   <?php endif ?>
+  <?php
+    // Grosse, zoombare Karte (seit 7.12.2026, karte/zoomkarte.js): nur wenn die Kartendaten auf dem
+    // Server liegen (Action "Karte bauen"). Dieselben Werte wie oben, als JSON fuer MapLibre.
+    if (is_file(__DIR__ . '/' . ZOOMKARTE_DATEI)):
+        $zkRegionen = [];
+        $zkLL = [[$heim[1], $heim[0]]];
+        foreach ($punkte as $p) {
+            $r = $p['e']['region'];
+            $n = $p['wert']['neu'];
+            $zkLL[] = [(float)$r['punkt'][1], (float)$r['punkt'][0]];
+            $zkRegionen[] = ['type' => 'Feature', 'geometry' => ['type' => 'Point', 'coordinates' => [(float)$r['punkt'][1], (float)$r['punkt'][0]]],
+                             'properties' => ['name' => $r['name'], 'link' => stunden_link($r, $p['wert']['tag']), 'geht' => (bool)$p['wert']['geht'],
+                                              'rang' => $p['wert']['rang'], 'zahl' => $n !== null && $n >= 0.5, 'cm' => $n === null ? '' : zahl(round($n)),
+                                              'farbe' => $n === null ? null : schneefarbe((float)$n), 'hell' => $n !== null && $n >= 0.5 && schneefarbe_hell((float)$n)]];
+        }
+        $zkZellen = [];
+        foreach ($raster['zellen'] ?? [] as $z) {
+            $w = array_intersect_key($z['neu'], array_flip($rasterTage));
+            $neu = $w ? array_sum($w) : null;
+            $hsWert = $hsTag !== null ? ($z['hs'][$hsTag] ?? null) : null;
+            $zkZellen[] = [$z['latitude'], $z['longitude'],
+                           $neu !== null && $neu >= 0.5 ? schneefarbe_rgb((float)$neu) : null,
+                           $hsWert !== null && $hsWert >= SCHNEEHOEHE_AB ? farbe_rgb(schneehoehe_farbe((float)$hsWert)) : null];
+        }
+        $zk = ['regionen' => ['type' => 'FeatureCollection', 'features' => $zkRegionen], 'zellen' => $zkZellen,
+               'schritt' => SCHNEE_RASTER_SCHRITT, 'heim' => $heim, 'heimName' => $eigenerOrt ? 'Dein Standort' : 'Inning',
+               'ausschnitt' => [[min(array_column($zkLL, 0)), min(array_column($zkLL, 1))], [max(array_column($zkLL, 0)), max(array_column($zkLL, 1))]],
+               'gebiet' => ZOOMKARTE_GEBIET, 'demMaxzoom' => ZOOMKARTE_DEM_MAXZOOM,
+               'v' => (int)@filemtime(__DIR__ . '/karte/zoomkarte.js'), 'datenV' => (int)@filemtime(__DIR__ . '/' . ZOOMKARTE_DATEI)];
+  ?>
+  <p class="zoomkarte-zeile"><button type="button" class="feldknopf zoomkarte-knopf" id="zoomkarteKnopf">⤢ Große Karte (zoombar)</button></p>
+  <script type="application/json" id="zoomkarte-daten"><?= str_replace('</', '<\\/', json_encode($zk, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?></script>
+  <div class="zoomkarte" id="zoomkarte" hidden>
+    <div id="zoomkarteKarte" class="zoomkarte-karte"></div>
+    <div class="zoomkarte-kopf"><button type="button" class="feldknopf" id="zoomkarteZu">✕ Schließen</button>
+      <span class="leise klein">Neuschnee <?= $kartenTag ? h(tag_kurz($kartenTag, $heute)) : 'im Zeitraum' ?></span></div>
+    <p class="zoomkarte-laden" id="zoomkarteLaden" hidden>Karte wird geladen …</p>
+    <div class="zoomkarte-wahl">
+      <span class="leise klein">Fläche</span>
+      <button type="button" class="feldknopf" data-zfeld="neu" aria-pressed="true">Neuschnee</button><?php if ($hsZellen): ?>
+      <button type="button" class="feldknopf" data-zfeld="hs" aria-pressed="false">Schneehöhe</button><?php endif ?>
+      <button type="button" class="feldknopf" data-zfeld="aus" aria-pressed="false">aus</button><br>
+      <label><input type="checkbox" id="zw-schatten" checked> Hangschatten</label>
+      <label><input type="checkbox" id="zw-linien" checked> Höhenlinien</label>
+      <label><input type="checkbox" id="zw-3d"> 3D</label>
+    </div>
+  </div>
+  <script src="karte/zoomkarte.js?v=<?= $zk['v'] ?>" defer></script>
+  <?php endif ?>
   <details class="karte-info"><summary class="leise klein">Erklärung zur Karte</summary>
   <?php // seit 28.11.2026 eingeklappt (Wunsch Tobias): nur bei Bedarf ?>
   <?php if ($zellen): ?>

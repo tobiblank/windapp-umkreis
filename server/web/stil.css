@@ -490,3 +490,20 @@ details.lawine[open] summary { margin-bottom: 6px; }
 .schnee-bild .s-jetzt { stroke: var(--maybe); stroke-width: 1.2; stroke-dasharray: 2 2; }
 .schnee-bild .s-jetzttext { fill: var(--maybe); }
 .landkarte.ohne-feld .schneeskala { display: block; }
+
+/* Grosse, zoombare Karte im Schnee-Modus (seit 7.12.2026, karte/zoomkarte.js) */
+.zoomkarte-zeile { margin: 4px 0 0; }
+.zoomkarte { position: fixed; inset: 0; z-index: 1000; background: var(--grund); }
+.zoomkarte[hidden] { display: none; }
+html.zoomkarte-offen, html.zoomkarte-offen body { overflow: hidden; }
+.zoomkarte-karte { position: absolute; inset: 0; }
+.zoomkarte-kopf { position: absolute; z-index: 2; top: 8px; left: 8px; right: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; pointer-events: none; }
+.zoomkarte-kopf > * { pointer-events: auto; }
+.zoomkarte-kopf .feldknopf, .zoomkarte-wahl { background: var(--karte, var(--grund)); }
+.zoomkarte-kopf .feldknopf { margin-top: 0; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+.zoomkarte-kopf .leise { background: var(--karte, var(--grund)); padding: 2px 8px; border-radius: 999px; }
+.zoomkarte-wahl { position: absolute; z-index: 2; left: 8px; bottom: 34px; max-width: calc(100% - 110px); padding: 6px 10px 8px; border-radius: 10px;
+                  box-shadow: 0 1px 4px rgba(0,0,0,.2); font: 13px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); }
+.zoomkarte-wahl .feldknopf { margin-top: 4px; min-height: 30px; padding: 0 10px; }
+.zoomkarte-wahl label { margin-right: 10px; white-space: nowrap; }
+.zoomkarte-laden { position: absolute; z-index: 3; top: 50%; left: 0; right: 0; text-align: center; color: var(--leise); }
