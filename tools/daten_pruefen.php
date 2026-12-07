@@ -11,8 +11,10 @@
  *   5. Neuschnee-Raster: Punkte mit Werten
  *   6. Schneehöhe: Modell gegen Messstationen und SNOWGRID je Region
  *   7. Lageberichte je Dienst
+ *   8. Schneefallgrenze je Modell für einzelne Schnee-Regionen (seit 7.12.2026, optional):
+ *      snowfall_height, Nullgradgrenze, Temperatur auf Tourhöhe und Niederschlag je 3 h
  *
- *   php tools/daten_pruefen.php <datenordner> [daten/regionen.json] [daten/schneeregionen.json]
+ *   php tools/daten_pruefen.php <datenordner> [daten/regionen.json] [daten/schneeregionen.json] [region,region]
  *
  * Ändert nichts. Exit 0, auch wenn etwas auffällt: Das ist eine Übersicht, kein Test.
  */
@@ -213,4 +215,47 @@ foreach ($daten['lawine'] as $z) {
     echo sprintf("%-10s %s %s%s\n", $z['dienst'] ?? '?', empty($z['ok']) ? 'FEHLER' : 'ok', implode(', ', $teile),
         isset($z['err']) ? ' – ' . $z['err'] : '');
 }
+// ---------------------------------------------------------------- 8. Schneefallgrenze je Modell
+$grenzRegionen = array_filter(explode(',', $argv[4] ?? ''));
+if ($grenzRegionen) {
+    titel('8. Schneefallgrenze je Modell (alle 3 h, Ortszeit)');
+    echo "sfh = snowfall_height, 0° = freezing_level_height (m), T = temperature_2m auf Tourhöhe, N = Niederschlag mm/h (Mittel)\n";
+    foreach ($grenzRegionen as $id) {
+        $r = $sreg[$id] ?? null;
+        $e = $eintraege['schnee_vorhersage'][$id] ?? null;
+        if (!$r || !$e) {
+            echo "$id: keine Daten\n";
+            continue;
+        }
+        $tz = new DateTimeZone($r['zeitzone']);
+        $h = $e['hourly'];
+        $modelle = [];
+        foreach (array_keys($h) as $k) {
+            if (preg_match('/^temperature_2m_(.+)$/', $k, $m)) {
+                $modelle[] = $m[1];
+            }
+        }
+        echo "\n$r[name] (Tour $r[hoehe_tour] m, Tal $r[hoehe_tal] m), Modelle: " . implode(', ', $modelle) . "\n";
+        $kopf = sprintf('%-11s %5s', 'Zeit', 'N');
+        foreach ($modelle as $m) {
+            $kopf .= sprintf(' | %-24s', mb_substr($m, 0, 24));
+        }
+        echo $kopf . "\n" . sprintf('%-11s %5s', '', '') . str_repeat(sprintf(' | %6s %6s %5s     ', 'sfh', '0°', 'T'), count($modelle)) . "\n";
+        $f = fn($v, $fmt = '%6.0f') => $v === null ? sprintf('%6s', '–') : sprintf($fmt, $v);
+        foreach ($h['time'] as $i => $t) {
+            $lok = (new DateTimeImmutable($t . ':00Z'))->setTimezone($tz);
+            if ((int)$lok->format('G') % 3 !== 0 || $lok->getTimestamp() < $jetzt - 6 * 3600) {
+                continue;
+            }
+            $n = array_filter(array_map(fn($m) => $h["precipitation_$m"][$i] ?? null, $modelle), fn($v) => $v !== null);
+            $z = sprintf('%-11s %5s', $lok->format('D d. H'), $n ? sprintf('%.1f', array_sum($n) / count($n)) : '–');
+            foreach ($modelle as $m) {
+                $z .= sprintf(' | %s %s %5s     ', $f($h["snowfall_height_$m"][$i] ?? null), $f($h["freezing_level_height_$m"][$i] ?? null),
+                    ($h["temperature_2m_$m"][$i] ?? null) === null ? '–' : sprintf('%.1f', $h["temperature_2m_$m"][$i]));
+            }
+            echo $z . "\n";
+        }
+    }
+}
+
 echo "\nFertig.\n";

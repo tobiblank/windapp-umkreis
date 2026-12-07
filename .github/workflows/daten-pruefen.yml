@@ -13,6 +13,10 @@ on:
         description: "Optional: Seiten mit den Daten von heute und gestern nachstellen (memory_limit 192M wie auf dem Server), z. B. schnee.php index.php"
         required: false
         default: ""
+      grenze:
+        description: "Optional: Schnee-Regionen für die Schneefallgrenze je Modell, z. B. kleinwalsertal,seefeld-leutasch"
+        required: false
+        default: ""
       punkte:
         description: "Optional: Punkte für die Höhe laut Open-Meteo (DEM), z. B. 46.447,9.785 50.26,-3.92 (Meer = 0, See = Seespiegel)"
         required: false
@@ -55,7 +59,9 @@ jobs:
           done
 
       - name: Auswerten
-        run: php tools/daten_pruefen.php daten_server daten/regionen.json daten/schneeregionen.json
+        env:
+          GRENZE: ${{ inputs.grenze }}
+        run: php tools/daten_pruefen.php daten_server daten/regionen.json daten/schneeregionen.json "$GRENZE"
 
       - name: Höhe einzelner Punkte
         if: inputs.punkte != ''
