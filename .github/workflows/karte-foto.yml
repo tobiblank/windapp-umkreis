@@ -52,7 +52,7 @@ jobs:
                   pg.wait_for_timeout(4000)
                   pg.screenshot(path=f'fotos/{name}.png')
                   print(f'== {name}: {len(meldungen)} Meldungen')
-                  for m in meldungen[:15]:
+                  for m in meldungen[:40]:
                       print('   ', m[:300])
                   pg.close()
               b.close()

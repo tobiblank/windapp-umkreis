@@ -124,6 +124,11 @@
                sources: quellen, layers: sch }
     });
     window.__karte = karte;   // fuer die Action "Karte Foto"
+    // Fehler mit Quelle und Kachel melden (seit 7.12.2026; MapLibre nennt sonst nur die Ursache)
+    karte.on('error', function (e) {
+      var t = e.tile && e.tile.tileID && e.tile.tileID.canonical;
+      console.warn('Karte: ' + (e.sourceId || '?') + (t ? ' ' + t.z + '/' + t.x + '/' + t.y : '') + ': ' + (e.error && e.error.message || e.error));
+    });
     karte.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
     karte.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
     karte.addControl(new maplibregl.GeolocateControl({}), 'top-right');
