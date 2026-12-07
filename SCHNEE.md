@@ -51,7 +51,7 @@ Seit 18.11.2026 (Wunsch Tobias, angeregt von der PowderGuide-Map; Variante „Re
 
 - **Bild:** `server/web/relief.webp`, Graubild 2.560 × 1.536 Pixel, rund 450 KB, Länge 4,2–18,3° Ost, Breite 43,1–49,3° Nord. 128 = eben, dunkler = Schatten, heller = Sonnenhang; Licht von Nordwesten (315°, 45° hoch), Höhen zweifach überhöht, weicher Rand. Lage der Ecken als Kacheln in `relief.json`.
 - **Gebaut** von `tools/relief_bauen.py` in der Action „Relief bauen“ (bei Änderungen am Skript und von Hand); sie legt Bild und `relief.json` in den Branch, auf dem sie läuft. Ihr Commit stößt kein Deploy an. Quelle: Terrarium-Kacheln (Mapzen Terrain Tiles, AWS Open Data) in Zoomstufe 8, rund 425 m je Pixel. Ein erster Versuch als Schwarz/Weiß mit Alpha hatte 2,9 MB.
-- **Karte:** `relief_svg()` in `lib/karte.php` legt das Bild als `<image>` über das Land und unter die Flächen. Kacheln und `karte.svg` sind beide Mercator, also nur verschieben und strecken. CSS `mix-blend-mode: hard-light`, `opacity: .6`: dunkelt und hellt auf heller und dunkler Karte; Grau 128 ändert nichts. Außerhalb des Bilds (Wind-Modus, Ausschnitte ohne Alpen) nichts.
+- **Karte:** `relief_svg()` in `lib/karte.php` legt das Bild als `<image>` über das Land und unter die Flächen. Kacheln und `karte.svg` sind beide Mercator, also nur verschieben und strecken. CSS `mix-blend-mode: hard-light`, `opacity: .6`: dunkelt und hellt auf heller und dunkler Karte; Grau 128 ändert nichts. Außerhalb des Bilds nichts. Seit 7.12.2026 hat auch die Wind-Karte ein Relief (gröberes Europabild `relief_europa.webp`, siehe README, „Karte“); dieselbe Action baut beide (`relief_bauen.py alpen|europa`), die json enthält dazu `rand_px`.
 - **Quellenangabe** (Pflicht laut Tilezen): unter der Karte kurz, im Impressum voll (EU-DEM/Copernicus, SRTM und GMTED2010/USGS, ETOPO1/NOAA).
 - **Grenzen:** Beim kleinsten Ausschnitt (2,5 Längengrade) wird das Bild weich; feiner ginge Zoomstufe 9 mit rund viermal so großer Datei. Kein Zoomen in der Karte.
 
@@ -274,5 +274,5 @@ Für die Rechnung nur Stufe und strukturierte Felder; Texte der Berichte nicht k
 3. Schwellen (`SCHNEE_REGEL`, `SCHNEE_KAMM_HINWEIS`) und Tourhöhen aus eigener Erfahrung anpassen
 4. Weitere Messstationen (~~SLF IMIS~~ seit 23.11.2026 im Oberengadin; weitere IMIS-Stationen für Livigno o. ä. möglich)
 5. Verlauf über die Abrufe
-6. Karte: Mikroregionen als Polygone (EAWS-Regionen, Lizenz im Repo prüfen); Relief und Schneehöhe als Fläche seit 18.11.2026. Später vielleicht eine zoombare Karte mit selbst gehosteten Kacheln (MapLibre, PMTiles), dafür alles auf der Karte neu bauen
+6. Karte: Mikroregionen als Polygone (EAWS-Regionen, Lizenz im Repo prüfen); Relief und Schneehöhe als Fläche seit 18.11.2026. Später vielleicht eine zoombare Karte mit selbst gehosteten Kacheln (MapLibre, PMTiles), dafür alles auf der Karte neu bauen (am 18.11.2026 angeboten, Tobias wählte das Relief; noch nicht recherchiert)
 7. Slogan für beide Modi

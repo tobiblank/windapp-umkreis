@@ -179,7 +179,8 @@ function schneehoehe_legende(): string
 
 /**
  * Lage eines Relief-Bilds aus seiner json (tools/relief_bauen.py): [Datei, Ecke oben links,
- * Ecke unten rechts] in Kartenkoordinaten, oder null ohne Bild.
+ * Ecke unten rechts in Kartenkoordinaten, Breite des weichen Rands in Kartenkoordinaten],
+ * oder null ohne Bild.
  */
 function relief_lage(string $dir, string $json): ?array
 {
@@ -190,23 +191,26 @@ function relief_lage(string $dir, string $json): ?array
     $n = 2 ** (int)$meta['z'];
     $lon = fn(int $x): float => $x / $n * 360 - 180;
     $lat = fn(int $y): float => rad2deg(atan(sinh(M_PI * (1 - 2 * $y / $n))));
-    return [$meta['datei'],
-            karte_punkt($lat((int)$meta['y'][0]), $lon((int)$meta['x'][0])),
-            karte_punkt($lat((int)$meta['y'][1] + 1), $lon((int)$meta['x'][1] + 1))];
+    $a = karte_punkt($lat((int)$meta['y'][0]), $lon((int)$meta['x'][0]));
+    $b = karte_punkt($lat((int)$meta['y'][1] + 1), $lon((int)$meta['x'][1] + 1));
+    $px = 256 * ((int)$meta['x'][1] - (int)$meta['x'][0] + 1);
+    return [$meta['datei'], $a, $b, (float)($meta['rand_px'] ?? 80) / $px * ($b[0] - $a[0])];
 }
 
 /**
- * Hangschatten (seit 18.11.2026 Schnee-Karte, seit 7.12.2026 auch Wind-Karte): Bild aus
+ * Hangschatten (seit 18.11.2026 Schnee-Karte, seit 7.12.2026 auch Wind-Karte): Bilder aus
  * tools/relief_bauen.py (Action "Relief bauen"), Lage der Ecken in der json als Kacheln
  * (Web-Mercator, wie karte.svg, daher nur verschieben und strecken). Ohne Bild oder
- * ausserhalb des Ausschnitts: ''. Mit mehreren json nimmt es das erste Bild, das den
- * Ausschnitt ganz abdeckt (fein vor grob), sonst das letzte, das ihn beruehrt.
+ * ausserhalb des Ausschnitts: ''. $jsons fein vor grob: Deckt ein feines Bild den Ausschnitt
+ * ganz ab, nur dieses. Sonst das grobe als Grund und die feinen darueber; unter den feinen
+ * ist das grobe ausgespart (Maske mit weichem Rand wie der Rand der feinen Bilder), damit
+ * sich die Schatten nicht doppeln.
  */
 function relief_svg(array $ausschnitt, ?string $dir = null, array $jsons = ['relief.json']): string
 {
     $dir ??= dirname(__DIR__);
     [$vx, $vy, $vw, $vh] = $ausschnitt;
-    $wahl = null;
+    $treffer = [];
     foreach ($jsons as $json) {
         $l = relief_lage($dir, $json);
         if (!$l) {
@@ -216,18 +220,39 @@ function relief_svg(array $ausschnitt, ?string $dir = null, array $jsons = ['rel
         if ($b[0] < $vx || $a[0] > $vx + $vw || $b[1] < $vy || $a[1] > $vy + $vh) {
             continue;
         }
-        $wahl = $l;
+        $treffer[] = $l;
         if ($a[0] <= $vx && $a[1] <= $vy && $b[0] >= $vx + $vw && $b[1] >= $vy + $vh) {
-            break;
+            break;                                  // deckt ganz ab: nichts Groeberes noetig
         }
     }
-    if (!$wahl) {
+    if (!$treffer) {
         return '';
     }
-    [$datei, $a, $b] = $wahl;
-    $href = $datei . '?v=' . filemtime("$dir/$datei");
-    return sprintf('<image class="relief" href="%s" x="%.3f" y="%.3f" width="%.3f" height="%.3f" preserveAspectRatio="none"/>',
-                   htmlspecialchars($href), $a[0], $a[1], $b[0] - $a[0], $b[1] - $a[1]);
+    $bild = function (array $l, string $extra = '') use ($dir): string {
+        [$datei, $a, $b] = $l;
+        $href = $datei . '?v=' . filemtime("$dir/$datei");
+        return sprintf('<image class="relief" href="%s" x="%.3f" y="%.3f" width="%.3f" height="%.3f" preserveAspectRatio="none"%s/>',
+                       htmlspecialchars($href), $a[0], $a[1], $b[0] - $a[0], $b[1] - $a[1], $extra);
+    };
+    $grund = array_pop($treffer);
+    if (!$treffer) {
+        return $bild($grund);
+    }
+    $loecher = '';
+    foreach ($treffer as [, $a, $b, $rand]) {
+        $loecher .= sprintf('<rect x="%.3f" y="%.3f" width="%.3f" height="%.3f" fill="#000" filter="url(#relief-weich)"/>',
+                            $a[0] + $rand / 2, $a[1] + $rand / 2, $b[0] - $a[0] - $rand, $b[1] - $a[1] - $rand);
+    }
+    $rand = max(array_column($treffer, 3));
+    $html = sprintf('<defs><filter id="relief-weich" x="-20%%" y="-20%%" width="140%%" height="140%%"><feGaussianBlur stdDeviation="%.3f"/></filter>'
+                    . '<mask id="relief-maske" maskUnits="userSpaceOnUse" x="%.3f" y="%.3f" width="%.3f" height="%.3f">'
+                    . '<rect x="%3$.3f" y="%4$.3f" width="%5$.3f" height="%6$.3f" fill="#fff"/>%s</mask></defs>',
+                    $rand / 4, $grund[1][0], $grund[1][1], $grund[2][0] - $grund[1][0], $grund[2][1] - $grund[1][1], $loecher);
+    $html .= $bild($grund, ' mask="url(#relief-maske)"');
+    foreach (array_reverse($treffer) as $l) {
+        $html .= $bild($l);
+    }
+    return $html;
 }
 
 /** Legende als Farbverlauf 0-40 kn mit Marken */

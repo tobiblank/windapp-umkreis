@@ -117,6 +117,7 @@ def main(variante, ziel):
         'datei': os.path.basename(ziel),
         'z': Z, 'x': [X0, X1], 'y': [Y0, Y1],
         'pixel': [breite_px, hoehe_px],
+        'rand_px': RAND_PX,
         'quelle': URL.format(z='{z}', x='{x}', y='{y}'),
         'gebaut': time.strftime('%Y-%m-%d'),
         'einstellungen': {'ueberhoehung': UEBERHOEHUNG, 'azimut': SONNE_AZIMUT, 'sonnenhoehe': SONNE_HOEHE},

@@ -176,9 +176,10 @@ $beide = ['relief.json', 'relief_europa.json'];
 $innen = [$raA[0] + 5, $raA[1] + 5, 10, 10];
 $gross = [$raA[0] - 50, $raA[1] - 50, $raB[0] - $raA[0] + 100, $raB[1] - $raA[1] + 100];
 pruefe(str_contains(relief_svg($innen, $rd, $beide), 'href="relief.webp')
+       && !str_contains(relief_svg($innen, $rd, $beide), 'relief_europa')
        && str_contains(relief_svg($gross, $rd, $beide), 'href="relief_europa.webp')
-       && str_contains(relief_svg([$raA[0] - 2, $raA[1] + 5, 10, 10], $rd, $beide), 'href="relief_europa.webp')
-       && relief_svg([0, 0, 5, 5], $rd, ['fehlt.json']) === '', 'Relief Wind-Karte: Alpen fein, sonst Europa');
+       && preg_match('#relief_europa\.webp[^>]*mask="url\(\#relief-maske\)"/><image class="relief" href="relief\.webp#', relief_svg([$raA[0] - 2, $raA[1] + 5, 10, 10], $rd, $beide)) === 1
+       && relief_svg([0, 0, 5, 5], $rd, ['fehlt.json']) === '', 'Relief Wind-Karte: Alpen fein; ragt der Ausschnitt hinaus, Europa ausgespart darunter');
 pruefe(schnee_im_umriss(47.27, 11.39) && schnee_im_umriss(46.5, 9.84) && !schnee_im_umriss(48.14, 11.58) && !schnee_im_umriss(45.46, 9.19),
        'Alpenumriss: Innsbruck und Engadin drin, München und Mailand nicht');
 $lagen = lawine_laden("$tmp/schnee");
