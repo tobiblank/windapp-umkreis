@@ -63,7 +63,17 @@
       var t = url.split('/').slice(-3).map(Number);
       return gelaende.getZxy(t[0], t[1], t[2]).then(function (r) {
         if (!r) { throw new Error('keine Kachel ' + url); }
-        return { data: new Blob([r.data], { type: 'image/webp' }) };
+        // Kopie: denselben Puffer kann sonst der Hangschatten an seinen Worker uebergeben (dann leer)
+        return { data: new Blob([r.data.slice(0)], { type: 'image/webp' }) };
+      });
+    };
+    // Dekodieren: createImageBitmap scheiterte in der geneigten Ansicht an einzelnen, gueltigen
+    // Kacheln ("source image could not be decoded", 7.12.2026). Einmal wiederholen, Groesse melden.
+    var dekodieren = dem.manager.decodeImage;
+    dem.manager.decodeImage = function (blob, enc, ac) {
+      return dekodieren(blob, enc, ac).catch(function (e) {
+        console.warn('Höhenlinien: Dekodieren gescheitert (' + blob.size + ' B), neuer Versuch: ' + e.message);
+        return new Promise(function (ok) { setTimeout(ok, 150); }).then(function () { return dekodieren(blob, enc, ac); });
       });
     };
     dem.setupMaplibre(maplibregl);
