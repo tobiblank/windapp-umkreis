@@ -168,6 +168,17 @@ $ecke = karte_punkt(rad2deg(atan(sinh(M_PI * (1 - 2 * 88 / 256)))), 131 / 256 * 
 pruefe(preg_match('#<image class="relief" href="relief\.webp\?v=\d+" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"#', $rel, $mr) === 1
        && abs((float)$mr[1] - $ecke[0]) < 0.01 && abs((float)$mr[2] - $ecke[1]) < 0.01 && abs((float)$mr[3] - 10 / 256 * 360 * KARTE_K) < 0.01
        && relief_svg([400, 0, 50, 50], $rd) === '', 'Relief: Ecken aus den Kacheln, außerhalb des Ausschnitts nichts');
+// Wind-Karte (seit 7.12.2026): Alpen, wenn sie den Ausschnitt ganz abdecken, sonst Europa
+file_put_contents("$rd/relief_europa.json", json_encode(['datei' => 'relief_europa.webp', 'z' => 6, 'x' => [28, 38], 'y' => [17, 27]]));
+file_put_contents("$rd/relief_europa.webp", 'x');
+$beide = ['relief.json', 'relief_europa.json'];
+[$ra, $raA, $raB] = relief_lage($rd, 'relief.json');
+$innen = [$raA[0] + 5, $raA[1] + 5, 10, 10];
+$gross = [$raA[0] - 50, $raA[1] - 50, $raB[0] - $raA[0] + 100, $raB[1] - $raA[1] + 100];
+pruefe(str_contains(relief_svg($innen, $rd, $beide), 'href="relief.webp')
+       && str_contains(relief_svg($gross, $rd, $beide), 'href="relief_europa.webp')
+       && str_contains(relief_svg([$raA[0] - 2, $raA[1] + 5, 10, 10], $rd, $beide), 'href="relief_europa.webp')
+       && relief_svg([0, 0, 5, 5], $rd, ['fehlt.json']) === '', 'Relief Wind-Karte: Alpen fein, sonst Europa');
 pruefe(schnee_im_umriss(47.27, 11.39) && schnee_im_umriss(46.5, 9.84) && !schnee_im_umriss(48.14, 11.58) && !schnee_im_umriss(45.46, 9.19),
        'Alpenumriss: Innsbruck und Engadin drin, München und Mailand nicht');
 $lagen = lawine_laden("$tmp/schnee");

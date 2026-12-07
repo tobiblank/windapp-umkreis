@@ -178,27 +178,54 @@ function schneehoehe_legende(): string
 }
 
 /**
- * Hangschatten der Alpen (seit 18.11.2026, Schnee-Karte): Bild aus tools/relief_bauen.py
- * (Action "Relief bauen"), Lage der Ecken in relief.json als Kacheln (Web-Mercator, wie
- * karte.svg, daher nur verschieben und strecken). Ohne Bild oder ausserhalb des Ausschnitts: ''.
+ * Lage eines Relief-Bilds aus seiner json (tools/relief_bauen.py): [Datei, Ecke oben links,
+ * Ecke unten rechts] in Kartenkoordinaten, oder null ohne Bild.
  */
-function relief_svg(array $ausschnitt, ?string $dir = null): string
+function relief_lage(string $dir, string $json): ?array
 {
-    $dir ??= dirname(__DIR__);
-    $meta = json_decode((string)@file_get_contents("$dir/relief.json"), true);
+    $meta = json_decode((string)@file_get_contents("$dir/$json"), true);
     if (!is_array($meta) || !isset($meta['datei'], $meta['z'], $meta['x'], $meta['y']) || !is_file("$dir/{$meta['datei']}")) {
-        return '';
+        return null;
     }
     $n = 2 ** (int)$meta['z'];
     $lon = fn(int $x): float => $x / $n * 360 - 180;
     $lat = fn(int $y): float => rad2deg(atan(sinh(M_PI * (1 - 2 * $y / $n))));
-    $a = karte_punkt($lat((int)$meta['y'][0]), $lon((int)$meta['x'][0]));
-    $b = karte_punkt($lat((int)$meta['y'][1] + 1), $lon((int)$meta['x'][1] + 1));
+    return [$meta['datei'],
+            karte_punkt($lat((int)$meta['y'][0]), $lon((int)$meta['x'][0])),
+            karte_punkt($lat((int)$meta['y'][1] + 1), $lon((int)$meta['x'][1] + 1))];
+}
+
+/**
+ * Hangschatten (seit 18.11.2026 Schnee-Karte, seit 7.12.2026 auch Wind-Karte): Bild aus
+ * tools/relief_bauen.py (Action "Relief bauen"), Lage der Ecken in der json als Kacheln
+ * (Web-Mercator, wie karte.svg, daher nur verschieben und strecken). Ohne Bild oder
+ * ausserhalb des Ausschnitts: ''. Mit mehreren json nimmt es das erste Bild, das den
+ * Ausschnitt ganz abdeckt (fein vor grob), sonst das letzte, das ihn beruehrt.
+ */
+function relief_svg(array $ausschnitt, ?string $dir = null, array $jsons = ['relief.json']): string
+{
+    $dir ??= dirname(__DIR__);
     [$vx, $vy, $vw, $vh] = $ausschnitt;
-    if ($b[0] < $vx || $a[0] > $vx + $vw || $b[1] < $vy || $a[1] > $vy + $vh) {
+    $wahl = null;
+    foreach ($jsons as $json) {
+        $l = relief_lage($dir, $json);
+        if (!$l) {
+            continue;
+        }
+        [, $a, $b] = $l;
+        if ($b[0] < $vx || $a[0] > $vx + $vw || $b[1] < $vy || $a[1] > $vy + $vh) {
+            continue;
+        }
+        $wahl = $l;
+        if ($a[0] <= $vx && $a[1] <= $vy && $b[0] >= $vx + $vw && $b[1] >= $vy + $vh) {
+            break;
+        }
+    }
+    if (!$wahl) {
         return '';
     }
-    $href = $meta['datei'] . '?v=' . filemtime("$dir/{$meta['datei']}");
+    [$datei, $a, $b] = $wahl;
+    $href = $datei . '?v=' . filemtime("$dir/$datei");
     return sprintf('<image class="relief" href="%s" x="%.3f" y="%.3f" width="%.3f" height="%.3f" preserveAspectRatio="none"/>',
                    htmlspecialchars($href), $a[0], $a[1], $b[0] - $a[0], $b[1] - $a[1]);
 }

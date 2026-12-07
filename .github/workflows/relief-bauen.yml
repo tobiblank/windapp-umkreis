@@ -1,7 +1,8 @@
 name: Relief bauen
 
-# Seit 18.11.2026: rechnet den Hangschatten der Alpen fuer die Schnee-Karte
-# (tools/relief_bauen.py) und legt server/web/relief.webp und relief.json in den
+# Seit 18.11.2026: rechnet den Hangschatten der Alpen fuer die Schnee-Karte und seit
+# 7.12.2026 einen groeberen fuer ganz Europa (Wind-Karte) mit tools/relief_bauen.py und
+# legt server/web/relief.webp, relief_europa.webp und die json dazu in den
 # Branch, auf dem die Action laeuft. Laeuft bei Aenderungen am Skript und von Hand.
 # Ein Commit dieser Action stoesst kein Deploy an (GITHUB_TOKEN); das Bild kommt
 # mit dem naechsten Deploy auf main auf den Server.
@@ -35,14 +36,16 @@ jobs:
         run: pip install --quiet numpy pillow
 
       - name: Bauen
-        run: python3 tools/relief_bauen.py server/web/relief.webp
+        run: |
+          python3 tools/relief_bauen.py alpen server/web/relief.webp
+          python3 tools/relief_bauen.py europa server/web/relief_europa.webp
 
       - name: In den Branch legen
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add server/web/relief.webp server/web/relief.json
-          if git diff --cached --quiet -- server/web/relief.webp; then
+          git add server/web/relief.webp server/web/relief.json server/web/relief_europa.webp server/web/relief_europa.json
+          if git diff --cached --quiet -- server/web/relief.webp server/web/relief_europa.webp; then
             echo "Bild unveraendert."
             exit 0
           fi

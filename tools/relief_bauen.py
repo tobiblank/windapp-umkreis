@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Hangschatten der Alpen fuer die Schnee-Karte (seit 18.11.2026).
+Hangschatten fuer die Karten: Alpen fuer die Schnee-Karte (seit 18.11.2026), Europa
+grober fuer die Wind-Karte (seit 7.12.2026).
 
 Laedt Hoehenkacheln (Terrarium, Mapzen Terrain Tiles auf AWS Open Data) in einer
 Zoomstufe, rechnet einen Hangschatten und speichert ihn als Graubild (WebP):
@@ -12,7 +13,9 @@ Die Kacheln sind Web-Mercator wie karte.svg (tools/karte_bauen.py): das Bild
 braucht keine Umprojektion, nur die Lage der Ecken. Die steht in relief.json.
 
 Aufruf (in der Action "Relief bauen", hier kein Netz noetig ausser den Kacheln):
-    python3 tools/relief_bauen.py server/web/relief.webp
+    python3 tools/relief_bauen.py alpen  server/web/relief.webp
+    python3 tools/relief_bauen.py europa server/web/relief_europa.webp
+Die Lage steht jeweils in einer json mit demselben Namen (relief.json, relief_europa.json).
 
 Quellen (Pflichtangaben laut github.com/tilezen/joerd/blob/master/docs/attribution.md):
 EU-DEM (Copernicus, EU), SRTM und GMTED2010 (USGS), ETOPO1 (NOAA) u. a.
@@ -28,18 +31,22 @@ import urllib.request
 import numpy as np
 from PIL import Image
 
-Z = 8                       # rund 425 m je Pixel in den Alpen
-X0, X1 = 131, 140           # Laenge 4,2 bis 18,3 Grad Ost
-Y0, Y1 = 88, 93             # Breite 49,3 bis 43,1 Grad Nord
 URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'
 
-UEBERHOEHUNG = 2.0          # bei 425 m je Pixel wirken echte Hangneigungen zu flach
+VARIANTEN = {
+    # Schnee-Karte: z 8, rund 425 m je Pixel; Laenge 4,2 bis 18,3 Grad Ost, Breite 49,3 bis 43,1 Nord
+    'alpen': {'z': 8, 'x': (131, 140), 'y': (88, 93), 'ueberhoehung': 2.0, 'rand_px': 80, 'qualitaet': 50},
+    # Wind-Karte (seit 7.12.2026): z 6, rund 1,6 km je Pixel; ganze Grundkarte karte.svg,
+    # Laenge 22,5 W bis 39,4 O, Breite 64,2 bis 21,9 Nord. Groeber gerechnet wirken Haenge
+    # flacher, daher staerker ueberhoeht.
+    'europa': {'z': 6, 'x': (28, 38), 'y': (17, 27), 'ueberhoehung': 4.0, 'rand_px': 24, 'qualitaet': 45},
+}
 SONNE_AZIMUT = 315.0        # Licht von Nordwesten, wie ueblich
 SONNE_HOEHE = 45.0
 SCHATTEN_MAX = 0.75         # Staerke der tiefsten Schatten (1 = schwarz)
 LICHT_MAX = 0.45            # Staerke der hellsten Sonnenhaenge (1 = weiss)
-RAND_PX = 80                # weicher Rand, damit das Bild nicht mit einer Kante endet
-QUALITAET = 50              # WebP; rund 450 KB
+
+Z = X0 = X1 = Y0 = Y1 = UEBERHOEHUNG = RAND_PX = QUALITAET = None
 
 
 def kachel(x, y):
@@ -63,7 +70,11 @@ def breite(y_px):
     return math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * yy / n))))
 
 
-def main(ziel):
+def main(variante, ziel):
+    global Z, X0, X1, Y0, Y1, UEBERHOEHUNG, RAND_PX, QUALITAET
+    v = VARIANTEN[variante]
+    Z, (X0, X1), (Y0, Y1) = v['z'], v['x'], v['y']
+    UEBERHOEHUNG, RAND_PX, QUALITAET = v['ueberhoehung'], v['rand_px'], v['qualitaet']
     reihen = []
     for y in range(Y0, Y1 + 1):
         reihen.append(np.hstack([kachel(x, y) for x in range(X0, X1 + 1)]))
@@ -110,13 +121,13 @@ def main(ziel):
         'gebaut': time.strftime('%Y-%m-%d'),
         'einstellungen': {'ueberhoehung': UEBERHOEHUNG, 'azimut': SONNE_AZIMUT, 'sonnenhoehe': SONNE_HOEHE},
     }
-    with open(os.path.join(os.path.dirname(ziel), 'relief.json'), 'w') as f:
+    with open(os.path.splitext(ziel)[0] + '.json', 'w') as f:
         json.dump(meta, f, indent=1)
         f.write('\n')
     print(f'{ziel}: {os.path.getsize(ziel) / 1024:.0f} KB')
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2:
+    if len(sys.argv) != 3 or sys.argv[1] not in VARIANTEN:
         raise SystemExit(__doc__)
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2])
