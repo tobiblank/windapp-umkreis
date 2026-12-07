@@ -31,7 +31,7 @@ Die App sagt „wo liegt guter Schnee“, nie „wo ist es sicher“. Die Warnst
 
 | Orte auf der Karte (seit 10.11.2026) | Schnee-Modus: feste Auswahl von Tobias `KARTE_ORTE_SCHNEE` in `lib/karte.php` (Salzburg, Wien, Innsbruck, Bozen, Livigno, Oberstdorf, St. Anton, Bad Tölz, Garmisch), immer gezeigt, sofern im Ausschnitt; vor den Regionsnamen gesetzt (die weichen aus) und über den Regionspunkten gezeichnet. Danach weitere Orte aus `KARTE_ORTE_SCHNEE_LUECKEN` (rund 40, z. B. Kufstein, Lienz, Villach, Meran, Chur, Linz), nur wo sie keinen Punkt, Namen oder festen Ort verdecken; im dichten Tiroler Mittelteil bleibt dafür kaum Platz. Wien liegt erst ab einem größeren Umkreis im Ausschnitt. Wind-Modus: `KARTE_ORTE`, große Städte immer, Alpenorte ab einem Ausschnitt bis 10 Längengrade, nur wo nichts verdeckt wird. Koordinaten aus dem Gedächtnis, auf rund 1 km |
 
-Nicht gebaut: Verlauf über die Abrufe, Mikroregionen als Polygone auf der Karte, zoombare Karte mit Kacheln (MapLibre o. ä.), Roadtrip.
+Nicht gebaut: Verlauf über die Abrufe, Mikroregionen als Polygone auf der Karte, Roadtrip. Zoombare Karte seit 7.12.2026, siehe „Große Karte“.
 
 ## Neuschnee-Raster (Karte)
 
@@ -80,6 +80,16 @@ Auftrag Tobias: eine detaillierte, zoombare topografische Karte für den Schnee-
 - OpenTopoMap (ganze Alpen, Höhenlinien und Schummerung, CC-BY-SA): von Spenden getragene Server mit eigener Nutzungsregel (Text nicht gelesen).
 
 **Vorschlag:** eigene zoombare Karte nur im Schnee-Modus, als zusätzliche Ansicht („Karte vergrößern“); die jetzige SVG-Karte mit Männchen bleibt. MapLibre mit Protomaps-Ausschnitt Alpen (bis etwa z13) und Mapterhorn-Ausschnitt (Hangschatten, Höhenlinien), darüber Regionen, Neuschnee- und Schneehöhenraster, später Hangneigung. Erst mit `--dry-run` die Größen messen und die Range-Anfragen auf Hetzner mit einer kleinen Datei prüfen.
+
+### Große Karte (seit 7.12.2026, live)
+
+Wunsch Tobias nach der Probe („gefällt mir“). Unter der kleinen Karte in `schnee.php` der Knopf „⤢ Große Karte (zoombar)“, nur wenn `karte/daten/basis.pmtiles` auf dem Server liegt (`ZOOMKARTE_DATEI`). Er öffnet eine Vollbild-Ansicht; erst dann lädt `karte/zoomkarte.js` MapLibre und die übrigen Bibliotheken (rund 1,1 MB, danach aus dem Cache), die normale Seite wird nicht langsamer. Zurück-Taste, „✕ Schließen“ und Esc schließen sie; `schnee.php#grosse-karte` öffnet sie direkt.
+
+- **Inhalt:** dieselben Werte wie die kleine Karte, als JSON in der Seite (`zoomkarte-daten`): Regionen im Umkreis (bzw. Deine Regionen) mit Neuschnee-Farbe und Zahl, Ring = Pulvertag, Antippen öffnet die Stundenseite; Standort (Inning bzw. eigener); Fläche Neuschnee oder Schneehöhe aus dem 0,25°-Raster (ein Pixel je Zelle als Bild, von MapLibre weich gezeichnet, Deckkraft 0,5), Wahl wie auf der kleinen Karte (übernimmt deren Einstellung beim Öffnen). Dazu Grundkarte (OpenStreetMap, Stil „light“ bzw. „dark“ nach Hell/Dunkel), Hangschatten, Höhenlinien (ab z11, Beschriftung ab z12), 3D. Ausschnitt beim Öffnen: alle Regionen und der Standort.
+- **Daten:** Action „Karte bauen“ (`.github/workflows/karte-bauen.yml`, von Hand), Gebiet `ZOOMKARTE_GEBIET` = 9,3–15,1° O, 45,9–48,2° N (alle Schnee-Regionen und Inning; Test prüft beides und den Gleichlauf mit der Action). Grundkarte Protomaps-Build bis z13 (358 MB), Höhen Mapterhorn `planet` bis z12 (422 MB), Schriften (Noto Sans, lateinisch und kyrillisch) und Symbole hell/dunkel unter `<WEB_DIR>/karte/`. Neu bauen ersetzt die Dateien; die Seite hängt deren Änderungszeit an die Adresse. Die Probe-Dateien (`karte-probe/`, `karte-probe.php`) hat der erste Lauf gelöscht. Speicherplatz laut konsoleH danach 3 von 10 GB (Screenshot Tobias, 7.12.2026).
+- **Fotos:** Action „Karte Foto“ (Chromium mit SwiftShader, Branch `karte-foto`, fünf Ansichten hell/dunkel/geneigt). Erster Lauf: Karte leer, weil das nachgeladene MapLibre-CSS `.maplibregl-map { position: relative }` setzt und den Container auf Höhe 0 brachte; jetzt per Id. Geneigt (Stubai, z12, 55°) meldet Chromium „source image could not be decoded“ für einige Kacheln am Horizont; ungeklärt, Bild sieht richtig aus.
+- **Speicher der Seite:** Mit echten Daten (Action „Daten prüfen“, Eingabe `seiten`, `memory_limit` 192M) liegt die Spitze von `schnee.php?km=800` bei 182 MB, vor dem Teil mit den Karten; am Ende 4 MB. Am 7.12.2026 zeigte die Seite einmal die Speicher-Fehlerseite (Foto-Lauf). Seitdem gibt sie die Rohdaten nach der Rangliste frei; die Spitze beim Laden bleibt aber knapp unter dem Limit (offen). `schnee.php` schreibt die Werte als Kommentar ans Ende („Speicher: … MB, am Ende … MB“).
+- **Offen:** Legende der Farben in der großen Karte; Hangneigung; Wind-Modus; Lizenzangaben je Höhenquelle bei Mapterhorn.
 
 ### Probe (7.12.2026)
 
