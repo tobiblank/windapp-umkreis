@@ -141,7 +141,9 @@ function link_mit(array $aenderung): string
  * oben Niederschlag je Stunde auf Tourhoehe, blau als Schnee, grau als Regen, in
  * Abschnitten von SCHNEE_MORGEN bis SCHNEE_MORGEN Uhr mit der Summe darueber (wie die
  * Tagesknoepfe); darunter nur die Schneefallgrenze gegen Tourhoehe und Talort.
- * Eine Zeitachse: Marken um SCHNEE_MORGEN Uhr.
+ * Eine Zeitachse: Marken um SCHNEE_MORGEN Uhr. Seit 7.12.2026 die Grenze nur in Stunden mit
+ * Niederschlag (ohne ist sie bedeutungslos) und nie unter dem Talort: darunter liegt sie
+ * auf der Tal-Linie, heisst also "bis ins Tal" (vorher bis unter 0 m).
  */
 function schnee_svg(array $reihe, array $region, string $tag, array $fenster, ?string $jetzt): string
 {
@@ -165,7 +167,13 @@ function schnee_svg(array $reihe, array $region, string $tag, array $fenster, ?s
     $h2 = 64;
     $tour = (float)$region['hoehe_tour'];
     $tal = (float)$region['hoehe_tal'];
-    $gr = array_values(array_filter(array_map(fn($z) => $z['w']['grenze'] ?? null, $reihe), fn($v) => $v !== null));
+    $mitNied = fn(?array $w) => $w !== null && ($w['grenze'] ?? null) !== null && ($w['nied'] ?? 0) > SCHNEE_GRENZE_NIED;
+    $gr = [];
+    foreach ($reihe as $z) {
+        if ($mitNied($z['w'])) {
+            $gr[] = max($tal, (float)$z['w']['grenze']);
+        }
+    }
     $mMin = (int)(floor((min(array_merge($gr, [$tal])) - 100) / 500) * 500);
     $mMax = (int)(ceil((max(array_merge($gr, [$tour])) + 200) / 500) * 500);
     $y2 = fn(float $m) => $o2 + $h2 - ($m - $mMin) / max(1, $mMax - $mMin) * $h2;
@@ -235,14 +243,27 @@ function schnee_svg(array $reihe, array $region, string $tag, array $fenster, ?s
         $o[] = '<line class="s-tour" x1="' . $L . '" x2="' . ($W - $R) . '" y1="' . $r($y2($m)) . '" y2="' . $r($y2($m)) . '"><title>' . $name . ' ' . zahl($m) . ' m</title></line>';
         $o[] = '<text class="s-achse s-hoehe" x="' . ($L + 3) . '" y="' . $r($y2($m) - 3) . '">' . $name . ' ' . zahl($m) . ' m</text>';
     }
+    // je zusammenhaengender Strecke mit Niederschlag eine Linie; eine einzelne Stunde als kurzer Strich
+    $strecken = [];
     $p = [];
     foreach ($reihe as $i => $z) {
-        if (($z['w']['grenze'] ?? null) !== null) {
-            $p[] = $r($x($i) + $bw / 2) . ',' . $r($y2((float)$z['w']['grenze']));
+        if (!$mitNied($z['w'])) {
+            if ($p) {
+                $strecken[] = $p;
+                $p = [];
+            }
+            continue;
         }
+        $yy = $r($y2(max($tal, (float)$z['w']['grenze'])));
+        $p[] = [$r($x($i)), $r($x($i) + $bw), $yy];
     }
-    if (count($p) > 1) {
-        $o[] = '<polyline class="s-sfg" points="' . implode(' ', $p) . '"><title>Schneefallgrenze</title></polyline>';
+    if ($p) {
+        $strecken[] = $p;
+    }
+    foreach ($strecken as $p) {
+        $pkte = count($p) === 1 ? [$p[0][0] . ',' . $p[0][2], $p[0][1] . ',' . $p[0][2]]
+                                : array_map(fn($q) => $r(($q[0] + $q[1]) / 2) . ',' . $q[2], $p);
+        $o[] = '<polyline class="s-sfg" points="' . implode(' ', $pkte) . '"><title>Schneefallgrenze</title></polyline>';
     }
     $o[] = '</svg>';
     return implode('', $o);
@@ -307,7 +328,7 @@ $jetztStunde = $jetztOrt->format('Y-m-d') . ' ' . (int)$jetztOrt->format('G');
     <div class="kz kz-schnee"><span class="t">Neuschnee 24 h</span><span class="w"><?= h(cm($k['neu24'])) ?></span><span class="u"<?= $e && $e['neu24_p10'] !== null ? ' title="80 % der 51 Ensemble-Läufe, Mitte ' . h(cm($e['neu24_p50'])) . '"' : '' ?>><?= $e && $e['neu24_p10'] !== null ? (round($e['neu24_p10']) == round($e['neu24_p90']) ? 'Ensemble einig' : 'Spanne ' . h(zahl(round($e['neu24_p10']))) . '–' . h(cm($e['neu24_p90']))) : 'bis ' . SCHNEE_MORGEN . ' Uhr' ?></span></div>
     <?php if ($hsA): ?><div class="kz kz-schnee" title="<?= h($hsA['titel']) ?>"><span class="t">Schneehöhe</span><span class="w"><?= h($hsA['wert']) ?></span><span class="u"><?= h($hsA['u']) ?></span></div>
     <?php else: ?><div class="kz kz-schnee"><span class="t">Schneehöhe</span><span class="w"><?= h($k['hs'] === null ? '?' : '≈ ' . cm($k['hs'])) ?></span><span class="u">Modell, grob</span></div><?php endif ?>
-    <div class="kz kz-schnee"><span class="t">Schneefallgrenze</span><span class="w"><?= h(meter($k['grenze'])) ?></span><span class="u"><?= $k['grenze'] === null ? 'kein Niederschlag' : 'tiefste in 72 h' ?></span></div>
+    <div class="kz kz-schnee"><span class="t">Schneefallgrenze</span><span class="w"><?= $k['grenze'] !== null && $k['grenze'] <= $region['hoehe_tal'] ? 'bis ins Tal' : h(meter($k['grenze'])) ?></span><span class="u"><?= $k['grenze'] === null ? 'kein Niederschlag' : 'tiefste in 72 h' ?></span></div>
     <div class="kz kz-temp" title="Auf Tourhöhe: tiefste <?= SCHNEE_NACHT_AB ?>–<?= SCHNEE_MORGEN ?> Uhr, höchste <?= $k['von'] ?>–<?= $k['bis'] ?> Uhr"><span class="t">Temperatur</span><span class="w"><?= h(schnee_temp_text($k) ?? '?') ?></span><span class="u">Nacht / Tag</span></div>
     <div class="kz kz-temp"><span class="t">Nullgrad</span><span class="w"><?= h(meter($k['nullgrad'])) ?></span><span class="u">höchste am Tag</span></div>
     <div class="kz kz-sonne"><span class="t">Himmel</span><span class="w"><?= h(schnee_himmel($k['wolken']) ?? '?') ?></span><span class="u"><?= SCHNEE_TAG[0] ?>–<?= SCHNEE_TAG[1] ?> Uhr</span></div>
@@ -320,7 +341,7 @@ $jetztStunde = $jetztOrt->format('Y-m-d') . ' ' . (int)$jetztOrt->format('G');
   <h3 class="klein diagramm-titel">Die drei Tage davor und der Tag</h3>
   <p class="legende klein"><span><i class="l-schnee"></i>Schnee</span><span><i class="l-regen"></i>Regen auf Tourhöhe</span><span><i class="l-sfg"></i>Schneefallgrenze</span><span><i class="l-fenster"></i>Tourenfenster</span></p>
   <?= schnee_svg($reihe, $region, $tag, $b['fenster'], $jetztStunde) ?>
-  <p class="klein leise">Oben die Summe je 24 h bis <?= SCHNEE_MORGEN ?> Uhr, wie in den Tagesknöpfen; die drei Abschnitte vor dem Tourtag zusammen sind der Neuschnee 72 h<?= $k['neu72'] !== null ? ' (' . h(cm($k['neu72'])) . ')' : '' ?>. Liegt die Schneefallgrenze unter der Tourhöhe, fällt dort Schnee.</p>
+  <p class="klein leise">Oben die Summe je 24 h bis <?= SCHNEE_MORGEN ?> Uhr, wie in den Tagesknöpfen; die drei Abschnitte vor dem Tourtag zusammen sind der Neuschnee 72 h<?= $k['neu72'] !== null ? ' (' . h(cm($k['neu72'])) . ')' : '' ?>. Liegt die Schneefallgrenze unter der Tourhöhe, fällt dort Schnee. Sie steht nur, wo es Niederschlag gibt; auf der Tal-Linie heißt: Schnee bis ins Tal. Gerechnet je Modell aus der Nullgradgrenze minus <?= SCHNEE_GRENZE_ABSTAND ?> m, dann gemittelt.</p>
   <?php endif ?>
   <?= maps_html($region) ?>
 </section>

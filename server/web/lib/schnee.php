@@ -12,8 +12,13 @@
  *              nutzt die 72 h bis SCHNEE_MORGEN Uhr (Pulver vom Vortag zaehlt). Je Stunde:
  *              liegt die Schneefallgrenze unter der Tourhoehe, zaehlt der Niederschlag
  *              als Schnee (1 mm = SCHNEE_CM_JE_MM cm, wie Open-Meteo), sonst nichts.
- *              Schneefallgrenze = snowfall_height, sonst Nullgradgrenze minus
- *              SCHNEE_GRENZE_ABSTAND, sonst Temperatur auf Tourhoehe <= SCHNEE_TEMP_MAX.
+ *              Schneefallgrenze (seit 7.12.2026, schnee_grenze_modell()): je Modell die
+ *              Nullgradgrenze minus SCHNEE_GRENZE_ABSTAND (fehlt sie, wie bei ECMWF,
+ *              geschaetzt aus der Temperatur auf Tourhoehe mit 0,65 °C je 100 m), nur
+ *              wenn snowfall_height tiefer liegt, dieser Wert; dann das Mittel der Modelle.
+ *              Vorher galt snowfall_height allein, das nur ICON liefert und das bei
+ *              Niederschlag gleich der ICON-Nullgradgrenze ist (Daten pruefen, 7.12.2026).
+ *              Ohne jede Grenze: Temperatur auf Tourhoehe <= SCHNEE_TEMP_MAX.
  *              Ohne Niederschlag: snowfall von Open-Meteo.
  *   Wetter     im Tagesfenster SCHNEE_TAG: mittlere Bewoelkung, Wind am Kamm (700 hPa),
  *              hoechste Nullgradgrenze, Neuschnee am Tag.
@@ -54,6 +59,8 @@ const SCHNEE_NACHT_AB = 18;           // Ortsstunde am Vortag: ab hier zaehlt di
 const SCHNEE_STUNDEN_NEU = 72;
 const SCHNEE_CM_JE_MM = 0.7;          // Open-Meteo: snowfall in cm = Wasser in mm x 0,7
 const SCHNEE_GRENZE_ABSTAND = 300;    // m: Schneefallgrenze rund 300 m unter der Nullgradgrenze (Faustwert)
+const SCHNEE_GRADIENT = 0.0065;      // °C je m: Temperaturabnahme fuer die geschaetzte Nullgradgrenze (Standardatmosphaere)
+const SCHNEE_GRENZE_NIED = 0.2;       // mm/h: ab hier zaehlt eine Stunde als Niederschlag fuer Anzeige und tiefste Grenze
 const SCHNEE_TEMP_MAX = 1.0;          // °C auf Tourhoehe: darunter Schnee, wenn keine Grenze bekannt
 const SCHNEE_MIN_STUNDEN = 60;        // so viele der 72 Stunden muessen Werte haben
 const SCHNEE_MIN_STUNDEN_24 = 20;     // so viele der 24 Stunden muessen Werte haben
@@ -230,13 +237,59 @@ function lawine_praefix_von(string $id, array $praefixe): bool
 // STUNDEN
 // ===================================================================
 
-/** Schneefallgrenze einer Stunde: snowfall_height, sonst Nullgradgrenze minus Abstand, sonst null */
+/** Schneefallgrenze einer Stunde aus einer Nullgradgrenze: minus Abstand, sonst null */
 function schnee_grenze(?float $schneefallhoehe, ?float $nullgrad): ?float
 {
-    if ($schneefallhoehe !== null) {
-        return $schneefallhoehe;
+    $w = array_filter([$schneefallhoehe, $nullgrad !== null ? $nullgrad - SCHNEE_GRENZE_ABSTAND : null], fn($v) => $v !== null);
+    return $w ? min($w) : null;
+}
+
+/**
+ * Schneefallgrenze eines Modells in einer Stunde (seit 7.12.2026): Nullgradgrenze minus
+ * Abstand; fehlt die Nullgradgrenze, geschaetzt aus der Temperatur auf der Abrufhoehe.
+ * snowfall_height nur, wenn es tiefer liegt (bei ICON ist es bei Niederschlag gleich der
+ * Nullgradgrenze, liegt also sonst 300 m zu hoch).
+ */
+function schnee_grenze_modell(?float $schneefallhoehe, ?float $nullgrad, ?float $temp, ?int $hoehe): ?float
+{
+    if ($nullgrad === null && $temp !== null && $hoehe !== null) {
+        $nullgrad = $hoehe + $temp / SCHNEE_GRADIENT;
     }
-    return $nullgrad !== null ? $nullgrad - SCHNEE_GRENZE_ABSTAND : null;
+    return schnee_grenze($schneefallhoehe, $nullgrad);
+}
+
+/**
+ * Schneefallgrenze je Stunde als Mittel der Modelle: [tag => [stunde => m]].
+ * Paart die Reihen je Modell (Suffix wie in modell_reihen(), "_" ohne Suffix).
+ */
+function schnee_grenze_stunden(array $eintrag, DateTimeZone $tz, ?int $hoehe): array
+{
+    $h = $eintrag['hourly'];
+    $sfh = modell_reihen($h, 'snowfall_height');
+    $ng = modell_reihen($h, 'freezing_level_height');
+    $tmp = modell_reihen($h, 'temperature_2m');
+    $modelle = array_unique(array_merge(array_keys($sfh), array_keys($ng), array_keys($tmp)));
+    $orte = ortszeiten($h['time'], $tz);
+    $out = [];
+    foreach ($h['time'] as $i => $_) {
+        $v = [];
+        foreach ($modelle as $m) {
+            $g = schnee_grenze_modell(
+                isset($sfh[$m][$i]) ? (float)$sfh[$m][$i] : null,
+                isset($ng[$m][$i]) ? (float)$ng[$m][$i] : null,
+                isset($tmp[$m][$i]) ? (float)$tmp[$m][$i] : null,
+                $hoehe
+            );
+            if ($g !== null) {
+                $v[] = $g;
+            }
+        }
+        if ($v) {
+            [$tag, $stunde] = $orte[$i];
+            $out[$tag][$stunde] = array_sum($v) / count($v);
+        }
+    }
+    return $out;
 }
 
 /** Neuschnee einer Stunde auf Tourhoehe in cm */
@@ -266,7 +319,7 @@ function schnee_stunden(?array $eintrag, DateTimeZone $tz, int $hoehe): array
     // modell_reihen() nimmt alles, was mit "snowfall_" beginnt, also auch snowfall_height_<modell>
     $ohneHoehe = ['hourly' => array_filter($eintrag['hourly'], fn($k) => !str_starts_with($k, 'snowfall_height'), ARRAY_FILTER_USE_KEY)];
     $sf = mittel_stunden($ohneHoehe, 'snowfall', $tz);
-    $sfh = $m('snowfall_height');
+    $grz = schnee_grenze_stunden($eintrag, $tz, $hoehe);
     $ng = $m('freezing_level_height');
     $tmp = $m('temperature_2m');
     $wol = $m('cloud_cover');
@@ -279,7 +332,7 @@ function schnee_stunden(?array $eintrag, DateTimeZone $tz, int $hoehe): array
     sort($tage);
     foreach ($tage as $tag) {
         foreach (array_unique(array_merge(array_keys($nied[$tag] ?? []), array_keys($sf[$tag] ?? []), array_keys($wol[$tag] ?? []))) as $h) {
-            $g = schnee_grenze($sfh[$tag][$h] ?? null, $ng[$tag][$h] ?? null);
+            $g = $grz[$tag][$h] ?? null;
             $out[$tag][$h] = [
                 'neu'      => schnee_neu_stunde($nied[$tag][$h] ?? null, $sf[$tag][$h] ?? null, $g, $tmp[$tag][$h] ?? null, $hoehe),
                 'nied'     => $nied[$tag][$h] ?? null,
@@ -373,7 +426,7 @@ function schnee_kennwerte(array $st, string $tag, array $fenster): array
                 $summe24 += $w['neu'];
                 $n24++;
             }
-            if (($w['nied'] ?? 0) > 0.2 && ($w['grenze'] ?? null) !== null) {
+            if (($w['nied'] ?? 0) > SCHNEE_GRENZE_NIED && ($w['grenze'] ?? null) !== null) {
                 $grenze = $grenze === null ? $w['grenze'] : min($grenze, $w['grenze']);
             }
         }

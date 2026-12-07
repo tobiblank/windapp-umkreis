@@ -34,6 +34,18 @@ pruefe(abs(schnee_neu_stunde(2.0, 0.0, 1200.0, null, 2400) - 1.4) < 1e-9, 'Grenz
 pruefe(schnee_neu_stunde(2.0, 1.4, 2800.0, null, 2400) === 0.0, 'Grenze über Tourhöhe: Regen, kein Schnee (auch wenn snowfall etwas meldet)');
 pruefe(abs(schnee_neu_stunde(1.0, null, null, -3.0, 2400) - 0.7) < 1e-9 && schnee_neu_stunde(1.0, null, null, 4.0, 2400) === 0.0, 'ohne Grenze: nach Temperatur auf Tourhöhe');
 pruefe(schnee_neu_stunde(0.0, 0.5, null, null, 2400) === 0.5 && schnee_grenze(null, 1500.0) === 1200.0, 'ohne Niederschlag: snowfall; Grenze aus Nullgrad minus 300 m');
+pruefe(schnee_grenze(1700.0, 1700.0) === 1400.0 && schnee_grenze(1180.0, 2030.0) === 1180.0,
+       'Schneefallgrenze: snowfall_height gleich Nullgrad (ICON bei Niederschlag) -> 300 m tiefer; nur ein tieferes snowfall_height zählt');
+pruefe(abs(schnee_grenze_modell(null, null, -3.25, 1900) - 1100.0) < 0.01 && schnee_grenze_modell(null, null, null, 1900) === null,
+       'Schneefallgrenze ohne Nullgradgrenze (ECMWF): aus der Temperatur auf Tourhöhe geschätzt');
+$gz = schnee_grenze_stunden(['hourly' => [
+    'time' => ['2026-12-10T11:00'],
+    'snowfall_height_icon_eu' => [1710.0], 'freezing_level_height_icon_eu' => [1710.0], 'temperature_2m_icon_eu' => [-2.5],
+    'snowfall_height_ecmwf_ifs' => [null], 'freezing_level_height_ecmwf_ifs' => [null], 'temperature_2m_ecmwf_ifs' => [-3.9],
+    'snowfall_height_gfs_seamless' => [null], 'freezing_level_height_gfs_seamless' => [1260.0], 'temperature_2m_gfs_seamless' => [-3.7],
+]], new DateTimeZone('Europe/Vienna'), 1900);
+pruefe(abs(($gz['2026-12-10'][12] ?? 0) - (1410 + (1900 - 3.9 / 0.0065 - 300) + 960) / 3) < 0.5,
+       'Schneefallgrenze: Mittel der Modelle (Kleinwalsertal 10.12.2026: rund 1.130 m statt 1.710 m)');
 
 echo "Schnee: Lagebericht lesen\n";
 $slf = '{"bulletins":[{"bulletinID":"x","publicationTime":"2026-01-10T16:00:00Z","validTime":{"startTime":"2026-01-10T16:00:00Z","endTime":"2026-01-11T16:00:00Z"},'
