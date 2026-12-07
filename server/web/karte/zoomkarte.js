@@ -1,5 +1,7 @@
-// Wohinfahrma – zoombare Karte im Schnee-Modus (seit 7.12.2026, Wunsch Tobias; SCHNEE.md, "Zoombare Karte").
-// Laedt MapLibre und die Kartendaten erst, wenn man "Große Karte" antippt; alles vom eigenen Server:
+// Wohinfahrma – zoombare Karte im Schnee-Modus (seit 7.12.2026, Wunsch Tobias; SCHNEE.md, "Große Karte").
+// Zwei Formen: auf schnee.php als Vollbild hinter dem Knopf "Große Karte", auf schnee_stunden.php
+// eingebettet und auf die Region gezoomt (div#zoomkarte.eingebettet, laedt erst, wenn man hinscrollt).
+// Laedt MapLibre und die Kartendaten erst dann; alles vom eigenen Server:
 //   karte/daten/basis.pmtiles     Grundkarte (Protomaps, OpenStreetMap)
 //   karte/daten/gelaende.pmtiles  Hoehen (Mapterhorn) fuer Hangschatten, Hoehenlinien, 3D
 //   karte/fonts, karte/sprites    Schriften und Symbole der Grundkarte
@@ -9,10 +11,12 @@
   'use strict';
   var knopf = document.getElementById('zoomkarteKnopf');
   var datenEl = document.getElementById('zoomkarte-daten');
-  if (!knopf || !datenEl) { return; }
+  var huelle = document.getElementById('zoomkarte');
+  if (!datenEl || !huelle) { return; }
   var D = JSON.parse(datenEl.textContent);
+  var eingebettet = huelle.classList.contains('eingebettet');
   var basis = new URL('karte/', location.href).href;
-  var huelle = null, karte = null, geladen = null;
+  var karte = null, geladen = null;
 
   function skript(src) {
     return new Promise(function (ok, fehler) {
@@ -59,15 +63,28 @@
     var gelaende = new pmtiles.PMTiles(basis + 'daten/gelaende.pmtiles?v=' + D.datenV);
     protokoll.add(gelaende);
     var dem = new mlcontour.DemSource({ url: 'pmtiles-dem/{z}/{x}/{y}', encoding: 'terrarium', maxzoom: D.demMaxzoom, worker: false });
-    var herkunft = new WeakMap();   // Blob -> z/x/y, fuer die Meldung unten
+    // WebP vollstaendig? Laenge laut RIFF-Kopf (Byte 4-7, plus 8) gegen die gelieferten Bytes.
+    // Am 7.12.2026 kam in der geneigten Ansicht 12/2175/1438 mit 3.335 statt 152.408 Bytes an
+    // (einzeln abgerufen vollstaendig); vermutlich der Browser-Cache bei vielen gleichzeitigen
+    // Teilabrufen derselben Datei. Dann neu holen, hoechstens zweimal.
+    function vollstaendig(buf) {
+      if (buf.byteLength < 12) { return false; }
+      var d = new DataView(buf);
+      return d.getUint32(0) !== 0x52494646 || d.getUint32(4, true) + 8 <= buf.byteLength;   // kein RIFF: nicht pruefbar
+    }
+    function kachel(z, x, y, versuch) {
+      return gelaende.getZxy(z, x, y).then(function (r) {
+        if (!r) { throw new Error('keine Kachel ' + z + '/' + x + '/' + y); }
+        if (vollstaendig(r.data) || versuch >= 2) { return r; }
+        console.warn('Gelände: Kachel ' + z + '/' + x + '/' + y + ' unvollständig (' + r.data.byteLength + ' B), neu holen');
+        return new Promise(function (ok) { setTimeout(ok, 100 + 200 * versuch); }).then(function () { return kachel(z, x, y, versuch + 1); });
+      });
+    }
     dem.manager.getTile = function (url) {   // Hoehenlinien aus derselben PMTiles-Datei statt per URL
       var t = url.split('/').slice(-3).map(Number);
-      return gelaende.getZxy(t[0], t[1], t[2]).then(function (r) {
-        if (!r) { throw new Error('keine Kachel ' + url); }
+      return kachel(t[0], t[1], t[2], 0).then(function (r) {
         // Kopie: denselben Puffer kann sonst der Hangschatten an seinen Worker uebergeben (dann leer)
-        var blob = new Blob([r.data.slice(0)], { type: 'image/webp' });
-        herkunft.set(blob, t.join('/'));
-        return { data: blob };
+        return { data: new Blob([r.data.slice(0)], { type: 'image/webp' }) };
       });
     };
     // Dekodieren: createImageBitmap scheiterte in der geneigten Ansicht an einzelnen, gueltigen
@@ -75,10 +92,7 @@
     var dekodieren = dem.manager.decodeImage;
     dem.manager.decodeImage = function (blob, enc, ac) {
       return dekodieren(blob, enc, ac).catch(function (e) {
-        blob.slice(0, 32).arrayBuffer().then(function (b) {
-          var k = Array.from(new Uint8Array(b)).map(function (v) { return (v < 16 ? '0' : '') + v.toString(16); }).join(' ');
-          console.warn('Höhenlinien: Dekodieren gescheitert, Kachel ' + (herkunft.get(blob) || '?') + ', ' + blob.size + ' B, Anfang ' + k + ': ' + e.message);
-        });
+        console.warn('Höhenlinien: Dekodieren gescheitert (' + blob.size + ' B), neuer Versuch: ' + e.message);
         return new Promise(function (ok) { setTimeout(ok, 150); }).then(function () { return dekodieren(blob, enc, ac); });
       });
     };
@@ -129,12 +143,17 @@
       flaeche: bild ? { type: 'image', url: bild.url, coordinates: bild.coordinates }
                     : { type: 'image', url: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', coordinates: [[0, 1], [1, 1], [1, 0], [0, 0]] },
       regionen: { type: 'geojson', data: D.regionen },
-      heim: { type: 'geojson', data: { type: 'FeatureCollection', features: [{ type: 'Feature',
-              geometry: { type: 'Point', coordinates: [D.heim[1], D.heim[0]] }, properties: { name: D.heimName } }] } }
+      heim: { type: 'geojson', data: { type: 'FeatureCollection', features: D.heim ? [{ type: 'Feature',
+              geometry: { type: 'Point', coordinates: [D.heim[1], D.heim[0]] }, properties: { name: D.heimName } }] : [] } }
     };
     var g = D.gebiet, rand = 0.5;
     karte = new maplibregl.Map({
-      container: 'zoomkarteKarte', bounds: D.ausschnitt, fitBoundsOptions: { padding: 30 },
+      container: 'zoomkarteKarte', fitBoundsOptions: { padding: 30 },
+      bounds: D.zentrum ? undefined : D.ausschnitt, center: D.zentrum || undefined, zoom: D.zentrum ? D.zoom : undefined,
+      cooperativeGestures: eingebettet ? true : undefined,   // eingebettet: Seite scrollt mit einem Finger, Karte mit zwei
+      locale: { 'CooperativeGesturesHandler.WindowsHelpText': 'Strg + Mausrad zum Zoomen',
+                'CooperativeGesturesHandler.MacHelpText': '⌘ + Mausrad zum Zoomen',
+                'CooperativeGesturesHandler.MobileHelpText': 'Karte mit zwei Fingern bewegen' },
       maxBounds: [[g[0] - rand, g[1] - rand], [g[2] + rand, g[3] + rand]], maxZoom: 16, attributionControl: { compact: true },
       style: { version: 8, glyphs: basis + 'fonts/{fontstack}/{range}.pbf', sprite: basis + 'sprites/' + (dunkel ? 'dark' : 'light'),
                sources: quellen, layers: sch }
@@ -168,20 +187,23 @@
   }
 
   function zu(ausVerlauf) {
-    if (!huelle || huelle.hidden) { return; }
-    huelle.hidden = true;
+    var offen = eingebettet ? huelle.classList.contains('voll') : !huelle.hidden;
+    if (!offen) { return; }
+    if (eingebettet) { huelle.classList.remove('voll'); gesten(true); } else { huelle.hidden = true; }
     document.documentElement.classList.remove('zoomkarte-offen');
+    if (karte) { karte.resize(); }
     if (!ausVerlauf && history.state && history.state.zoomkarte) { history.back(); }
   }
 
-  function auf() {
-    huelle = document.getElementById('zoomkarte');
-    huelle.hidden = false;
-    document.documentElement.classList.add('zoomkarte-offen');
-    if (!(history.state && history.state.zoomkarte)) { history.pushState({ zoomkarte: 1 }, ''); }
-    if (karte) { karte.resize(); return; }
-    var klein = document.querySelector('#feldWahl button[aria-pressed="true"]');   // Flaeche wie auf der kleinen Karte
-    D.feld = klein ? klein.dataset.feld : 'neu';
+  // eingebettet: zwei Finger noetig (sonst faengt die Karte das Scrollen der Seite); im Vollbild nicht
+  function gesten(an) { if (karte && karte.cooperativeGestures) { karte.cooperativeGestures[an ? 'enable' : 'disable'](); } }
+
+  function starten() {
+    if (karte || geladen) { return; }
+    if (!eingebettet) {
+      var klein = document.querySelector('#feldWahl button[aria-pressed="true"]');   // Flaeche wie auf der kleinen Karte
+      D.feld = klein ? klein.dataset.feld : 'neu';
+    }
     if (!huelle.querySelector('[data-zfeld="' + D.feld + '"]')) { D.feld = 'neu'; }
     var hinweis = document.getElementById('zoomkarteLaden');
     hinweis.hidden = false;
@@ -190,8 +212,18 @@
       .catch(function (e) { hinweis.textContent = 'Karte konnte nicht geladen werden (' + e.message + ').'; });
   }
 
-  knopf.addEventListener('click', auf);
-  document.getElementById('zoomkarteZu').addEventListener('click', function () { zu(false); });
+  function auf() {   // Vollbild: auf schnee.php die ganze Karte, eingebettet die Karte gross
+    if (eingebettet) { huelle.classList.add('voll'); gesten(false); } else { huelle.hidden = false; }
+    document.documentElement.classList.add('zoomkarte-offen');
+    if (!(history.state && history.state.zoomkarte)) { history.pushState({ zoomkarte: 1 }, ''); }
+    if (karte) { karte.resize(); } else { starten(); }
+  }
+
+  if (knopf) { knopf.addEventListener('click', auf); }
+  var zuKnopf = document.getElementById('zoomkarteZu');
+  if (zuKnopf) { zuKnopf.addEventListener('click', function () { zu(false); }); }
+  var vollKnopf = document.getElementById('zoomkarteVoll');
+  if (vollKnopf) { vollKnopf.addEventListener('click', function () { if (huelle.classList.contains('voll')) { zu(false); } else { auf(); } }); }
   window.addEventListener('popstate', function () { zu(true); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { zu(false); } });
   document.querySelectorAll('[data-zfeld]').forEach(function (b) { b.addEventListener('click', function () { feld(b.dataset.zfeld); }); });
@@ -202,5 +234,13 @@
     if (this.checked) { karte.setTerrain({ source: 'gelaende', exaggeration: 1.3 }); karte.easeTo({ pitch: 60 }); }
     else { karte.setTerrain(null); karte.easeTo({ pitch: 0 }); }
   };
-  if (location.hash === '#grosse-karte') { auf(); }   // direkt geoeffnet (Lesezeichen, Action "Karte Foto")
+  if (eingebettet) {
+    // erst laden, wenn die Karte in die Naehe des Bildschirms kommt
+    if ('IntersectionObserver' in window && location.hash !== '#gelaende') {
+      var io = new IntersectionObserver(function (es) {
+        if (es.some(function (x) { return x.isIntersecting; })) { io.disconnect(); starten(); }
+      }, { rootMargin: '300px' });
+      io.observe(huelle);
+    } else { starten(); }
+  } else if (location.hash === '#grosse-karte') { auf(); }   // direkt geoeffnet (Lesezeichen, Action "Karte Foto")
 })();

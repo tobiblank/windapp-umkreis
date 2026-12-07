@@ -504,7 +504,16 @@ foreach ($zkJson['regionen']['features'] ?? [] as $f) {
         pruefe(false, "Große Karte: {$f['properties']['name']} außerhalb ZOOMKARTE_GEBIET");
     }
 }
+[$code, $hD] = holen($wPort, 'schnee_stunden.php?region=schnee-a');
+$zkD = preg_match('#<script type="application/json" id="zoomkarte-daten">(.*?)</script>#s', $hD, $mz) ? json_decode($mz[1], true) : null;
+$eigen = array_values(array_filter($zkD['regionen']['features'] ?? [], fn($f) => ($f['properties']['rang'] ?? 0) == 1000));
+pruefe($code === 200 && ohne_php_meldung($hD) && str_contains($hD, 'id="gelaende"') && str_contains($hD, 'class="zoomkarte eingebettet"')
+       && str_contains($hD, 'id="zoomkarteVoll"') && is_array($zkD) && count($zkD['zentrum'] ?? []) === 2 && $zkD['zoom'] === ZOOMKARTE_REGION_ZOOM
+       && $zkD['heim'] === null && count($eigen) === 1 && count($zkD['regionen']['features']) > 1,
+       'Detailseite: Karte eingebettet, auf die Region gezoomt, übrige Regionen als Punkte');
 unlink("$sSite/karte/daten/basis.pmtiles");
+[, $hD1] = holen($wPort, 'schnee_stunden.php?region=schnee-a');
+pruefe(!str_contains($hD1, 'id="gelaende"'), 'Detailseite: ohne Kartendaten keine Karte');
 $echt = json_decode((string)file_get_contents("$ROOT/daten/schneeregionen.json"), true);
 $aussen = array_filter($echt['regionen'] ?? [], fn($r) => $r['punkt'][1] < ZOOMKARTE_GEBIET[0] || $r['punkt'][1] > ZOOMKARTE_GEBIET[2]
                                                        || $r['punkt'][0] < ZOOMKARTE_GEBIET[1] || $r['punkt'][0] > ZOOMKARTE_GEBIET[3]);

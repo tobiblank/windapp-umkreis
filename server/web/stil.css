@@ -507,3 +507,10 @@ html.zoomkarte-offen, html.zoomkarte-offen body { overflow: hidden; }
 .zoomkarte-wahl .feldknopf { margin-top: 4px; min-height: 30px; padding: 0 10px; }
 .zoomkarte-wahl label { margin-right: 10px; white-space: nowrap; }
 .zoomkarte-laden { position: absolute; z-index: 3; top: 50%; left: 0; right: 0; text-align: center; color: var(--leise); }
+/* Detailseite (seit 7.12.2026): Karte eingebettet, auf die Region gezoomt; Vollbild per Knopf */
+.zoomkarte.eingebettet { position: relative; inset: auto; z-index: auto; height: min(62vh, 520px); margin: 8px 0; border-radius: 10px; overflow: hidden; }
+.zoomkarte.eingebettet.voll { position: fixed; inset: 0; z-index: 1000; height: auto; margin: 0; border-radius: 0; }
+.zoomkarte.eingebettet .zoomkarte-kopf { right: 50px; }
+.gelaende-seite > .zoomkarte-wahl { position: static; max-width: none; box-shadow: none; padding: 0; background: transparent; }
+.zoomkarte.eingebettet.voll ~ .zoomkarte-wahl { position: fixed; z-index: 1001; left: 8px; bottom: 34px; max-width: calc(100% - 110px);
+  padding: 6px 10px 8px; background: var(--karte, var(--grund)); box-shadow: 0 1px 4px rgba(0,0,0,.2); }

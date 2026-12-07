@@ -17,6 +17,7 @@ require __DIR__ . '/lib/schnee.php';
 require __DIR__ . '/lib/lawine.php';
 require __DIR__ . '/lib/maps.php';
 require __DIR__ . '/lib/stunden.php';   // perzentil()
+require __DIR__ . '/lib/karte.php';     // grosse Karte (seit 7.12.2026)
 
 const TZ_SEITE = 'Europe/Berlin';
 const WOCHENTAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -323,6 +324,40 @@ $jetztStunde = $jetztOrt->format('Y-m-d') . ' ' . (int)$jetztOrt->format('G');
   <?php endif ?>
   <?= maps_html($region) ?>
 </section>
+
+<?php
+// Gelaende (seit 7.12.2026, Wunsch Tobias): die zoombare Karte eingebettet, auf die Region gezoomt
+// (karte/zoomkarte.js, laedt erst beim Hinscrollen). Neuschnee und Schneehoehe des Tages aus dem
+// Raster; die uebrigen Regionen als weisse Punkte mit Link auf ihre Detailseite am selben Tag.
+if (is_file(__DIR__ . '/' . ZOOMKARTE_DATEI)):
+    $zkRaster = schnee_raster_laden($dataDir);
+    $zkZellen = zoomkarte_zellen($zkRaster, [$tag], $tag);
+    $zkFeatures = [];
+    foreach ($schnee['regionen'] as $r) {
+        if ($r['id'] !== $region['id']) {
+            $zkFeatures[] = zoomkarte_region($r, null, false, 'schnee_stunden.php?' . http_build_query(['region' => $r['id'], 'tag' => $tag]) . '#gelaende');
+        }
+    }
+    $zkFeatures[] = zoomkarte_region($region, $k['neu24'] ?? null, !$b['vorbei'] && !empty($k['geht']), link_mit([]), 1000);
+    $zk = ['regionen' => ['type' => 'FeatureCollection', 'features' => $zkFeatures], 'zellen' => $zkZellen,
+           'schritt' => SCHNEE_RASTER_SCHRITT, 'heim' => null, 'zentrum' => [(float)$region['punkt'][1], (float)$region['punkt'][0]],
+           'zoom' => ZOOMKARTE_REGION_ZOOM, 'gebiet' => ZOOMKARTE_GEBIET, 'demMaxzoom' => ZOOMKARTE_DEM_MAXZOOM, 'feld' => 'neu',
+           'v' => (int)@filemtime(__DIR__ . '/karte/zoomkarte.js'), 'datenV' => (int)@filemtime(__DIR__ . '/' . ZOOMKARTE_DATEI)];
+    $zkHs = (bool)array_filter(array_column($zkZellen, 3));
+?>
+<section class="karte gelaende-seite" id="gelaende">
+  <h2 class="klein">Gelände und Neuschnee <?= h(tag_kurz($tag, $heute)) ?></h2>
+  <?= zoomkarte_json_html($zk) ?>
+  <div class="zoomkarte eingebettet" id="zoomkarte">
+    <div id="zoomkarteKarte" class="zoomkarte-karte"></div>
+    <div class="zoomkarte-kopf"><button type="button" class="feldknopf" id="zoomkarteVoll">⤢ Vollbild</button></div>
+    <p class="zoomkarte-laden" id="zoomkarteLaden" hidden>Karte wird geladen …</p>
+  </div>
+  <?= zoomkarte_wahl_html($zkHs) ?>
+  <p class="klein leise">Punkt: Vorhersagepunkt der Region, Zahl und Farbe Neuschnee 24 h bis <?= SCHNEE_MORGEN ?> Uhr auf Tourhöhe. Fläche: Neuschnee bzw. Schneehöhe im Modell auf <?= zahl(SCHNEE_RASTER_HOEHE) ?> m, Raster rund 25 km, grob. Mit zwei Fingern verschieben und zoomen; andere Punkte öffnen deren Seite. Keine Aussage über Lawinengefahr oder Hangneigung.</p>
+  <script src="karte/zoomkarte.js?v=<?= $zk['v'] ?>" defer></script>
+</section>
+<?php endif ?>
 
 <section class="karte lawine-seite" id="lawine">
   <h2 class="klein">Lawinenlage <?= h(tag_kurz($tag, $heute)) ?></h2>

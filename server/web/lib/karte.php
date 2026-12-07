@@ -263,6 +263,53 @@ function relief_svg(array $ausschnitt, ?string $dir = null, array $jsons = ['rel
 const ZOOMKARTE_GEBIET = [9.3, 45.9, 15.1, 48.2];   // wie GEBIET in .github/workflows/karte-bauen.yml
 const ZOOMKARTE_DATEI = 'karte/daten/basis.pmtiles';
 const ZOOMKARTE_DEM_MAXZOOM = 12;                   // hoechste Zoomstufe der Hoehen (gelaende.pmtiles)
+const ZOOMKARTE_REGION_ZOOM = 11.5;                 // Detailseite: Zoom um den Vorhersagepunkt (rund 30 km breit am Handy)
+
+/**
+ * Raster fuer die grosse Karte: je Zelle [Breite, Laenge, Neuschnee-Farbe, Schneehoehen-Farbe],
+ * Farbe als [r, g, b] oder null (kein Wert, unter der Schwelle). Neuschnee = Summe ueber $neuTage.
+ */
+function zoomkarte_zellen(?array $raster, array $neuTage, ?string $hsTag): array
+{
+    $zellen = [];
+    foreach ($raster['zellen'] ?? [] as $z) {
+        $w = array_intersect_key($z['neu'], array_flip($neuTage));
+        $neu = $w ? array_sum($w) : null;
+        $hs = $hsTag !== null ? ($z['hs'][$hsTag] ?? null) : null;
+        $zellen[] = [$z['latitude'], $z['longitude'],
+                     $neu !== null && $neu >= 0.5 ? schneefarbe_rgb((float)$neu) : null,
+                     $hs !== null && $hs >= SCHNEEHOEHE_AB ? farbe_rgb(schneehoehe_farbe((float)$hs)) : null];
+    }
+    return $zellen;
+}
+
+/** Region als GeoJSON-Punkt fuer die grosse Karte; $neu null = ohne Wert (weisser Punkt) */
+function zoomkarte_region(array $region, ?float $neu, bool $geht, string $link, float $rang = 0): array
+{
+    return ['type' => 'Feature', 'geometry' => ['type' => 'Point', 'coordinates' => [(float)$region['punkt'][1], (float)$region['punkt'][0]]],
+            'properties' => ['name' => $region['name'], 'link' => $link, 'geht' => $geht, 'rang' => $rang,
+                             'zahl' => $neu !== null && $neu >= 0.5, 'cm' => $neu === null ? '' : number_format(round($neu), 0, ',', '.'),
+                             'farbe' => $neu === null ? null : schneefarbe($neu), 'hell' => $neu !== null && $neu >= 0.5 && schneefarbe_hell($neu)]];
+}
+
+/** Daten der grossen Karte als <script type="application/json" id="zoomkarte-daten"> */
+function zoomkarte_json_html(array $d): string
+{
+    return '<script type="application/json" id="zoomkarte-daten">'
+         . str_replace('</', '<\\/', json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . '</script>';
+}
+
+/** Wahl unter der grossen Karte: Flaeche, Hangschatten, Hoehenlinien, 3D */
+function zoomkarte_wahl_html(bool $mitHs): string
+{
+    return '<div class="zoomkarte-wahl"><span class="leise klein">Fläche</span> '
+         . '<button type="button" class="feldknopf" data-zfeld="neu" aria-pressed="true">Neuschnee</button> '
+         . ($mitHs ? '<button type="button" class="feldknopf" data-zfeld="hs" aria-pressed="false">Schneehöhe</button> ' : '')
+         . '<button type="button" class="feldknopf" data-zfeld="aus" aria-pressed="false">aus</button><br>'
+         . '<label><input type="checkbox" id="zw-schatten" checked> Hangschatten</label> '
+         . '<label><input type="checkbox" id="zw-linien" checked> Höhenlinien</label> '
+         . '<label><input type="checkbox" id="zw-3d"> 3D</label></div>';
+}
 
 /** "rgb(1, 2, 3)" oder "#rrggbb" als [r, g, b] */
 function farbe_rgb(string $farbe): array
