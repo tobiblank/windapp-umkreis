@@ -14,7 +14,7 @@
   1536
  ],
  "quelle": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
- "gebaut": "2026-11-18",
+ "gebaut": "2026-12-07",
  "einstellungen": {
   "ueberhoehung": 2.0,
   "azimut": 315.0,

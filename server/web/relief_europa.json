@@ -1,0 +1,23 @@
+{
+ "datei": "relief_europa.webp",
+ "z": 6,
+ "x": [
+  28,
+  38
+ ],
+ "y": [
+  17,
+  27
+ ],
+ "pixel": [
+  2816,
+  2816
+ ],
+ "quelle": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
+ "gebaut": "2026-12-07",
+ "einstellungen": {
+  "ueberhoehung": 4.0,
+  "azimut": 315.0,
+  "sonnenhoehe": 45.0
+ }
+}
