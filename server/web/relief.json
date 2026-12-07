@@ -13,6 +13,7 @@
   2560,
   1536
  ],
+ "rand_px": 80,
  "quelle": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
  "gebaut": "2026-12-07",
  "einstellungen": {
