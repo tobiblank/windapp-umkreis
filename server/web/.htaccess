@@ -18,6 +18,16 @@ DirectoryIndex index.php index.html
   </FilesMatch>
 </IfModule>
 
+# Zoombare Karte (Probe seit 7.12.2026): PMTiles werden mit Range-Anfragen gelesen und
+# duerfen nicht gezippt werden, sonst passen die Byte-Bereiche nicht.
+<IfModule mod_mime.c>
+  AddType application/vnd.pmtiles .pmtiles
+  AddType application/x-protobuf .pbf
+</IfModule>
+<IfModule mod_setenvif.c>
+  SetEnvIfNoCase Request_URI "\.pmtiles$" no-gzip=1
+</IfModule>
+
 # Service Worker nicht aus dem HTTP-Cache, damit Aenderungen ankommen
 <IfModule mod_headers.c>
   <Files "sw.js">
