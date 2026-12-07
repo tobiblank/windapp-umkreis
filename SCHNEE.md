@@ -55,6 +55,32 @@ Seit 18.11.2026 (Wunsch Tobias, angeregt von der PowderGuide-Map; Variante „Re
 - **Quellenangabe** (Pflicht laut Tilezen): unter der Karte kurz, im Impressum voll (EU-DEM/Copernicus, SRTM und GMTED2010/USGS, ETOPO1/NOAA).
 - **Grenzen:** Beim kleinsten Ausschnitt (2,5 Längengrade) wird das Bild weich; feiner ginge Zoomstufe 9 mit rund viermal so großer Datei. Kein Zoomen in der Karte.
 
+## Zoombare Karte (Recherche 7.12.2026)
+
+Auftrag Tobias: eine detaillierte, zoombare topografische Karte für den Schnee-Modus. Nur recherchiert, nichts gebaut, nichts gemessen.
+
+**Bausteine, die passen** (alles ohne Kachelserver, als statische Dateien auf Hetzner):
+
+| Baustein | Was | Lizenz, Stand |
+|---|---|---|
+| MapLibre GL JS | Kartenbibliothek (WebGL), Hangschatten aus Höhenkacheln (`raster-dem`, Terrarium), 3D-Gelände möglich | Open Source |
+| PMTiles | eine Datei je Kartenschicht; der Browser holt per HTTP-Range-Anfrage nur die nötigen Kacheln, kein Server-Programm nötig. Braucht Range-Anfragen beim Webspace (Apache kann das; auf Hetzner Webhosting S ungeprüft) | Open Source |
+| Protomaps Basemap | Grundkarte aus OpenStreetMap (Orte, Straßen, Gewässer, Namen) als PMTiles; Planet rund 120 GB, mit `pmtiles extract --bbox … --maxzoom …` ein Ausschnitt; jede Zoomstufe verdoppelt etwa die Größe. Beispiele aus den Quellen: Berlin bis z15 84 MB, Apulien bis z14 rund 200 MB. Alpen: nicht gemessen (`--dry-run` zeigt die Größe ohne Download) | Daten ODbL (OpenStreetMap nennen) |
+| Mapterhorn | Höhenkacheln (Terrarium, WebP, 512 px) als PMTiles, Projekt von Oliver Wipfli (früher MapLibre), gefördert von NLnet. Global 30 m (Copernicus GLO-30) bis z12, darüber regionale Dateien bis z17. Laut mapterhorn.com: Österreich 1 m, Bayern 1 m, Schweiz 2 m, Slowenien 0,5 m, Frankreich 5 m (teils 1 m), Italien 10 m (Südtirol 2,5 m, Trentino, Lombardei, Piemont 5 m, Aosta 2 m). Ausschnitt mit `pmtiles extract`, Zusammenführen mit `pmtiles merge`. Ob man `tiles.mapterhorn.com` direkt in einer App nutzen soll, steht nirgends | Lizenz und Pflichtangaben je Quelle in `attribution.json` (nicht abrufbar gewesen); vor dem Einbau lesen |
+| maplibre-contour | Höhenlinien im Browser aus denselben Höhenkacheln, keine eigene Datei nötig | Open Source |
+
+**Hangneigung** (für Skitouren das Wichtigste auf einer Karte, Klassen ab 30°, 35°, 40° wie bei Outdooractive u. a.):
+
+- swisstopo „Hangneigungsklassen ab 30°“ (WMTS, frei, Quelle nennen). Laut Beschreibung aus swissALTI3D und Modellen aus Frankreich, Italien, Österreich und Deutschland; wie weit über die Schweiz hinaus: ungeprüft.
+- Selbst rechnen: aus den Mapterhorn-Höhen in einer Action eigene Hangneigungs-Kacheln (wie `relief_bauen.py`), als PMTiles. Hinweis nötig: Planungshilfe, keine Sicherheitsaussage (Grundsatz Lawine).
+
+**Fremde Kartendienste statt eigener Dateien** (weniger Arbeit, aber Abrufe von den Geräten der Besucher an fremde Server; bisher „keine fremden Server im Browser“, Datenschutzerklärung müsste geändert werden):
+
+- basemap.at (Österreich, auch Grau mit Höhenlinien und Geländeschummerung, CC BY 4.0, „Datenquelle: basemap.at“ mit Link), basemap.de Schummerung (Deutschland, CC BY 4.0), swisstopo (Schweiz, frei mit Quellenangabe, Fair Use). Jeweils nur ein Land; Italien fehlt.
+- OpenTopoMap (ganze Alpen, Höhenlinien und Schummerung, CC-BY-SA): von Spenden getragene Server mit eigener Nutzungsregel (Text nicht gelesen).
+
+**Vorschlag:** eigene zoombare Karte nur im Schnee-Modus, als zusätzliche Ansicht („Karte vergrößern“); die jetzige SVG-Karte mit Männchen bleibt. MapLibre mit Protomaps-Ausschnitt Alpen (bis etwa z13) und Mapterhorn-Ausschnitt (Hangschatten, Höhenlinien), darüber Regionen, Neuschnee- und Schneehöhenraster, später Hangneigung. Erst mit `--dry-run` die Größen messen und die Range-Anfragen auf Hetzner mit einer kleinen Datei prüfen.
+
 ## Messstationen
 
 Seit 9.11.2026. Im Katalog `messnetze` (`{id: {art, name, kurz, abruf, url, lizenz, stationen?}}`; `art` = `lwd-geojson` (Standard, eine Datei aller Stationen), `geosphere`, `meteoswiss`, `suedtirol`, `snowgrid`) und je Region `stationen` (`{netz: [id, …]}`, Reihenfolge = Anzeige). Der Sammler holt je Netz einen Abruf (MeteoSchweiz und Südtirol: einen je Station) und speichert nur die genannten Stationen.
@@ -274,5 +300,5 @@ Für die Rechnung nur Stufe und strukturierte Felder; Texte der Berichte nicht k
 3. Schwellen (`SCHNEE_REGEL`, `SCHNEE_KAMM_HINWEIS`) und Tourhöhen aus eigener Erfahrung anpassen
 4. Weitere Messstationen (~~SLF IMIS~~ seit 23.11.2026 im Oberengadin; weitere IMIS-Stationen für Livigno o. ä. möglich)
 5. Verlauf über die Abrufe
-6. Karte: Mikroregionen als Polygone (EAWS-Regionen, Lizenz im Repo prüfen); Relief und Schneehöhe als Fläche seit 18.11.2026. Später vielleicht eine zoombare Karte mit selbst gehosteten Kacheln (MapLibre, PMTiles), dafür alles auf der Karte neu bauen (am 18.11.2026 angeboten, Tobias wählte das Relief; noch nicht recherchiert)
+6. Karte: Mikroregionen als Polygone (EAWS-Regionen, Lizenz im Repo prüfen); Relief und Schneehöhe als Fläche seit 18.11.2026. Später vielleicht eine zoombare Karte mit selbst gehosteten Kacheln (MapLibre, PMTiles), dafür alles auf der Karte neu bauen (am 18.11.2026 angeboten, Tobias wählte das Relief; recherchiert 7.12.2026, siehe „Zoombare Karte“)
 7. Slogan für beide Modi
