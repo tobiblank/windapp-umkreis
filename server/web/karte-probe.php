@@ -122,6 +122,7 @@ $v = fn(string $f): string => $f . '?v=' . @filemtime(__DIR__ . '/' . $f);
       layers: schichten
     }
   });
+  window.__karte = karte;   // fuer die Action "Karte Foto"
   karte.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
   karte.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
   karte.addControl(new maplibregl.GeolocateControl({}), 'top-right');

@@ -1,0 +1,62 @@
+name: Karte Foto
+
+# Seit 7.12.2026: fotografiert karte-probe.php auf wohinfahrma.de mit Chromium (WebGL per
+# SwiftShader) in einigen Ansichten, schreibt Konsolenfehler ins Log und legt die Bilder in
+# den Branch "karte-foto" (nicht main, also kein Deploy). Von Hand starten.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  foto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Playwright
+        run: |
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium > /dev/null
+      - name: Fotos
+        run: |
+          mkdir -p fotos
+          python3 - <<'EOF'
+          from playwright.sync_api import sync_playwright
+          ansichten = [
+              ('uebersicht', ''),                                  # ganzer Probe-Ausschnitt
+              ('garmisch-z13', '#13/47.43/11.05'),                 # Wetterstein, Alpspitze
+              ('karwendel-z14', '#14/47.38/11.42'),
+              ('innsbruck-3d', '#12.5/47.25/11.38/20/60'),         # mit Neigung, ohne 3D-Gelaende
+          ]
+          with sync_playwright() as p:
+              b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+              for name, frag in ansichten:
+                  pg = b.new_page(viewport={'width': 412, 'height': 760}, device_scale_factor=2)
+                  meldungen = []
+                  pg.on('console', lambda m: meldungen.append(f'{m.type}: {m.text}') if m.type in ('error', 'warning') else None)
+                  pg.on('pageerror', lambda e: meldungen.append(f'pageerror: {e}'))
+                  pg.goto('https://wohinfahrma.de/karte-probe.php' + frag, wait_until='load')
+                  try:
+                      pg.wait_for_function('() => window.__karte && window.__karte.loaded() && window.__karte.areTilesLoaded()', timeout=45000)
+                  except Exception as e:
+                      meldungen.append(f'warten: {e}')
+                  pg.wait_for_timeout(4000)
+                  pg.screenshot(path=f'fotos/{name}.png')
+                  print(f'== {name}: {len(meldungen)} Meldungen')
+                  for m in meldungen[:15]:
+                      print('   ', m[:300])
+                  pg.close()
+              b.close()
+          EOF
+      - name: In Branch karte-foto
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan karte-foto
+          git rm -rfq --cached . > /dev/null
+          git add fotos
+          git commit -qm "Fotos karte-probe.php"
+          git push -f origin karte-foto
