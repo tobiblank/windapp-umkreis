@@ -81,6 +81,27 @@ Auftrag Tobias: eine detaillierte, zoombare topografische Karte für den Schnee-
 
 **Vorschlag:** eigene zoombare Karte nur im Schnee-Modus, als zusätzliche Ansicht („Karte vergrößern“); die jetzige SVG-Karte mit Männchen bleibt. MapLibre mit Protomaps-Ausschnitt Alpen (bis etwa z13) und Mapterhorn-Ausschnitt (Hangschatten, Höhenlinien), darüber Regionen, Neuschnee- und Schneehöhenraster, später Hangneigung. Erst mit `--dry-run` die Größen messen und die Range-Anfragen auf Hetzner mit einer kleinen Datei prüfen.
 
+### Probe (7.12.2026)
+
+Live unter `wohinfahrma.de/karte-probe.php` (nicht verlinkt, noindex), nur Ausschnitt 10,6–12,0° O, 47,0–47,75° N (Werdenfels, Walchensee, Karwendel, Innsbruck, Achensee). Bibliotheken im Repo (`server/web/karte-probe/lib`: MapLibre GL JS 5.24.1, pmtiles 4.5.0, @protomaps/basemaps 5.7.2 mit Stil „light“ auf Deutsch, maplibre-contour 0.2.0, alle BSD-3). Daten legt die Action „Karte Probe“ ab (nicht im Repo, `<WEB_DIR>/karte-probe/`): `daten/basis.pmtiles` (Protomaps-Build 20261207, bis z14, 52 MB), `daten/gelaende.pmtiles` (Mapterhorn `planet` bis z12 und `6-33-22`/`6-34-22` z13–14 zusammengeführt, rund 615 MB), Schriften (Noto Sans, nur lateinische Bereiche) und Symbole aus `protomaps/basemaps-assets`. Höhenlinien rechnet maplibre-contour im Browser aus derselben Datei (`getTile` des DEM-Managers auf PMTiles umgebogen, DEM bis z12; Abstand z13 20/100 m, z15 10/50 m). Wahl Hangschatten, Höhenlinien, 3D. Regionspunkte aus dem Katalog, Antippen öffnet die Stundenseite. Fotos mit der Action „Karte Foto“ (Chromium, Branch `karte-foto`): keine Fehler in der Konsole.
+
+**Hetzner:** Range-Anfragen gehen (HTTP 206, `Accept-Ranges: bytes`, kein gzip trotz `Accept-Encoding`). `.htaccess` setzt den Typ für `.pmtiles`/`.pbf` und `no-gzip` für `.pmtiles`.
+
+**Größen** (`pmtiles extract --dry-run`, 7.12.2026; Schnee-Gebiet = 9,4–15,0° O, 46,0–48,0° N; Alpen = 5,8–16,6° O, 44,0–48,4° N):
+
+| Datei | z10 | z11 | z12 | z13 | z14 | z15 |
+|---|---|---|---|---|---|---|
+| Grundkarte Schnee-Gebiet | 37 MB | 75 MB | 160 MB | 315 MB | 568 MB | 1,0 GB |
+| Grundkarte Alpen | | | 572 MB | 1,2 GB | 2,3 GB | |
+| Höhen Schnee-Gebiet (bis z12 aus `planet`) | 43 MB | 113 MB | 405 MB | | | |
+| Höhen Alpen (bis z12) | 110 MB | 316 MB | 1,2 GB | | | |
+| Höhen Schnee-Gebiet, nur z13 (`6-33-22` + `6-34-22`) | | | | 1,1 GB | | |
+| dto. z13–14 | | | | | 5,6 GB | |
+
+Webhosting S hat laut Hetzner-Seite vermutlich 10 GB (für alle Domains, Mails, Daten, also auch ammerseewind.de; ungeprüft, welcher Wert für diesen Vertrag gilt), Mehrverbrauch 1,09 € je GB und Monat, Zusatz 1 € je 10 GB. Sinnvoll wirkt: Grundkarte bis z13 und Höhen bis z12 fürs Schnee-Gebiet, zusammen rund 0,7 GB; die Höhenlinien bleiben bei z12 als Grundlage brauchbar, Hangschatten in z14 wird etwas weicher. Mapterhorn-Version 0.0.13 laut `download_urls.json`.
+
+**Offen:** Lizenzangaben je Höhenquelle bei Mapterhorn (`attribution.json` war nicht abrufbar); Grundkarte und Höhen regelmäßig erneuern?; Neuschnee- und Schneehöhenraster, Lawinenlage, Hangneigung als Schichten; wie die Karte in `schnee.php` eingebunden wird.
+
 ## Messstationen
 
 Seit 9.11.2026. Im Katalog `messnetze` (`{id: {art, name, kurz, abruf, url, lizenz, stationen?}}`; `art` = `lwd-geojson` (Standard, eine Datei aller Stationen), `geosphere`, `meteoswiss`, `suedtirol`, `snowgrid`) und je Region `stationen` (`{netz: [id, …]}`, Reihenfolge = Anzeige). Der Sammler holt je Netz einen Abruf (MeteoSchweiz und Südtirol: einen je Station) und speichert nur die genannten Stationen.
