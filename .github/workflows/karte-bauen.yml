@@ -59,7 +59,7 @@ jobs:
           (cd assets && git sparse-checkout set "fonts/Noto Sans Regular" "fonts/Noto Sans Medium" "fonts/Noto Sans Italic" sprites/v4)
           for f in "Noto Sans Regular" "Noto Sans Medium" "Noto Sans Italic"; do
             mkdir -p "karte/fonts/$f"
-            for r in 0-255 256-511 512-767 768-1023 8192-8447; do cp "assets/fonts/$f/$r.pbf" "karte/fonts/$f/" || echo "fehlt $f $r"; done
+            for r in 0-255 256-511 512-767 768-1023 1024-1279 8192-8447; do cp "assets/fonts/$f/$r.pbf" "karte/fonts/$f/" || echo "fehlt $f $r"; done
           done
           mkdir -p karte/sprites
           for t in light dark; do cp assets/sprites/v4/$t.json assets/sprites/v4/$t.png assets/sprites/v4/$t@2x.json assets/sprites/v4/$t@2x.png karte/sprites/; done

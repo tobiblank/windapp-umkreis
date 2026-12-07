@@ -1008,3 +1008,4 @@ document.addEventListener('click', function (e) {
 </script>
 </body>
 </html>
+<!-- Speicher: <?= round(memory_get_peak_usage() / 1048576) ?> MB -->

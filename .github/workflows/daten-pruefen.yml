@@ -98,6 +98,7 @@ jobs:
               -S 127.0.0.1:8099 -t server/web > server.log 2>&1 &
           sleep 1
           for s in $SEITEN; do
-            curl -sS --max-time 90 -o /dev/null -w "$s: http=%{http_code} %{size_download} Bytes %{time_total} s\n" "http://127.0.0.1:8099/$s"
+            curl -sS --max-time 90 -o seite.html -w "$s: http=%{http_code} %{size_download} Bytes %{time_total} s\n" "http://127.0.0.1:8099/$s"
+            grep -o "<!-- Speicher: [0-9]* MB -->" seite.html || true
           done
           echo "--- PHP-Fehlerprotokoll"; cat php.log 2>/dev/null | cut -c1-400 | tail -20

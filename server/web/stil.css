@@ -496,7 +496,7 @@ details.lawine[open] summary { margin-bottom: 6px; }
 .zoomkarte { position: fixed; inset: 0; z-index: 1000; background: var(--grund); }
 .zoomkarte[hidden] { display: none; }
 html.zoomkarte-offen, html.zoomkarte-offen body { overflow: hidden; }
-.zoomkarte-karte { position: absolute; inset: 0; }
+#zoomkarteKarte.zoomkarte-karte { position: absolute; inset: 0; }   /* Id: schlaegt .maplibregl-map { position: relative } aus dem nachgeladenen CSS */
 .zoomkarte-kopf { position: absolute; z-index: 2; top: 8px; left: 8px; right: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; pointer-events: none; }
 .zoomkarte-kopf > * { pointer-events: auto; }
 .zoomkarte-kopf .feldknopf, .zoomkarte-wahl { background: var(--karte, var(--grund)); }
