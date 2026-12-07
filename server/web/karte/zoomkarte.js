@@ -59,12 +59,15 @@
     var gelaende = new pmtiles.PMTiles(basis + 'daten/gelaende.pmtiles?v=' + D.datenV);
     protokoll.add(gelaende);
     var dem = new mlcontour.DemSource({ url: 'pmtiles-dem/{z}/{x}/{y}', encoding: 'terrarium', maxzoom: D.demMaxzoom, worker: false });
+    var herkunft = new WeakMap();   // Blob -> z/x/y, fuer die Meldung unten
     dem.manager.getTile = function (url) {   // Hoehenlinien aus derselben PMTiles-Datei statt per URL
       var t = url.split('/').slice(-3).map(Number);
       return gelaende.getZxy(t[0], t[1], t[2]).then(function (r) {
         if (!r) { throw new Error('keine Kachel ' + url); }
         // Kopie: denselben Puffer kann sonst der Hangschatten an seinen Worker uebergeben (dann leer)
-        return { data: new Blob([r.data.slice(0)], { type: 'image/webp' }) };
+        var blob = new Blob([r.data.slice(0)], { type: 'image/webp' });
+        herkunft.set(blob, t.join('/'));
+        return { data: blob };
       });
     };
     // Dekodieren: createImageBitmap scheiterte in der geneigten Ansicht an einzelnen, gueltigen
@@ -72,7 +75,10 @@
     var dekodieren = dem.manager.decodeImage;
     dem.manager.decodeImage = function (blob, enc, ac) {
       return dekodieren(blob, enc, ac).catch(function (e) {
-        console.warn('Höhenlinien: Dekodieren gescheitert (' + blob.size + ' B), neuer Versuch: ' + e.message);
+        blob.slice(0, 32).arrayBuffer().then(function (b) {
+          var k = Array.from(new Uint8Array(b)).map(function (v) { return (v < 16 ? '0' : '') + v.toString(16); }).join(' ');
+          console.warn('Höhenlinien: Dekodieren gescheitert, Kachel ' + (herkunft.get(blob) || '?') + ', ' + blob.size + ' B, Anfang ' + k + ': ' + e.message);
+        });
         return new Promise(function (ok) { setTimeout(ok, 150); }).then(function () { return dekodieren(blob, enc, ac); });
       });
     };
