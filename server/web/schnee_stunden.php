@@ -304,11 +304,19 @@ $jetztStunde = $jetztOrt->format('Y-m-d') . ' ' . (int)$jetztOrt->format('G');
   <?php endforeach ?>
 </nav>
 
+<?php
+// Webcams an jedem Tag (seit 9.12.2026, Wunsch Tobias): sie zeigen das Bild von jetzt, auch wenn ein
+// spaeterer Tag gewaehlt ist (die Seite oeffnet standardmaessig den besten Pulvertag). Stationsnamen
+// aus den Messungen, deshalb die Messungen immer laden.
+$gemessen = stationen_laden($dataDir);
+$webcamsHtml = webcams_html($region, $schnee['webcams'], $schnee['messnetze'], $gemessen);
+?>
 <section class="karte stunden-region">
   <div class="region-kopf"><h2><?= h($region['name']) ?></h2>
     <span class="leise klein fahrzeit"><span class="km"><?= h(tag_kurz($tag, $heute)) ?></span></span></div>
   <?php if (!$daten['vorhersage'] && !$daten['ensemble']): ?>
     <p class="leise">Für diese Region gibt es gerade keine Vorhersagedaten.</p>
+    <?= $webcamsHtml ?>
   <?php else:
       $kriterien = schnee_kriterien($k);
       $fehlt = array_column(array_filter($kriterien, fn($c) => $c['ok'] === false), 'grund');
@@ -335,9 +343,8 @@ $jetztStunde = $jetztOrt->format('Y-m-d') . ' ' . (int)$jetztOrt->format('G');
     <div class="kz kz-wind"><span class="t">Wind am Kamm<?= $k['kamm_stark'] ? ' 💨' : '' ?></span><span class="w"><?= $k['kamm'] === null ? '?' : zahl($k['kamm']) ?></span><span class="u">km/h, 700 hPa</span></div>
     <div class="kz kz-wind"><span class="t">Böen im Tal</span><span class="w"><?= $k['boe'] === null ? '?' : zahl($k['boe']) ?></span><span class="u">km/h, höchste</span></div>
   </div>
-  <?php $gemessen = $tag === $heute->format('Y-m-d') ? stationen_laden($dataDir) : []; ?>
   <?= $tag === $heute->format('Y-m-d') ? stationen_html(stationen_region($region, $gemessen), $schnee['messnetze'], $tzSeite, $heute) : '' ?>
-  <?= $tag === $heute->format('Y-m-d') ? webcams_html($region, $schnee['webcams'], $schnee['messnetze'], $gemessen) : '' ?>
+  <?= $webcamsHtml ?>
   <h3 class="klein diagramm-titel">Die drei Tage davor und der Tag</h3>
   <p class="legende klein"><span><i class="l-schnee"></i>Schnee</span><span><i class="l-regen"></i>Regen auf Tourhöhe</span><span><i class="l-sfg"></i>Schneefallgrenze</span><span><i class="l-fenster"></i>Tourenfenster</span></p>
   <?= schnee_svg($reihe, $region, $tag, $b['fenster'], $jetztStunde) ?>
