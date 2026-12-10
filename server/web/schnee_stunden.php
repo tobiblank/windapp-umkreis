@@ -403,7 +403,7 @@ if (is_file(__DIR__ . '/' . ZOOMKARTE_DATEI)):
           // Dreieck auf der Karte (hoechste Stufe heute/morgen) neben "kein Bericht" widerspruechlich
       $andere = [];
       foreach ($tage as $t) {
-          if ($t !== $tag && !$bew[$t]['vorbei'] && ($l = lawine_lage($region, $lagenAlle, $t))) {
+          if ($t !== $tag && ($l = lawine_lage($region, $lagenAlle, $t))) {   // heute auch nach dem Tourenfenster (seit 10.12.2026)
               $andere[$t] = $l;
           }
       }
