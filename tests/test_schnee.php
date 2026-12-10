@@ -647,6 +647,10 @@ pruefe($hsReihe[1] === ['schnee-b', 'schnee-a', 'schnee-d', 'schnee-c'] && str_c
 [, $hw] = holen($wPort, 'schnee.php?km=800&prio=neu&ansicht=woche');
 pruefe(str_contains($hw, '<option value="neu" selected>Neuschnee</option>') && str_contains($hw, 'prio=neu') && preg_match('#<td class="[^"]*warn-(hoch|erheblich)"#', $hw) === 1,
        'Woche: Priorität bleibt in den Links, Warnzeichen in den Zellen');
+[, $hR] = holen($wPort, 'schnee.php?km=800&ansicht=reise');
+pruefe(preg_match('#id="r-schnee-a".*?<summary>Lawinenlage: Heute (⚠&\#xFE0E; )?LWS \d</summary>.*?Für die gewählten Tage gibt es noch keinen Lagebericht#su', $hR) === 1
+       && !str_contains($hR, 'Lawinenlage nur für heute und morgen'),
+       'Reise: Lawinenlage von heute trotzdem (seit 10.12.2026)');
 [, $html] = holen($wPort, "schnee.php?region=schnee-a&nach=$t1");
 pruefe(str_contains($html, 'Geteilte Vorhersage') && !str_contains($html, 'id="r-schnee-b"') && !str_contains($html, 'id="wahl"'), 'geteilte Vorhersage: nur diese Region, ohne Auswahl');
 [, $html] = holen($wPort, 'schnee_stunden.php?region=schnee-a&tag=' . $t1);

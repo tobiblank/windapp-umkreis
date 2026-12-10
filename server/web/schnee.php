@@ -393,11 +393,12 @@ function lawine_html(array $region, array $lagenTage, array $dienste, array $tag
         return '';
     }
     $link = '<a href="' . h($d['url_bericht']) . '" rel="noopener">' . h($d['kurz']) . ' ↗</a>';
+    // Seit 10.12.2026 (Wunsch Tobias): die Lage von heute immer, auch in der Reise-Ansicht
+    // (Tage ab uebermorgen) und wenn das Tourenfenster heute schon vorbei ist; morgen, wenn im Zeitraum
+    $heuteT = $heute->format('Y-m-d');
     $kurze = array_slice($tage, 0, 2);
-    $kurze = array_values(array_filter($kurze, fn($t) => (int)$heute->diff(new DateTimeImmutable($t, $tzSeite))->format('%r%a') <= 1));
-    if (!$kurze) {
-        return '<div class="lawine klein"><p class="leise">Lawinenlage nur für heute und morgen: ' . $link . '</p></div>';
-    }
+    $kurze = array_values(array_unique(array_merge([$heuteT], array_filter($kurze, fn($t) => (int)$heute->diff(new DateTimeImmutable($t, $tzSeite))->format('%r%a') <= 1))));
+    $ohneTage = !array_intersect($tage, $kurze);
     if (!lawine_freigegeben($region, $dienste)) {
         return '<div class="lawine klein"><p>Lawinenlage: ' . $link . ' <span class="leise">(die Stufe zeigen wir hier, sobald die Nutzung mit dem Warndienst geklärt ist)</span></p></div>';
     }
@@ -411,6 +412,9 @@ function lawine_html(array $region, array $lagenTage, array $dienste, array $tag
     $o = '<details class="lawine klein"' . ($stoerung ? ' open' : '') . '><summary>Lawinenlage: ' . implode(', ', $zus) . ($stoerung ? ' · <span class="lawine-stoerung">Abruf gestört</span>' : '') . '</summary>';
     if ($stoerung) {
         $o .= stoerung_html($stoerung, $d);
+    }
+    if ($ohneTage) {
+        $o .= '<p class="leise">Für die gewählten Tage gibt es noch keinen Lagebericht, die Warndienste berichten meist nur für heute und morgen.</p>';
     }
     $warnungen = '';
     $auszug = null;
@@ -452,7 +456,7 @@ function stoerung_html(array $stoerung, array $dienst): string
 // Lage je Region und Tag (nur fuer freigegebene Dienste; heute und morgen)
 $lageVon = [];
 foreach ($liste as $e) {
-    foreach ($tage as $t) {
+    foreach (array_unique([$heute->format('Y-m-d'), ...$tage]) as $t) {   // heute immer (lawine_html)
         $lageVon[$e['region']['id']][$t] = lawine_freigegeben($e['region'], $dienste) ? lawine_lage($e['region'], $lagen, $t) : null;
     }
 }
@@ -796,7 +800,7 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
               $text = $vorbei ? '' : ($offen ? '?' : ($n === null ? '' : ($n < 0.5 ? ($d['det']['geht'] ? '0' : '') : zahl(round($n)))));
               $titel = $r['name'] . ', ' . tag_kurz($t, $heute) . ': ' . ($vorbei ? 'vorbei' : ($offen ? 'noch keine Vorhersage' : kachel_titel($d)));
           ?>
-            <?php $warn = $vorbei ? null : lawine_warnung($lageVon[$r['id']][$t] ?? null); ?>
+            <?php $warn = lawine_warnung($lageVon[$r['id']][$t] ?? null); // auch wenn heute vorbei (seit 10.12.2026) ?>
             <td class="<?= $klasse ?><?= $warn ? ' ' . $warn['klasse'] : '' ?>" title="<?= h(($warn ? '⚠ ' . $warn['text'] . ' · ' : '') . $titel) ?>"><a href="<?= h(stunden_link($r, $t)) ?>"><?= h($text) ?><?= $warn ? '<span class="warn">⚠&#xFE0E;</span>' : '' ?></a></td>
           <?php endforeach ?>
         </tr>
