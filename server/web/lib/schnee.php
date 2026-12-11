@@ -98,6 +98,13 @@ const SCHNEE_NEU_STUFEN = [5, 15, 30];
  */
 const SCHNEE_HS_BAND = 500;
 
+/**
+ * Seit 11.12.2026 (Wunsch Tobias: Schneehoehe im Tal und am Berg fuer Skitouren): m um die
+ * Talhoehe, in denen eine Messstation als Talstation zaehlt. Eine Station zaehlt fuer Tal oder
+ * Berg, je nachdem, welcher Hoehe sie naeher liegt, nie fuer beide. Startwert ohne Quelle.
+ */
+const SCHNEE_HS_BAND_TAL = 400;
+
 // ===================================================================
 // KATALOG
 // ===================================================================
@@ -690,21 +697,44 @@ function schnee_rangliste(array $regionen, array $stand, array $heim, float $rad
  *   modell    Open-Meteo snow_depth heute um SCHNEE_MORGEN Uhr ($modellHs), im Gebirge oft
  *             deutlich zu niedrig (Abgleich 11.11.2026)
  * Bewusst nicht der hoechste Wert: Gletscher- und Gipfelstationen wuerden sonst entscheiden.
+ * Seit 11.12.2026 auch fuer das Tal ($lage 'tal'): Median der Stationen auf Talhoehe +-
+ * SCHNEE_HS_BAND_TAL m, sonst ein SNOWGRID-Punkt in diesem Band, kein Open-Meteo (das ist auf
+ * Tourhoehe abgerufen). Jede Station zaehlt nur fuer die naehere der beiden Hoehen.
  * $stationen aus stationen_region(). Rueckgabe ['cm', 'art', 'n' (Stationen), 'von', 'bis'
- * (Hoehen in m oder null), 'stand' (DateTimeImmutable oder null)] oder null ohne Angabe.
+ * (Hoehen in m oder null), 'stand' (DateTimeImmutable oder null), 'lage'] oder null ohne Angabe.
  */
-function schnee_hs_heute(array $region, array $stationen, ?float $modellHs): ?array
+function schnee_hs_heute(array $region, array $stationen, ?float $modellHs, string $lage = 'berg'): ?array
 {
     $tour = (float)$region['hoehe_tour'];
+    $tal = (float)($region['hoehe_tal'] ?? 0);
+    $tal = $tal > 0 && $tal < $tour ? $tal : null;
+    $istTal = $lage === 'tal';
+    if ($istTal && $tal === null) {
+        return null;
+    }
+    $ziel = $istTal ? $tal : $tour;
+    $band = $istTal ? SCHNEE_HS_BAND_TAL : SCHNEE_HS_BAND;
+    // gehoert die Hoehe zu dieser Lage? (die naehere von Tal und Tour; ohne Talhoehe alles zum Berg)
+    $passt = function (?float $h) use ($tal, $tour, $istTal): bool {
+        if ($h === null || $tal === null) {
+            return !$istTal;
+        }
+        $zumTal = abs($h - $tal) < abs($h - $tour);
+        return $istTal ? $zumTal : !$zumTal;
+    };
     $mess = [];
     $grid = null;
     foreach ($stationen as $s) {
         $w = $s['wert'];
+        $h = isset($w['hoehe']) ? (float)$w['hoehe'] : null;
         if (!empty($w['modell'])) {
-            if ($grid === null || abs(($w['hoehe'] ?? $tour) - $tour) < abs(($grid['hoehe'] ?? $tour) - $tour)) {
+            if ($istTal && ($h === null || abs($h - $ziel) > $band || !$passt($h))) {
+                continue;
+            }
+            if ($grid === null || abs(($h ?? $ziel) - $ziel) < abs(($grid['hoehe'] ?? $ziel) - $ziel)) {
                 $grid = $w;
             }
-        } elseif ($w['hoehe'] === null || abs($w['hoehe'] - $tour) <= SCHNEE_HS_BAND) {
+        } elseif ($passt($h) && ($h === null || abs($h - $ziel) <= $band)) {
             $mess[] = $w;
         }
     }
@@ -716,15 +746,34 @@ function schnee_hs_heute(array $region, array $stationen, ?float $modellHs): ?ar
         $hoehen = array_filter(array_column($mess, 'hoehe'), fn($h) => $h !== null);
         return ['cm' => (int)round($median), 'art' => 'gemessen', 'n' => count($mess),
                 'von' => $hoehen ? min($hoehen) : null, 'bis' => $hoehen ? max($hoehen) : null,
-                'stand' => max(array_column($mess, 'zeit'))];
+                'stand' => max(array_column($mess, 'zeit')), 'lage' => $lage];
     }
     if ($grid) {
-        return ['cm' => (int)round($grid['hs']), 'art' => 'snowgrid', 'n' => 1, 'von' => $grid['hoehe'], 'bis' => $grid['hoehe'], 'stand' => $grid['zeit']];
+        return ['cm' => (int)round($grid['hs']), 'art' => 'snowgrid', 'n' => 1, 'von' => $grid['hoehe'], 'bis' => $grid['hoehe'], 'stand' => $grid['zeit'], 'lage' => $lage];
     }
-    if ($modellHs !== null) {
-        return ['cm' => (int)round(max(0.0, $modellHs)), 'art' => 'modell', 'n' => 0, 'von' => $tour, 'bis' => $tour, 'stand' => null];
+    if ($modellHs !== null && !$istTal) {
+        return ['cm' => (int)round(max(0.0, $modellHs)), 'art' => 'modell', 'n' => 0, 'von' => $tour, 'bis' => $tour, 'stand' => null, 'lage' => $lage];
     }
     return null;
+}
+
+/**
+ * Neuschnee je Stunde auf Talhoehe (seit 11.12.2026) aus den Stundenwerten auf Tourhoehe
+ * (schnee_stunden()): derselbe Niederschlag, Schnee, wenn die Schneefallgrenze unter der
+ * Talhoehe liegt; ohne Grenze die Temperatur auf Tourhoehe, mit SCHNEE_GRADIENT auf die Talhoehe
+ * umgerechnet. Ohne Niederschlag 0 (snowfall gilt fuer die Tourhoehe). Grob: im Tal faellt oft
+ * weniger, und was liegen bleibt, schmilzt eher.
+ */
+function schnee_stunden_tal(array $st, int $tal, int $tour): array
+{
+    foreach ($st as $tag => $stunden) {
+        foreach ($stunden as $h => $w) {
+            $temp = $w['temp'] === null ? null : $w['temp'] + SCHNEE_GRADIENT * ($tour - $tal);
+            $n = $w['nied'];
+            $st[$tag][$h]['neu'] = $n === null || $n <= 0 ? 0.0 : schnee_neu_stunde($n, null, $w['grenze'], $temp, $tal);
+        }
+    }
+    return $st;
 }
 
 /**
@@ -737,13 +786,17 @@ function schnee_hs_heute(array $region, array $stationen, ?float $modellHs): ?ar
  * Rueckgabe [tag => ['cm', 'art', 'basis' (cm), 'plus' (cm Neuschnee), 'heute' (bool)]];
  * 'cm' null, wenn fuer einen Tag dazwischen der Neuschnee fehlt.
  */
-function schnee_hs_tage(array $region, ?array $vorhersage, ?array $hsHeute, string $heute, array $tage): array
+function schnee_hs_tage(array $region, ?array $vorhersage, ?array $hsHeute, string $heute, array $tage, ?array $st = null): array
 {
     if (!$hsHeute || !$tage) {
         return [];
     }
     $tz = new DateTimeZone($region['zeitzone']);
-    $st = schnee_stunden($vorhersage, $tz, (int)$region['hoehe_tour']);
+    // $st: schnee_stunden() auf Tourhoehe, falls schon gerechnet (Tal und Berg brauchen dieselben)
+    $st ??= schnee_stunden($vorhersage, $tz, (int)$region['hoehe_tour']);
+    if (($hsHeute['lage'] ?? 'berg') === 'tal') {
+        $st = schnee_stunden_tal($st, (int)$region['hoehe_tal'], (int)$region['hoehe_tour']);
+    }
     // Stand der Angabe: Messung (Zeit) bzw. SNOWGRID (Tageswert bis gestern); Modell: heute 8 Uhr
     $basisTag = $hsHeute['stand'] instanceof DateTimeImmutable ? $hsHeute['stand']->setTimezone($tz)->format('Y-m-d') : $heute;
     $basisTag = min($basisTag, $heute);
@@ -757,7 +810,7 @@ function schnee_hs_tage(array $region, ?array $vorhersage, ?array $hsHeute, stri
             $n === null ? $luecke = true : $plus += $n;
         }
         if ($d >= $heute && in_array($d, $tage, true)) {
-            $out[$d] = ['cm' => $luecke ? null : (int)round($hsHeute['cm'] + $plus), 'art' => $hsHeute['art'],
+            $out[$d] = ['cm' => $luecke ? null : (int)round($hsHeute['cm'] + $plus), 'art' => $hsHeute['art'], 'lage' => $hsHeute['lage'] ?? 'berg',
                         'basis' => $hsHeute['cm'], 'basis_tag' => $basisTag === $heute ? null : $basisTag,
                         'plus' => (int)round($plus), 'heute' => $d === $heute];
         }
@@ -769,14 +822,16 @@ function schnee_hs_tage(array $region, ?array $vorhersage, ?array $hsHeute, stri
 function schnee_hs_anzeige(array $x): array
 {
     $woher = match ($x['art']) { 'gemessen' => 'gemessen', 'snowgrid' => 'Modell SNOWGRID', default => 'Modell Open-Meteo' };
+    $wo = ($x['lage'] ?? 'berg') === 'tal' ? 'im Tal' : 'am Berg';
     if ($x['cm'] === null) {
-        return ['wert' => '?', 'titel' => 'Schneehöhe: Neuschnee bis dahin unbekannt', 'u' => $woher];
+        return ['wert' => '?', 'titel' => 'Schneehöhe ' . $wo . ': Neuschnee bis dahin unbekannt', 'u' => $woher];
     }
     $genau = $x['heute'] && $x['art'] === 'gemessen' && $x['plus'] === 0;
     $wann = empty($x['basis_tag']) ? 'heute' : 'am ' . (new DateTimeImmutable($x['basis_tag']))->format('j.n.');
     $titel = $x['heute'] && $x['plus'] === 0
-        ? 'Schneehöhe ' . $wann . ' ' . $x['basis'] . ' cm (' . $woher . ')'
-        : 'Schneehöhe ' . $wann . ' ' . $x['basis'] . ' cm (' . $woher . ') plus ' . $x['plus'] . ' cm Neuschnee bis dahin; ohne Setzen und Schmelzen gerechnet, also eher zu hoch';
+        ? 'Schneehöhe ' . $wo . ' ' . $wann . ' ' . $x['basis'] . ' cm (' . $woher . ')'
+        : 'Schneehöhe ' . $wo . ' ' . $wann . ' ' . $x['basis'] . ' cm (' . $woher . ') plus ' . $x['plus'] . ' cm Neuschnee bis dahin'
+          . ($wo === 'im Tal' ? ' (auf Talhöhe gerechnet)' : '') . '; ohne Setzen und Schmelzen gerechnet, also eher zu hoch';
     return ['wert' => ($genau ? '' : '≈ ') . zahl($x['cm']) . ' cm', 'titel' => $titel,
             'u' => $x['heute'] && $x['plus'] === 0 ? $woher : $woher . ' + Neuschnee'];
 }

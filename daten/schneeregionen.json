@@ -110,7 +110,7 @@
       "url": "https://data.hub.geosphere.at/dataset/tawes-v1-10min",
       "lizenz": "GeoSphere Austria, CC BY 4.0",
       "hinweis": "Parameter SCHNEE (Gesamtschneehöhe aus Schneepegelmessung, cm, 10 Minuten, Rohdaten) laut Metadaten vom 9.11.2026 (von Tobias heruntergeladen, 288 Stationen). Stationen am 9.11.2026 mit tools/stationen_suchen.php gewählt (Action „Stationen suchen“): nur Stationen, die eine Schneehöhe melden; ohne Schneepegel waren u. a. Kolm-Saigurn, Bad Gastein, Obertauern, Schmittenhöhe, Villacher Alpe, Gröbming. Endpunkt der Zeitreihe (historical) aus der API-Doku, Antwortformat geschätzt: beim ersten Lauf prüfen.",
-      "stationen": {"11187": {"name": "Mittelberg (Kleinwalsertal)", "hoehe": 1204}, "11308": {"name": "Warth", "hoehe": 1478}, "11111": {"name": "Tannheim", "hoehe": 1100}, "11316": {"name": "Pitztaler Gletscher", "hoehe": 2864}, "11343": {"name": "Sonnblick", "hoehe": 3109}, "11260": {"name": "Mallnitz", "hoehe": 1197}, "11259": {"name": "Hermagor", "hoehe": 562}, "11268": {"name": "Dachstein (Schladminger Gletscher)", "hoehe": 2520}, "11351": {"name": "Ramsau am Dachstein", "hoehe": 1207}, "11349": {"name": "Katschberg", "hoehe": 1635}, "8989078": {"name": "Kölnbreinsperre", "hoehe": 1916}, "11148": {"name": "St. Michael im Lungau", "hoehe": 1052}, "11366": {"name": "Saalbach", "hoehe": 975}, "8989044": {"name": "Hahnenkamm (Kitzbühel)", "hoehe": 1667}, "11266": {"name": "Achenkirch", "hoehe": 931}, "11339": {"name": "Hochfilzen", "hoehe": 962}, "11119": {"name": "Seefeld", "hoehe": 1182}}
+      "stationen": {"11187": {"name": "Mittelberg (Kleinwalsertal)", "hoehe": 1204}, "11308": {"name": "Warth", "hoehe": 1478}, "11111": {"name": "Tannheim", "hoehe": 1100}, "11316": {"name": "Pitztaler Gletscher", "hoehe": 2864}, "11343": {"name": "Sonnblick", "hoehe": 3109}, "11260": {"name": "Mallnitz", "hoehe": 1197}, "11259": {"name": "Hermagor", "hoehe": 562}, "11268": {"name": "Dachstein (Schladminger Gletscher)", "hoehe": 2520}, "11351": {"name": "Ramsau am Dachstein", "hoehe": 1207}, "11349": {"name": "Katschberg", "hoehe": 1635}, "8989078": {"name": "Kölnbreinsperre", "hoehe": 1916}, "11148": {"name": "St. Michael im Lungau", "hoehe": 1052}, "11366": {"name": "Saalbach", "hoehe": 975}, "8989044": {"name": "Hahnenkamm (Kitzbühel)", "hoehe": 1667}, "11266": {"name": "Achenkirch", "hoehe": 931}, "11339": {"name": "Hochfilzen", "hoehe": 962}, "11119": {"name": "Seefeld", "hoehe": 1182}, "11324": {"name": "Neustift im Stubaital (Milders)", "hoehe": 1007}, "11250": {"name": "Hintertux", "hoehe": 1505}, "11311": {"name": "St. Anton am Arlberg", "hoehe": 1304}, "11307": {"name": "Langen am Arlberg", "hoehe": 1221}, "11279": {"name": "Kitzbühel", "hoehe": 772}, "11200": {"name": "Kals am Großglockner", "hoehe": 1352}, "11208": {"name": "Radstadt", "hoehe": 835}, "11073": {"name": "Mittersill", "hoehe": 783}}
     },
     "meteoswiss": {
       "art": "meteoswiss",
@@ -204,7 +204,7 @@
     },
     {
       "id": "stubai",
-      "stationen": {"tirol": ["schoeckbichl", "stubaiergletscher", "dresdnerhuette"], "snowgrid": ["stubai-tour", "stubai-mitte"]},
+      "stationen": {"tirol": ["schoeckbichl", "stubaiergletscher", "dresdnerhuette", "telfes_im_stubai"], "geosphere": ["11324"], "snowgrid": ["stubai-tour", "stubai-mitte"]},
       "name": "Stubai",
       "land": "AT",
       "punkt": [47.06, 11.2],
@@ -218,7 +218,7 @@
     },
     {
       "id": "zillertal-tux",
-      "stationen": {"tirol": ["tuxerjoch", "wandspitze", "laemmerbichlalm"], "snowgrid": ["zillertal-tux-tour", "zillertal-tux-mitte"]},
+      "stationen": {"tirol": ["tuxerjoch", "wandspitze", "laemmerbichlalm", "lanersbach"], "geosphere": ["11250"], "snowgrid": ["zillertal-tux-tour", "zillertal-tux-mitte"]},
       "name": "Zillertal / Tux",
       "land": "AT",
       "punkt": [47.13, 11.7],
@@ -232,7 +232,7 @@
     },
     {
       "id": "arlberg",
-      "stationen": {"tirol": ["ulmerhuette", "gampberg", "kapall"], "snowgrid": ["arlberg-tour", "arlberg-mitte"]},
+      "stationen": {"tirol": ["ulmerhuette", "gampberg", "kapall"], "geosphere": ["11311", "11307"], "snowgrid": ["arlberg-tour", "arlberg-mitte"]},
       "name": "Arlberg / St. Anton",
       "land": "AT",
       "punkt": [47.14, 10.22],
@@ -297,7 +297,7 @@
       "anfahrt": [47.375, 12.292],
       "warndienst": "euregio",
       "eaws": ["AT-07-17", "AT-07-18"],
-      "stationen": {"tirol": ["kleinerbeil", "kitzbuehler_horn", "hochhoerndl"], "snowgrid": ["kitzbueheler-alpen-tour", "kitzbueheler-alpen-mitte"]},
+      "stationen": {"tirol": ["kleinerbeil", "kitzbuehler_horn", "hochhoerndl", "kirchberg_in_tirol"], "geosphere": ["11279"], "snowgrid": ["kitzbueheler-alpen-tour", "kitzbueheler-alpen-mitte"]},
       "hinweis": "Grasberge zwischen Wildschönau, Kelchsau, Spertental und Kitzbühel; Punkt im Raum Aschau/Kelchsau geschätzt, Anfahrt Aschau im Spertental ungefähr. Mikroregionen und Stationen aus der Tiroler Stationsdatei vom 9.11.2026 (Brixental AT-07-17-01, Wildschönau AT-07-17-02, Wildseeloder AT-07-18). Salzburger Seite (Glemmtal, Saalbach) gehört zum LWD Salzburg (AT-05-14) und fehlt."
     },
     {
@@ -311,7 +311,7 @@
       "anfahrt": [47.004, 12.645],
       "warndienst": "euregio",
       "eaws": ["AT-07-26", "AT-07-24"],
-      "stationen": {"tirol": ["figol", "goldriedkessel", "eselruecken"], "snowgrid": ["osttirol-kals-tour", "osttirol-kals-mitte"]},
+      "stationen": {"tirol": ["figol", "goldriedkessel", "eselruecken"], "geosphere": ["11200"], "snowgrid": ["osttirol-kals-tour", "osttirol-kals-mitte"]},
       "hinweis": "Südseite des Alpenhauptkamms, bekommt bei Südstau Schnee, wenn Nordtirol leer ausgeht. Punkt bei Kals geschätzt. Mikroregionen Glocknergruppe Süd/Goldried (AT-07-26) und Venedigergruppe Süd (AT-07-24) aus der Stationsdatei; Lienzer Dolomiten und Karnische Alpen Osttirol (AT-07-29) wären eine eigene Region."
     },
     {
@@ -358,7 +358,7 @@
     },
     {
       "id": "obertauern",
-      "stationen": {"geosphere": ["11349", "8989078"], "snowgrid": ["obertauern-tour", "obertauern-mitte"]},
+      "stationen": {"geosphere": ["11349", "8989078", "11208"], "snowgrid": ["obertauern-tour", "obertauern-mitte"]},
       "name": "Obertauern / Radstädter Tauern (Salzburg)",
       "land": "AT",
       "punkt": [47.25, 13.56],
@@ -576,7 +576,7 @@
       "warndienst": "euregio",
       "eaws": ["AT-07-15"],
       "hinweis": "Tuxer Alpen West (AT-07-15). Anfahrt Navis (Koordinaten laut Wikipedia, DEM 1331 m). Punkt, Anfahrt, Tour- und Talhöhe am 10.11.2026 geschätzt.",
-      "stationen": {"tirol": ["wattener_lizum", "wandspitze"], "snowgrid": ["tuxer-alpen-west-tour", "tuxer-alpen-west-mitte"]}
+      "stationen": {"tirol": ["wattener_lizum", "wandspitze", "navis_kerschbaumsiedlung"], "snowgrid": ["tuxer-alpen-west-tour", "tuxer-alpen-west-mitte"]}
     },
     {
       "id": "fieberbrunn-pillersee",
@@ -604,7 +604,7 @@
       "warndienst": "euregio",
       "eaws": ["AT-07-04-01", "AT-07-03"],
       "hinweis": "Seefelder Plateau und Leutasch (Karwendel West, AT-07-04-01; Wetterstein- und Mieminger Seite vermutlich AT-07-03). Nah an Werdenfels. Punkt, Anfahrt, Tour- und Talhöhe am 10.11.2026 geschätzt.",
-      "stationen": {"tirol": ["puitegg", "rauthhuette"], "geosphere": ["11119"], "snowgrid": ["seefeld-leutasch-tour", "seefeld-leutasch-mitte"]}
+      "stationen": {"tirol": ["puitegg", "rauthhuette", "leutasch"], "geosphere": ["11119"], "snowgrid": ["seefeld-leutasch-tour", "seefeld-leutasch-mitte"]}
     },
     {
       "id": "ehrwald",
@@ -618,7 +618,7 @@
       "warndienst": "euregio",
       "eaws": ["AT-07-03", "AT-07-02-02"],
       "hinweis": "Punkt Richtung Ehrwalder Alm. Ehrwald, Lermoos, Berwang (Mieminger Gebirge AT-07-03, Lechtaler Alpen Ost AT-07-02-02). Punkt, Anfahrt, Tour- und Talhöhe am 10.11.2026 geschätzt.",
-      "stationen": {"tirol": ["grubigstein", "marienbergalm"], "snowgrid": ["ehrwald-tour", "ehrwald-mitte"]}
+      "stationen": {"tirol": ["grubigstein", "marienbergalm", "berwang"], "snowgrid": ["ehrwald-tour", "ehrwald-mitte"]}
     },
     {
       "id": "tannheimer-tal",
@@ -632,7 +632,7 @@
       "warndienst": "euregio",
       "eaws": ["AT-07-01"],
       "hinweis": "Tiroler Allgäuer Alpen (Allgäuer Alpen Ost, AT-07-01). Anfahrt Tannheim. Keine GeoSphere- oder LWD-Station mit Schneehöhe in der Nähe gefunden (Tannheim meldete am 10.11.2026 nichts), nur SNOWGRID. Punkt, Anfahrt, Tour- und Talhöhe am 10.11.2026 geschätzt.",
-      "stationen": {"snowgrid": ["tannheimer-tal-tour", "tannheimer-tal-mitte"]}
+      "stationen": {"geosphere": ["11111"], "snowgrid": ["tannheimer-tal-tour", "tannheimer-tal-mitte"]}
     },
     {
       "id": "kleinwalsertal",
@@ -688,7 +688,7 @@
       "warndienst": "salzburg",
       "eaws": ["AT-05-10", "AT-05-06"],
       "hinweis": "Gletscher am Kitzsteinhorn, im Frühwinter früh befahrbar. Glocknergruppe Nord (AT-05-10), südlich Glocknergruppe Mitte (AT-05-06), LWD Salzburg. Anfahrt oberes Kaprun (DEM 867 m). Keine Station mit Schneepegel im Umkreis von 17 km, nur SNOWGRID. Punkt, Anfahrt, Tour- und Talhöhe am 10.11.2026 geschätzt.",
-      "stationen": {"snowgrid": ["kaprun-kitzsteinhorn-tour", "kaprun-kitzsteinhorn-mitte"]}
+      "stationen": {"geosphere": ["11073"], "snowgrid": ["kaprun-kitzsteinhorn-tour", "kaprun-kitzsteinhorn-mitte"]}
     }
   ],
   "webcams": {

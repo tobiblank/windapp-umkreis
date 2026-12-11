@@ -409,6 +409,25 @@ $hsG = schnee_hs_heute($hsR, [$hsSt(562, 3.0), $hsSt(1500, 30.0, true), $hsSt(23
 pruefe($hsG['art'] === 'snowgrid' && $hsG['cm'] === 70 && $hsG['von'] === 2300, 'Schneehöhe heute: ohne Station auf Tourhöhe der SNOWGRID-Punkt nahe der Tourhöhe');
 $hsM = schnee_hs_heute($hsR, [], 12.6);
 pruefe($hsM['art'] === 'modell' && $hsM['cm'] === 13 && schnee_hs_heute($hsR, [], null) === null, 'Schneehöhe heute: sonst Open-Meteo, ohne alles null');
+// Schneehoehe Tal und Berg (seit 11.12.2026): jede Station zaehlt nur fuer die naehere Hoehe
+$hsRT = ['hoehe_tour' => 2200, 'hoehe_tal' => 1000];
+$talA = schnee_hs_heute($hsRT, [$hsSt(900, 10.0), $hsSt(1250, 30.0), $hsSt(1650, 50.0), $hsSt(2100, 80.0), $hsSt(562, 0.0)], 5.0, 'tal');
+pruefe($talA['art'] === 'gemessen' && $talA['cm'] === 20 && $talA['n'] === 2 && $talA['lage'] === 'tal',
+       'Schneehöhe Tal: Median der Stationen auf Talhöhe ± 400 m, 1.650 m gehört zum Berg');
+$bergA = schnee_hs_heute($hsRT, [$hsSt(900, 10.0), $hsSt(1650, 50.0), $hsSt(2100, 80.0)], 5.0);
+pruefe($bergA['cm'] === 80 && $bergA['n'] === 1, 'Schneehöhe Berg: ohne Talstationen, 1.650 m außerhalb ± 500 m');
+pruefe(schnee_hs_heute($hsRT, [$hsSt(2100, 80.0)], 5.0, 'tal') === null && schnee_hs_heute($hsR, [$hsSt(900, 10.0)], null, 'tal') === null,
+       'Schneehöhe Tal: ohne Talstation kein Modellwert, ohne Talhöhe nichts');
+$talG = schnee_hs_heute($hsRT, [$hsSt(1100, 12.0, true), $hsSt(1700, 40.0, true)], null, 'tal');
+pruefe($talG['art'] === 'snowgrid' && $talG['cm'] === 12, 'Schneehöhe Tal: SNOWGRID-Punkt nahe der Talhöhe');
+$talSt = schnee_stunden_tal(['2026-12-11' => [
+    3 => ['neu' => 2.0, 'nied' => 2.0, 'grenze' => 1500.0, 'temp' => -3.0],
+    4 => ['neu' => 1.4, 'nied' => 2.0, 'grenze' => 800.0, 'temp' => -3.0],
+    5 => ['neu' => 0.7, 'nied' => 1.0, 'grenze' => null, 'temp' => -9.0],
+    6 => ['neu' => 0.7, 'nied' => 1.0, 'grenze' => null, 'temp' => -5.0],
+    7 => ['neu' => 0.5, 'nied' => 0.0, 'grenze' => null, 'temp' => -9.0]]], 1000, 2200);
+pruefe(array_column($talSt['2026-12-11'], 'neu') === [0.0, 2.0 * SCHNEE_CM_JE_MM, 1.0 * SCHNEE_CM_JE_MM, 0.0, 0.0],
+       'Neuschnee im Tal: Grenze gegen Talhöhe, ohne Grenze Temperatur auf Talhöhe umgerechnet, ohne Niederschlag 0');
 $hsListe = [
     ['region' => ['id' => 'tief'], 'km' => 50, 'neu_summe' => 30.0, 'hs_heute' => ['cm' => 20], 'tage' => ['T' => ['det' => ['neu24' => 30.0]]]],
     ['region' => ['id' => 'hoch-weit'], 'km' => 300, 'neu_summe' => 0.0, 'hs_heute' => ['cm' => 80], 'tage' => ['T' => ['det' => ['neu24' => 0.0]]]],
@@ -552,15 +571,17 @@ pruefe(preg_match('#<span class="lw lw-tendenz" title="Tendenz laut Lagebericht:
        && str_contains($html, 'class="lw lw-leer lw-platz" aria-hidden="true"'), 'Kacheln: Tendenz am Tag nach dem letzten Bericht, später kein LWS');
 pruefe(preg_match('#<svg class="landkarte-bild".*?</svg>#s', $html, $mKarte) === 1 && !str_contains($mKarte[0], '⚠') && !str_contains($mKarte[0], 'warn-')
        && !str_contains($html, 'Lawinenwarnstufe ab 3 (orange)'), 'Karte: kein Lawinenzeichen (seit 25.11.2026)');
-preg_match_all('#title="(Schneehöhe [^"]*)"><span class="k">Höhe</span> ([^<]*)<#u', $html, $mH, PREG_SET_ORDER);
+preg_match_all('#title="(Schneehöhe am Berg [^"]*)"><span class="k">Berg</span> ([^<]*)<#u', $html, $mH, PREG_SET_ORDER);
 $hoehen = array_map(fn($m) => $m[2], $mH);
 // Abends ist heute "vorbei" und zeigt keine Hoehe (seit 28.11.2026 im Test beruecksichtigt): dann beginnt es mit morgen
 $heuteVorbei = str_contains($html, 'title="Für heute ist das Tourenfenster vorbei"');
 pruefe(count($hoehen) >= ($heuteVorbei ? 5 : 6) && ($heuteVorbei ? $hoehen[0] === '≈ 26 cm' && str_contains($mH[0][1], 'heute 26 cm (gemessen)')
                                                     : $hoehen[0] === '26 cm' && $hoehen[1] === '≈ 26 cm') && str_contains($mH[1][1], 'ohne Setzen und Schmelzen')
-       && (bool)array_filter($mH, fn($m) => preg_match('#^Schneehöhe am \d+\.\d+\. 18 cm \(Modell SNOWGRID\) plus (\d+) cm#u', $m[1], $g) && $m[2] === '≈ ' . (18 + (int)$g[1]) . ' cm'),
+       && (bool)array_filter($mH, fn($m) => preg_match('#^Schneehöhe am Berg am \d+\.\d+\. 18 cm \(Modell SNOWGRID\) plus (\d+) cm#u', $m[1], $g) && $m[2] === '≈ ' . (18 + (int)$g[1]) . ' cm'),
        'Kacheln: Höhe heute gemessen, danach ≈ plus Neuschnee; SNOWGRID vom Vortag plus Neuschnee seitdem');
-pruefe(preg_match('#<details class="karte klein hinweise"><summary><b>Hinweise:</b> Lawinenlage ohne Gewähr · Höhe ab morgen geschätzt</summary>\s*<p class="haftung"><b>Lawinen:</b>.*?<p class="hs-hinweis"><b>Höhe:</b>.*?</details>#su', $html) === 1,
+pruefe(substr_count($html, '<span class="k">Tal</span>') === substr_count($html, '<span class="k">Berg</span>') && substr_count($html, '<span class="k">Tal</span>') > 0,
+       'Kacheln: zu jeder Schneehöhe am Berg eine Zeile Tal (seit 11.12.2026)');
+pruefe(preg_match('#<details class="karte klein hinweise"><summary><b>Hinweise:</b> Lawinenlage ohne Gewähr · Höhe ab morgen geschätzt</summary>\s*<p class="haftung"><b>Lawinen:</b>.*?<p class="hs-hinweis"><b>Schneehöhe Berg und Tal:</b>.*?</details>#su', $html) === 1,
        'Hinweise oben eingeklappt: Lawinen und Höhe, das Wichtigste in der Zusammenfassung');
 pruefe(str_contains($html, '<select name="prio">') && str_contains($html, '<option value="pulver" selected>Pulver + Sonne</option>') && str_contains($html, '<select name="nach">')
        && preg_match('#<select name="nach">(.*?)</select>#s', $html, $mNach) && !str_contains($mNach[1], 'value="km"'), 'Auswahl: Tag und Priorität getrennt');
@@ -583,7 +604,7 @@ pruefe(!str_contains($html, 'name="sport"') && !str_contains($html, 'sport=') &&
        'keine Sportart mehr: kein Schalter, keine Links mit sport=, gute Tage heißen Pulvertag');
 [, $hs] = holen($wPort, 'schnee_stunden.php?region=schnee-a&tag=' . $t1);
 pruefe(str_contains($hs, '<a class="maps-knopf" href="https://www.google.com/maps/search/?api=1&amp;query='), 'Schnee-Stundenseite: Maps-Knopf');
-pruefe(str_contains($hs, '✓ Pulvertag') && str_contains($hs, 'Wind am Kamm') && str_contains($hs, '>Schneehöhe<'), 'Stundenseite: Urteil Pulvertag, Schneehöhe und Wind am Kamm als Kennzahl');
+pruefe(str_contains($hs, '✓ Pulvertag') && str_contains($hs, 'Wind am Kamm') && str_contains($hs, '>Schneehöhe Berg<') && str_contains($hs, '>Schneehöhe Tal<'), 'Stundenseite: Urteil Pulvertag, Schneehöhe und Wind am Kamm als Kennzahl');
 pruefe(str_contains($hs, '<span class="t">Temperatur</span><span class="w">−2 / −2°</span><span class="u">Nacht / Tag</span>')
        && preg_match('#id="r-schnee-a".*?<span class="k">Temp</span> −2 / −2°</span>#s', $html) === 1
        && preg_match('#id="r-schnee-b".*?<span class="k">Temp</span> 3 / 3°</span>#s', $html) === 1 && str_contains($html, 'Temperatur Nacht / Tag −2 / −2°C'),
