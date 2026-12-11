@@ -681,6 +681,9 @@ pruefe(str_contains($html, 'class="s-schnee"') && str_contains($html, 'class="s-
 [, $html] = holen($wPort, 'schnee_stunden.php?region=schnee-a&tag=' . $t0);
 pruefe(str_contains($html, 'Schneehöhe gemessen') && str_contains($html, 'Sprungjoch'), 'Stundenseite heute: gemessene Schneehöhe');
 pruefe(str_contains($html, 'Webcams:') && str_contains($html, 'https://example.org/cam/gutalm/'), 'Stundenseite heute: Webcams');
+$pK = strpos($html, 'class="kennzahlen"'); $pL = strpos($html, 'id="lawine"'); $pM = strpos($html, 'Schneehöhe gemessen'); $pD = strpos($html, 'diagramm-titel');
+pruefe($pK !== false && $pL !== false && $pK < $pL && $pL < $pM && $pL < $pD && $pL < (strpos($html, 'id="gelaende"') ?: PHP_INT_MAX),
+       'Stundenseite: Lawinenlage direkt unter den Kennzahlen, vor Messwerten, Diagramm und Gelände (seit 11.12.2026)');
 [, $hMorgen] = holen($wPort, 'schnee_stunden.php?region=schnee-a&tag=' . $t1);
 pruefe(!str_contains($hMorgen, 'Schneehöhe gemessen'), 'Stundenseite morgen: keine Messung');
 pruefe(str_contains($hMorgen, 'Webcams:') && str_contains($hMorgen, 'https://example.org/cam/gutalm/'), 'Stundenseite morgen: Webcams trotzdem (zeigen das Bild von jetzt)');

@@ -320,7 +320,6 @@ $webcamsHtml = webcams_html($region, $schnee['webcams'], $schnee['messnetze'], $
     <span class="leise klein fahrzeit"><span class="km"><?= h(tag_kurz($tag, $heute)) ?></span></span></div>
   <?php if (!$daten['vorhersage'] && !$daten['ensemble']): ?>
     <p class="leise">Für diese Region gibt es gerade keine Vorhersagedaten.</p>
-    <?= $webcamsHtml ?>
   <?php else:
       $kriterien = schnee_kriterien($k);
       $fehlt = array_column(array_filter($kriterien, fn($c) => $c['ok'] === false), 'grund');
@@ -349,6 +348,54 @@ $webcamsHtml = webcams_html($region, $schnee['webcams'], $schnee['messnetze'], $
     <div class="kz kz-wind"><span class="t">Wind am Kamm<?= $k['kamm_stark'] ? ' 💨' : '' ?></span><span class="w"><?= $k['kamm'] === null ? '?' : zahl($k['kamm']) ?></span><span class="u">km/h, 700 hPa</span></div>
     <div class="kz kz-wind"><span class="t">Böen im Tal</span><span class="w"><?= $k['boe'] === null ? '?' : zahl($k['boe']) ?></span><span class="u">km/h, höchste</span></div>
   </div>
+  <?php endif ?>
+</section>
+
+<?php // Lawinenlage direkt unter den Kennzahlen (seit 11.12.2026, Wunsch Tobias), vorher ganz unten unter der Gelaendekarte ?>
+<section class="karte lawine-seite" id="lawine">
+  <h2 class="klein">Lawinenlage <?= h(tag_kurz($tag, $heute)) ?></h2>
+  <?php if (!lawine_freigegeben($region, $dienste)): ?>
+    <p class="klein">Bitte im Lagebericht nachsehen: <a href="<?= h($dienst['url_bericht']) ?>" rel="noopener"><?= h($dienst['name']) ?> ↗</a> <span class="leise">(die Stufe zeigen wir hier, sobald die Nutzung geklärt ist)</span></p>
+  <?php else: ?>
+    <?php if ($stoerung): ?><p class="klein lawine-stoerung">⚠&#xFE0E; <?= h($stoerung['text'] . ($stoerung['stand'] !== '' ? ' Stand der Daten: ' . lawine_zeit_text($stoerung['stand'], $tzSeite) . '.' : '')) ?> Bitte direkt im Bericht nachsehen: <a href="<?= h($dienst['url_bericht']) ?>" rel="noopener"><?= h($dienst['name']) ?> ↗</a></p><?php endif ?>
+    <?php if (!$lage): ?>
+    <?php $ab = lawine_zeit_text((string)($lagenAlle[$region['warndienst']]['ts'] ?? ''), $tzSeite); ?>
+    <p class="klein">Kein gültiger Lagebericht für diesen Tag. Das heißt nicht „keine Gefahr“. <a href="<?= h($dienst['url_bericht']) ?>" rel="noopener"><?= h($dienst['kurz']) ?> ↗</a><?= $ab !== '' ? ' <span class="leise">abgerufen ' . h($ab) . '</span>' : '' ?></p>
+    <?php if ($tend = lawine_tendenz($region, $lagenAlle, $tag)): // seit 28.11.2026 ?>
+    <p class="klein"><?= lawine_tendenz_html($tend) ?> <span class="leise">laut Bericht vom <?= h(lawine_zeit_text($tend['veroeffentlicht'], $tzSeite)) ?>; eine Gefahrenstufe für diesen Tag gibt der Warndienst meist ab 17 Uhr am Vortag heraus.</span></p>
+    <?php endif ?>
+    <?php // Seit 24.11.2026: die Tage mit gueltigem Bericht nennen (meist heute und morgen), sonst wirkt das
+          // Dreieck auf der Karte (hoechste Stufe heute/morgen) neben "kein Bericht" widerspruechlich
+      $andere = [];
+      foreach ($tage as $t) {
+          if ($t !== $tag && ($l = lawine_lage($region, $lagenAlle, $t))) {   // heute auch nach dem Tourenfenster (seit 10.12.2026)
+              $andere[$t] = $l;
+          }
+      }
+    ?>
+    <?php if ($andere): ?>
+    <p class="klein">Berichte gibt es meist nur für heute und morgen. Vorhanden:
+      <?php foreach ($andere as $t => $l): $w = lawine_warnung($l); ?>
+        <a href="<?= h(link_mit(['tag' => $t]) . '#lawine') ?>"><?= $w ? '⚠&#xFE0E; ' : '' ?><?= h(tag_kurz($t, $heute)) ?></a> <span class="lw lw<?= $l['stufe'] ?>">Gefahrenstufe <?= $l['stufe'] ?: '–' ?></span><?= $t !== array_key_last($andere) ? ' · ' : '' ?>
+      <?php endforeach ?></p>
+    <?php endif ?>
+    <?php else: ?>
+    <p class="klein"><span class="lw lw<?= $lage['stufe'] ?>">Gefahrenstufe <?= $lage['stufe'] ?: '–' ?></span> <?= h(lawine_stufen_text($lage['teile'], true)) ?></p>
+    <?php foreach (lawine_probleme_liste($lage['probleme']) as $p): ?>
+      <p class="klein"><?= $p['aspekte'] && count($p['aspekte']) < 8 ? lawine_rose($p['aspekte'], 22) . ' ' : '' ?><?= h($p['text']) ?></p>
+    <?php endforeach ?>
+    <p class="klein">Quelle: <a href="<?= h($dienst['url_bericht']) ?>" rel="noopener"><?= h($dienst['name']) ?> ↗</a> (<?= h($dienst['lizenz']) ?>), <?= h(lawine_gueltig_text($lage, $tzSeite)) ?>.</p>
+    <p class="klein leise"><?= h(lawine_auszug_text($lage, $dienst)) ?></p>
+    <?php if ($warn = lawine_warnung($lage)): ?><p class="klein lawine-warnung <?= $warn['klasse'] ?>">⚠&#xFE0E; <?= h($warn['text']) ?></p><?php endif ?>
+    <?php endif ?>
+  <?php endif ?>
+  <p class="klein leise"><?= h(HAFTUNG) ?></p>
+</section>
+
+<section class="karte stunden-region">
+  <?php if (!$daten['vorhersage'] && !$daten['ensemble']): ?>
+    <?= $webcamsHtml ?>
+  <?php else: ?>
   <?= $tag === $heute->format('Y-m-d') ? stationen_html(stationen_region($region, $gemessen), $schnee['messnetze'], $tzSeite, $heute) : '' ?>
   <?= $webcamsHtml ?>
   <h3 class="klein diagramm-titel">Die drei Tage davor und der Tag</h3>
@@ -392,46 +439,6 @@ if (is_file(__DIR__ . '/' . ZOOMKARTE_DATEI)):
   <script src="karte/zoomkarte.js?v=<?= $zk['v'] ?>" defer></script>
 </section>
 <?php endif ?>
-
-<section class="karte lawine-seite" id="lawine">
-  <h2 class="klein">Lawinenlage <?= h(tag_kurz($tag, $heute)) ?></h2>
-  <?php if (!lawine_freigegeben($region, $dienste)): ?>
-    <p class="klein">Bitte im Lagebericht nachsehen: <a href="<?= h($dienst['url_bericht']) ?>" rel="noopener"><?= h($dienst['name']) ?> ↗</a> <span class="leise">(die Stufe zeigen wir hier, sobald die Nutzung geklärt ist)</span></p>
-  <?php else: ?>
-    <?php if ($stoerung): ?><p class="klein lawine-stoerung">⚠&#xFE0E; <?= h($stoerung['text'] . ($stoerung['stand'] !== '' ? ' Stand der Daten: ' . lawine_zeit_text($stoerung['stand'], $tzSeite) . '.' : '')) ?> Bitte direkt im Bericht nachsehen: <a href="<?= h($dienst['url_bericht']) ?>" rel="noopener"><?= h($dienst['name']) ?> ↗</a></p><?php endif ?>
-    <?php if (!$lage): ?>
-    <?php $ab = lawine_zeit_text((string)($lagenAlle[$region['warndienst']]['ts'] ?? ''), $tzSeite); ?>
-    <p class="klein">Kein gültiger Lagebericht für diesen Tag. Das heißt nicht „keine Gefahr“. <a href="<?= h($dienst['url_bericht']) ?>" rel="noopener"><?= h($dienst['kurz']) ?> ↗</a><?= $ab !== '' ? ' <span class="leise">abgerufen ' . h($ab) . '</span>' : '' ?></p>
-    <?php if ($tend = lawine_tendenz($region, $lagenAlle, $tag)): // seit 28.11.2026 ?>
-    <p class="klein"><?= lawine_tendenz_html($tend) ?> <span class="leise">laut Bericht vom <?= h(lawine_zeit_text($tend['veroeffentlicht'], $tzSeite)) ?>; eine Gefahrenstufe für diesen Tag gibt der Warndienst meist ab 17 Uhr am Vortag heraus.</span></p>
-    <?php endif ?>
-    <?php // Seit 24.11.2026: die Tage mit gueltigem Bericht nennen (meist heute und morgen), sonst wirkt das
-          // Dreieck auf der Karte (hoechste Stufe heute/morgen) neben "kein Bericht" widerspruechlich
-      $andere = [];
-      foreach ($tage as $t) {
-          if ($t !== $tag && ($l = lawine_lage($region, $lagenAlle, $t))) {   // heute auch nach dem Tourenfenster (seit 10.12.2026)
-              $andere[$t] = $l;
-          }
-      }
-    ?>
-    <?php if ($andere): ?>
-    <p class="klein">Berichte gibt es meist nur für heute und morgen. Vorhanden:
-      <?php foreach ($andere as $t => $l): $w = lawine_warnung($l); ?>
-        <a href="<?= h(link_mit(['tag' => $t]) . '#lawine') ?>"><?= $w ? '⚠&#xFE0E; ' : '' ?><?= h(tag_kurz($t, $heute)) ?></a> <span class="lw lw<?= $l['stufe'] ?>">Gefahrenstufe <?= $l['stufe'] ?: '–' ?></span><?= $t !== array_key_last($andere) ? ' · ' : '' ?>
-      <?php endforeach ?></p>
-    <?php endif ?>
-    <?php else: ?>
-    <p class="klein"><span class="lw lw<?= $lage['stufe'] ?>">Gefahrenstufe <?= $lage['stufe'] ?: '–' ?></span> <?= h(lawine_stufen_text($lage['teile'], true)) ?></p>
-    <?php foreach (lawine_probleme_liste($lage['probleme']) as $p): ?>
-      <p class="klein"><?= $p['aspekte'] && count($p['aspekte']) < 8 ? lawine_rose($p['aspekte'], 22) . ' ' : '' ?><?= h($p['text']) ?></p>
-    <?php endforeach ?>
-    <p class="klein">Quelle: <a href="<?= h($dienst['url_bericht']) ?>" rel="noopener"><?= h($dienst['name']) ?> ↗</a> (<?= h($dienst['lizenz']) ?>), <?= h(lawine_gueltig_text($lage, $tzSeite)) ?>.</p>
-    <p class="klein leise"><?= h(lawine_auszug_text($lage, $dienst)) ?></p>
-    <?php if ($warn = lawine_warnung($lage)): ?><p class="klein lawine-warnung <?= $warn['klasse'] ?>">⚠&#xFE0E; <?= h($warn['text']) ?></p><?php endif ?>
-    <?php endif ?>
-  <?php endif ?>
-  <p class="klein leise"><?= h(HAFTUNG) ?></p>
-</section>
 
 <footer class="fuss klein leise">
   <p>Vorhersagen: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (CC BY 4.0), Mittel mehrerer Modelle auf Tourhöhe, Spanne aus dem ECMWF-Ensemble. Rohwerte, nicht kalibriert.</p>
