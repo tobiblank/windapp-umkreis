@@ -786,13 +786,14 @@ function schnee_stunden_tal(array $st, int $tal, int $tour): array
  * Rueckgabe [tag => ['cm', 'art', 'basis' (cm), 'plus' (cm Neuschnee), 'heute' (bool)]];
  * 'cm' null, wenn fuer einen Tag dazwischen der Neuschnee fehlt.
  */
-function schnee_hs_tage(array $region, ?array $vorhersage, ?array $hsHeute, string $heute, array $tage): array
+function schnee_hs_tage(array $region, ?array $vorhersage, ?array $hsHeute, string $heute, array $tage, ?array $st = null): array
 {
     if (!$hsHeute || !$tage) {
         return [];
     }
     $tz = new DateTimeZone($region['zeitzone']);
-    $st = schnee_stunden($vorhersage, $tz, (int)$region['hoehe_tour']);
+    // $st: schnee_stunden() auf Tourhoehe, falls schon gerechnet (Tal und Berg brauchen dieselben)
+    $st ??= schnee_stunden($vorhersage, $tz, (int)$region['hoehe_tour']);
     if (($hsHeute['lage'] ?? 'berg') === 'tal') {
         $st = schnee_stunden_tal($st, (int)$region['hoehe_tal'], (int)$region['hoehe_tour']);
     }

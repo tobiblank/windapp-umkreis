@@ -112,10 +112,10 @@ $hsHeute = schnee_hs_heute($region, $stRegion, $bew[$heuteTag]['det']['hs'] ?? n
 $hsTag = schnee_hs_tage($region, $daten['vorhersage'], $hsHeute, $heuteTag, [$tag])[$tag] ?? null;
 $hsA = $hsTag ? schnee_hs_anzeige($hsTag) : null;
 // seit 11.12.2026: Schneehoehe im Tal (Talstationen bzw. SNOWGRID, plus Neuschnee auf Talhoehe)
-$hsTal = schnee_hs_tage($region, $daten['vorhersage'], schnee_hs_heute($region, $stRegion, null, 'tal'), $heuteTag, [$tag])[$tag] ?? null;
-$talA = $hsTal ? schnee_hs_anzeige($hsTal) : null;
 $tz = new DateTimeZone($region['zeitzone']);
 $st = schnee_stunden($daten['vorhersage'], $tz, (int)$region['hoehe_tour']);
+$hsTal = schnee_hs_tage($region, $daten['vorhersage'], schnee_hs_heute($region, $stRegion, null, 'tal'), $heuteTag, [$tag], $st)[$tag] ?? null;
+$talA = $hsTal ? schnee_hs_anzeige($hsTal) : null;
 $dienste = $schnee['lawinendienste'];
 $lagenAlle = lawine_freigegeben($region, $dienste) ? lawine_laden($dataDir) : [];
 $lage = $lagenAlle ? lawine_lage($region, $lagenAlle, $tag) : null;

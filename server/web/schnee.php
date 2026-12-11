@@ -203,9 +203,12 @@ $heuteTag = $heute->format('Y-m-d');
             $hs = schnee_hs_heute($r, $st, $modellHs);
         }
         $liste[$i]['hs_heute'] = $hs;
-        $liste[$i]['hs_tage'] = schnee_hs_tage($r, $stand['schnee_vorhersage'][$r['id']] ?? null, $hs, $heuteTag, $tage);
+        $vh = $stand['schnee_vorhersage'][$r['id']] ?? null;
+        $stunden = schnee_stunden($vh, new DateTimeZone($r['zeitzone']), (int)$r['hoehe_tour']);
+        $liste[$i]['hs_tage'] = schnee_hs_tage($r, $vh, $hs, $heuteTag, $tage, $stunden);
         // seit 11.12.2026: dazu die Schneehoehe im Tal (nur Talstationen bzw. SNOWGRID, plus Neuschnee auf Talhoehe)
-        $liste[$i]['hs_tal_tage'] = schnee_hs_tage($r, $stand['schnee_vorhersage'][$r['id']] ?? null, schnee_hs_heute($r, $st, null, 'tal'), $heuteTag, $tage);
+        $liste[$i]['hs_tal_tage'] = schnee_hs_tage($r, $vh, schnee_hs_heute($r, $st, null, 'tal'), $heuteTag, $tage, $stunden);
+        unset($stunden);
     }
 }
 $liste = schnee_sortieren($liste, $nach, $prio);
