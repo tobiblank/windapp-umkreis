@@ -1,0 +1,79 @@
+name: Touren-Links prüfen
+
+# Seit 12.12.2026: prueft die Skitouren-Links im Schnee-Katalog (tools/touren_pruefen.php):
+# Regionsseiten der Tourenportale (HTTP-Status, Titel, Zahl der Touren) und je Region die
+# Zahl der camptocamp-Routen im Rechteck. Dazu ein Foto der camptocamp-Seite und einer
+# Regionsseite, wie sie ein Besucher sieht. Ergebnis im Log und in daten/touren_pruefung/
+# des Branches (lesbar ohne Anmeldung). Aendert nichts auf dem Server; ein Commit dieser
+# Action stoesst kein Deploy an.
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - "tools/touren_pruefen.php"
+      - "server/web/lib/touren.php"
+      - ".github/workflows/touren-pruefen.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          coverage: none
+
+      - name: Links prüfen
+        run: |
+          set -o pipefail
+          mkdir -p daten/touren_pruefung
+          php tools/touren_pruefen.php daten/schneeregionen.json 2>&1 | tee daten/touren_pruefung/log.txt
+
+      - name: Fotos
+        if: always()
+        run: |
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium > /dev/null
+          LINK=$(grep '^Link Stubai: ' daten/touren_pruefung/log.txt | cut -d' ' -f3)
+          python3 - "$LINK" <<'EOF' 2>&1 | tee daten/touren_pruefung/fotos.txt
+          import sys
+          from playwright.sync_api import sync_playwright
+          seiten = [('camptocamp-stubai', sys.argv[1]),
+                    ('almenrausch-stubai', 'https://www.almenrausch.at/touren/skitouren/tirol/stubaital-franz-senn-huette/')]
+          with sync_playwright() as p:
+              b = p.chromium.launch()
+              for name, url in seiten:
+                  if not url:
+                      continue
+                  pg = b.new_page(viewport={'width': 412, 'height': 900}, locale='de-DE')
+                  pg.goto(url, wait_until='load', timeout=60000)
+                  pg.wait_for_timeout(6000)
+                  pg.screenshot(path=f'daten/touren_pruefung/{name}.png')
+                  print(name, pg.url, '|', pg.title())
+                  if name.startswith('camptocamp'):
+                      print('  Text:', pg.inner_text('body')[:1500].replace('\n', ' / '))
+                  pg.close()
+          EOF
+
+      - name: In den Branch legen
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -d daten/touren_pruefung ] || exit 0
+          git add daten/touren_pruefung
+          if git diff --cached --quiet; then
+            echo "Ergebnis unveraendert."
+            exit 0
+          fi
+          git commit -m "Touren-Links geprüft (Action Touren-Links prüfen)"
+          git pull --rebase
+          git push

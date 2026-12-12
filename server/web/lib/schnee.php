@@ -52,6 +52,7 @@
  */
 
 require_once __DIR__ . '/stationen.php';
+require_once __DIR__ . '/touren.php';
 
 const SCHNEE_TAG = [8, 15];           // Ortsstunden [ab, bis): Wetter am Tourtag
 const SCHNEE_MORGEN = 8;              // Neuschnee zaehlt bis zu dieser Ortsstunde
@@ -130,6 +131,7 @@ function schnee_katalog_laden(string $datei): array
     $d['lawinendienste'] ??= [];
     $d['messnetze'] ??= [];
     $d['webcams'] ??= [];
+    $d['tourenportale'] ??= [];
     return $d;
 }
 
@@ -226,7 +228,7 @@ function schneeregionen_pruefen(array $d): array
             }
         }
     }
-    return array_merge($f, stationen_pruefen($d), webcams_pruefen($d));
+    return array_merge($f, stationen_pruefen($d), webcams_pruefen($d), touren_pruefen($d));
 }
 
 /** Beginnt $id mit einem der Praefixe? (wie lawine_praefix, ohne lawine.php zu brauchen) */

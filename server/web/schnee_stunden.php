@@ -433,6 +433,13 @@ if (is_file(__DIR__ . '/' . ZOOMKARTE_DATEI)):
   <p class="klein leise"><?= h(HAFTUNG) ?></p>
 </section>
 
+<?php $tourenHtml = touren_html($region, $schnee['tourenportale']); if ($tourenHtml !== ''): // seit 12.12.2026, Wunsch Tobias ?>
+<section class="karte touren-seite" id="touren">
+  <h2 class="klein">Skitouren in der Gegend</h2>
+  <?= $tourenHtml ?>
+</section>
+<?php endif ?>
+
 <footer class="fuss klein leise">
   <p>Vorhersagen: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (CC BY 4.0), Mittel mehrerer Modelle auf Tourhöhe, Spanne aus dem ECMWF-Ensemble. Rohwerte, nicht kalibriert.</p>
   <?php if (!empty($region['stationen'])): foreach (array_intersect_key($schnee['messnetze'], $region['stationen']) as $n): ?><p><?= ($n['art'] ?? '') === 'snowgrid' ? 'Modellwerte' : 'Messwerte' ?>: <a href="<?= h($n['url']) ?>" rel="noopener"><?= h($n['name']) ?></a> (<?= h($n['lizenz']) ?>), <?= ($n['art'] ?? '') === 'snowgrid' ? 'Tageswert vom Vortag, kein Messwert' : 'Rohdaten, ungeprüft' ?>.</p><?php endforeach; endif ?>
