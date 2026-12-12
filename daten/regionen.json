@@ -324,8 +324,8 @@
       "punkt": [47.91, 11.31],
       "zeitzone": "Europe/Berlin",
       "alplakes": "starnberger",
-      "anfahrt": [47.8656, 11.2922],
-      "hinweis": "Entwurf (Claude), ungeprüft: Ohne Windlagen (grob), weil die Richtung von Spot zu Spot wechselt oder nicht sicher bekannt ist. Punkt (Seemitte) geschätzt, nicht auf der Karte kontrolliert. Anfahrt seit 12.12.2026 Bernried (Tobias: Kitespot; vorher führte der Maps-Knopf in die Seemitte). Koordinaten = Ortsmitte Bernried laut Wikipedia, nicht der genaue Einstieg. Tobias meinte, Kiten ist dort Mai–Oktober verboten (ungeprüft); belegt ist bisher nur das Kiteverbot auf dem Erholungsgelände Ambach (siehe infos, von Tobias am 12.12.2026 aus der Presse).",
+      "anfahrt": [47.8492, 11.3402],
+      "hinweis": "Entwurf (Claude), ungeprüft: Ohne Windlagen (grob), weil die Richtung von Spot zu Spot wechselt oder nicht sicher bekannt ist. Punkt (Seemitte) geschätzt, nicht auf der Karte kontrolliert. Anfahrt seit 12.12.2026 Erholungsgebiet Ambach, Parkplatz Süd (OpenStreetMap way 93800081); Kitespot laut Tobias, Kiter starten laut kiteforum.com am Nordende beim Steg. Kurz vorher stand hier Bernried, ein Irrtum (Tobias), davor die Seemitte. Seit Mitte Mai 2026 gilt dort ein Kiteverbot auf dem Gelände (siehe infos).",
       "infos": [
         {"art": "zone", "text": "Ambach (Ostufer): Kiten auf dem Erholungsgelände verboten, seit Mitte Mai 2026 (Kreistag Bad Tölz-Wolfratshausen, Beschluss Nov. 2025); ein Sicherheitsdienst kontrolliert vor allem an Wochenenden. Die Abendzeitung schreibt enger: keine Kites auslegen, solange Badebetrieb ist", "quelle": "Merkur, Abendzeitung"}
       ],
