@@ -64,7 +64,9 @@ if ($key === '') {
     fwrite(STDERR, "ORS_API_KEY fehlt (kostenloser Schluessel bei openrouteservice.org)\n");
     exit(2);
 }
-$basis = rtrim((string)(getenv('UMKREIS_ORS_URL') ?: 'https://api.openrouteservice.org'), '/');
+// Seit 12.12.2026 api.heigit.org/openrouteservice: HeiGIT hat api.openrouteservice.org am 24.11.2026
+// abgeschaltet (HTTP 410), Schluessel gelten weiter.
+$basis = rtrim((string)(getenv('UMKREIS_ORS_URL') ?: 'https://api.heigit.org/openrouteservice'), '/');
 
 function log_debug(string $s): void
 {
