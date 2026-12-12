@@ -1,0 +1,89 @@
+== Regionsseiten
+ok     werdenfels             bergtour-online 200 | Skitouren Garmisch-Partenkirchen: Top-Touren | Touren 14 (laut Seite)
+ok     kuehtai-sellrain       almenrausch    200 | Skitouren & Skihochtouren im Kühtai & Ochsengarten – mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 3
+ok     kuehtai-sellrain       almenrausch    200 | Skitouren & Skihochtouren im Sellraintal – mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 6
+ok     kuehtai-sellrain       bergtour-online 200 | Skitouren Sellrain & Kühtai: die schönsten Touren | Touren 7 (laut Seite)
+ok     stubai                 almenrausch    200 | Skitouren & Skihochtouren im Stubaital – 44 Touren | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 3
+ok     stubai                 bergtour-online 200 | Skitouren Stubaier Alpen: die schönsten Touren | Touren 14 (laut Seite)
+ok     zillertal-tux          almenrausch    200 | Skitouren im Zillertal – Tourentipps mit GPX | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     zillertal-tux          bergtour-online 200 | Die 2 schönsten Skitouren in den Tuxer Alpen | Touren 2 (laut Seite)
+ok     oetztal-gurgl          almenrausch    200 | Skitouren Ötztal – Tirols beste Skitouren mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 9
+ok     oetztal-gurgl          bergtour-online 200 | Skitouren im Ötztal: die schönsten Touren | Touren 7 (laut Seite)
+ok     ahrntal                almenrausch    200 | Skitouren im Ahrntal & Tauferer Tal mit GPX | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 3
+ok     oberengadin            almenrausch    200 | Skitouren im Engadin – mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     kitzbueheler-alpen     almenrausch    200 | Skitouren Kitzbühel & Jochberg – Tourentipps Mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 2
+ok     kitzbueheler-alpen     almenrausch    200 | Skitouren im Brixental, Spertental & Windautal | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     kitzbueheler-alpen     bergtour-online 200 | Skitouren Kitzbüheler Alpen: die schönsten Touren | Touren 2 (laut Seite)
+ok     osttirol-kals          almenrausch    200 | Skitouren Großglockner & Schobergruppe – Mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     osttirol-kals          almenrausch    200 | Skitouren & Skihochtouren im Virgental – Geiger, Malhamspitze & Klassiker | Mit Karte & GP | Touren 0 Einträge auf Seite 1
+ok     gastein-rauris         almenrausch    200 | Skitouren im Nationalpark Hohe Tauern – mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     gastein-rauris         bergtour-online 200 | Skitouren Hohe Tauern: Großglockner & mehr | Touren 2 (laut Seite)
+ok     hochkoenig             almenrausch    200 | Skitouren in der Hochkönigregion – mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     lechtaler-alpen        almenrausch    200 | Skitouren im Außerfern – Regionen, Touren, Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     lenggries              almenrausch    200 | Skitouren im Tölzer Land – mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     lenggries              bergtour-online 200 | Skitouren Lenggries: Brauneck & Co. | Touren 15 (laut Seite)
+ok     spitzing               almenrausch    200 | Skitouren Tegernsee & Schliersee – mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     spitzing               bergtour-online 200 | Skitouren am Spitzingsee: die schönsten Touren | Touren 6 (laut Seite)
+ok     sterzing               almenrausch    200 | Skitouren Brennerraum & Sterzing – 27 Tourentipps | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 3
+ok     martell                almenrausch    200 | Skitouren & Skihochtouren im Martelltal – 36 Tourentipps mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 3
+ok     brixen                 almenrausch    200 | Skitouren rund um Brixen & Lüsner Alm entdecken | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     pustertal              almenrausch    200 | Skitouren Antholzertal & Gsieser Tal – Klassiker mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     sulden                 almenrausch    200 | Skitouren im Ortlergebiet & am Stilfser Joch entdecken | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     achensee-rofan         almenrausch    200 | Skitouren Achensee & Rofan – Tourentipps & Klassiker | Mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     achensee-rofan         bergtour-online 200 | Skitouren am Achensee: die schönsten Touren | Touren 8 (laut Seite)
+ok     tuxer-alpen-west       almenrausch    200 | Skitouren Hall-Wattens & Wattental | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 3
+ok     tuxer-alpen-west       almenrausch    200 | Skitouren Wipptal – Tourentipps & Highlights | Mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 5
+ok     tuxer-alpen-west       bergtour-online 200 | Die 2 schönsten Skitouren in den Tuxer Alpen | Touren 2 (laut Seite)
+ok     fieberbrunn-pillersee  almenrausch    200 | Skitouren St. Johann & Pillerseetal – Routen & Tipps Mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     seefeld-leutasch       almenrausch    200 | Skitouren Region Seefeld – Tourentipps & Routen Mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     ehrwald                almenrausch    200 | Skitouren im Außerfern – Regionen, Touren, Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     ehrwald                bergtour-online 200 | Skitouren rund um Ehrwald: die schönsten Touren | Touren 12 (laut Seite)
+ok     tannheimer-tal         almenrausch    200 | Skitouren im Außerfern – Regionen, Touren, Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     pitztal-kaunertal      almenrausch    200 | Skitouren & Skihochtouren im Pitztal – mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 2
+ok     pitztal-kaunertal      almenrausch    200 | Skitouren Landeck, Venetgebiet & Kaunertal – Mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     silvretta-galtuer      almenrausch    200 | Skitouren & Skihochtouren Paznaun – 47 Tourentipps mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 4
+ok     silvretta-galtuer      bergtour-online 200 | Skitouren in der Silvretta: die großen Klassiker | Touren 3 (laut Seite)
+ok     kaprun-kitzsteinhorn   almenrausch    200 | Skitouren im Nationalpark Hohe Tauern – mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
+ok     kaprun-kitzsteinhorn   bergtour-online 200 | Skitouren Hohe Tauern: Großglockner & mehr | Touren 2 (laut Seite)
+
+== camptocamp, Skitouren-Routen im Rechteck (12 km um den Punkt)
+werdenfels             200 3 Routen (z. B. Gazert / Völcker 1.Mai )
+allgaeu-oberstdorf     200 6 Routen (z. B. From Giebelhaus to Grosser Daumen)
+kuehtai-sellrain       200 30 Routen (z. B. Traverse from Kühtai via SW ridge and NE-slopes)
+stubai                 200 76 Routen (z. B. depuis Lüsens)
+zillertal-tux          200 30 Routen (z. B. From Schmirn)
+arlberg                200 6 Routen (z. B. Depuis Bach)
+oetztal-gurgl          200 42 Routen (z. B. via S-Couloir)
+ahrntal                200 27 Routen (z. B. Depuis Weissenbach)
+oberengadin            200 181 Routen (z. B. Diavolezza Challenge - Parcours balisé hors pistes)
+kitzbueheler-alpen     200 8 Routen (z. B. De Pletzergraben)
+osttirol-kals          200 20 Routen (z. B. da Lucknerhaus (val Ködnitztal))
+gastein-rauris         200 12 Routen (z. B. From Jamnig Alm)
+nassfeld               200 7 Routen (z. B. Da N)
+soelktaeler            200 1 Routen (z. B. Da S)
+obertauern             200 0 Routen
+lungau                 200 7 Routen (z. B. da Stockham)
+saalbach-glemmtal      200 4 Routen (z. B. De Aurach)
+hochkoenig             200 1 Routen (z. B. Überschreitung)
+lechtaler-alpen        200 2 Routen (z. B. Da Namlos per il Treiensee)
+lenggries              200 0 Routen
+spitzing               200 5 Routen (z. B. From Suttenbahn to Wallberghaus, Setzberg, Grubereck and Risserkogel)
+berchtesgaden          200 1 Routen (z. B. Überschreitung)
+sterzing               200 31 Routen (z. B. Ratschinger Kreuz/Croce di Racines)
+martell                200 80 Routen (z. B. dai Forni per il Rifugio Branca)
+brixen                 200 9 Routen (z. B. da Pe de Borz)
+pustertal              200 14 Routen (z. B. traversée W-> E, de Kameriot au lac de Toblach)
+livigno                200 89 Routen (z. B. De Bernina Suot ou Bernina Diavolezza)
+sulden                 200 117 Routen (z. B. Par le val Pisella (versant S), depuis le rifugio Forni)
+achensee-rofan         200 1 Routen (z. B. ORTOVOX Lawinenlehrpfad: Rofan)
+tuxer-alpen-west       200 28 Routen (z. B. From Hintertux)
+fieberbrunn-pillersee  200 3 Routen (z. B. De Aurach)
+seefeld-leutasch       200 2 Routen (z. B. depuis la route de Kühtai)
+ehrwald                200 2 Routen (z. B. Gazert / Völcker 1.Mai )
+tannheimer-tal         200 2 Routen (z. B. From Giebelhaus to Grosser Daumen)
+kleinwalsertal         200 11 Routen (z. B. depuis Baad)
+pitztal-kaunertal      200 22 Routen (z. B. via S-Couloir)
+silvretta-galtuer      200 65 Routen (z. B. Traversata silvrettahutte-Guarda passando per la Fuorcla Buin m 3052)
+kaprun-kitzsteinhorn   200 5 Routen (z. B. NE face)
+
+Link Stubai: https://www.camptocamp.org/routes?bbox=1229163,5934276,1264393,5969506&act=skitouring
