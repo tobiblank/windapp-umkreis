@@ -1,0 +1,316 @@
+{
+    "werdenfels": [
+        {
+            "id": 14441,
+            "name": "Lechtaler Alpen - Wetterstein - Karwendel",
+            "n": 3
+        }
+    ],
+    "allgaeu-oberstdorf": [
+        {
+            "id": 14438,
+            "name": "Vorarlberg - Allgäuer Alpen",
+            "n": 6
+        }
+    ],
+    "kuehtai-sellrain": [
+        {
+            "id": 14434,
+            "name": "Stubaier Alpen - Sarntaler Alpen",
+            "n": 30
+        }
+    ],
+    "stubai": [
+        {
+            "id": 14434,
+            "name": "Stubaier Alpen - Sarntaler Alpen",
+            "n": 76
+        }
+    ],
+    "zillertal-tux": [
+        {
+            "id": 14457,
+            "name": "Zillertaler Alpen",
+            "n": 30
+        }
+    ],
+    "arlberg": [
+        {
+            "id": 14441,
+            "name": "Lechtaler Alpen - Wetterstein - Karwendel",
+            "n": 3
+        },
+        {
+            "id": 14443,
+            "name": "Arlberg - Silvretta",
+            "n": 3
+        },
+        {
+            "id": 14438,
+            "name": "Vorarlberg - Allgäuer Alpen",
+            "n": 1
+        }
+    ],
+    "oetztal-gurgl": [
+        {
+            "id": 14430,
+            "name": "Ötztaler Alpen",
+            "n": 40
+        },
+        {
+            "id": 14434,
+            "name": "Stubaier Alpen - Sarntaler Alpen",
+            "n": 2
+        },
+        {
+            "id": 14425,
+            "name": "Engadin - Disgrazia",
+            "n": 1
+        }
+    ],
+    "ahrntal": [
+        {
+            "id": 14447,
+            "name": "Hohe Tauern",
+            "n": 14
+        },
+        {
+            "id": 14457,
+            "name": "Zillertaler Alpen",
+            "n": 13
+        }
+    ],
+    "oberengadin": [
+        {
+            "id": 14425,
+            "name": "Engadin - Disgrazia",
+            "n": 67
+        },
+        {
+            "id": 14439,
+            "name": "Zentralgraubünden",
+            "n": 35
+        }
+    ],
+    "kitzbueheler-alpen": [
+        {
+            "id": 14448,
+            "name": "Chiemgauer Alpen - Kitzbüheler Alpen",
+            "n": 8
+        }
+    ],
+    "osttirol-kals": [
+        {
+            "id": 14447,
+            "name": "Hohe Tauern",
+            "n": 20
+        }
+    ],
+    "gastein-rauris": [
+        {
+            "id": 14447,
+            "name": "Hohe Tauern",
+            "n": 12
+        }
+    ],
+    "nassfeld": [
+        {
+            "id": 14452,
+            "name": "Karnische Alpen \/ Gailtaler Alpen",
+            "n": 6
+        },
+        {
+            "id": 14454,
+            "name": "Julische Alpen",
+            "n": 1
+        }
+    ],
+    "soelktaeler": [
+        {
+            "id": 14450,
+            "name": "Niedere Tauern",
+            "n": 1
+        }
+    ],
+    "obertauern": [],
+    "lungau": [
+        {
+            "id": 14447,
+            "name": "Hohe Tauern",
+            "n": 7
+        }
+    ],
+    "saalbach-glemmtal": [
+        {
+            "id": 14448,
+            "name": "Chiemgauer Alpen - Kitzbüheler Alpen",
+            "n": 4
+        }
+    ],
+    "hochkoenig": [
+        {
+            "id": 14448,
+            "name": "Chiemgauer Alpen - Kitzbüheler Alpen",
+            "n": 1
+        }
+    ],
+    "lechtaler-alpen": [
+        {
+            "id": 14441,
+            "name": "Lechtaler Alpen - Wetterstein - Karwendel",
+            "n": 2
+        }
+    ],
+    "lenggries": [],
+    "spitzing": [
+        {
+            "id": 14441,
+            "name": "Lechtaler Alpen - Wetterstein - Karwendel",
+            "n": 5
+        }
+    ],
+    "berchtesgaden": [
+        {
+            "id": 14448,
+            "name": "Chiemgauer Alpen - Kitzbüheler Alpen",
+            "n": 1
+        }
+    ],
+    "sterzing": [
+        {
+            "id": 14434,
+            "name": "Stubaier Alpen - Sarntaler Alpen",
+            "n": 27
+        },
+        {
+            "id": 14457,
+            "name": "Zillertaler Alpen",
+            "n": 4
+        }
+    ],
+    "martell": [
+        {
+            "id": 14429,
+            "name": "Ortler",
+            "n": 80
+        }
+    ],
+    "brixen": [
+        {
+            "id": 14456,
+            "name": "Dolomites centrales",
+            "n": 9
+        }
+    ],
+    "pustertal": [
+        {
+            "id": 14447,
+            "name": "Hohe Tauern",
+            "n": 12
+        },
+        {
+            "id": 14456,
+            "name": "Dolomites centrales",
+            "n": 2
+        }
+    ],
+    "livigno": [
+        {
+            "id": 14425,
+            "name": "Engadin - Disgrazia",
+            "n": 86
+        },
+        {
+            "id": 14439,
+            "name": "Zentralgraubünden",
+            "n": 3
+        }
+    ],
+    "sulden": [
+        {
+            "id": 14429,
+            "name": "Ortler",
+            "n": 93
+        },
+        {
+            "id": 14425,
+            "name": "Engadin - Disgrazia",
+            "n": 8
+        }
+    ],
+    "achensee-rofan": [
+        {
+            "id": 14441,
+            "name": "Lechtaler Alpen - Wetterstein - Karwendel",
+            "n": 1
+        }
+    ],
+    "tuxer-alpen-west": [
+        {
+            "id": 14457,
+            "name": "Zillertaler Alpen",
+            "n": 28
+        }
+    ],
+    "fieberbrunn-pillersee": [
+        {
+            "id": 14448,
+            "name": "Chiemgauer Alpen - Kitzbüheler Alpen",
+            "n": 3
+        }
+    ],
+    "seefeld-leutasch": [
+        {
+            "id": 14434,
+            "name": "Stubaier Alpen - Sarntaler Alpen",
+            "n": 1
+        },
+        {
+            "id": 14441,
+            "name": "Lechtaler Alpen - Wetterstein - Karwendel",
+            "n": 1
+        }
+    ],
+    "ehrwald": [
+        {
+            "id": 14441,
+            "name": "Lechtaler Alpen - Wetterstein - Karwendel",
+            "n": 2
+        }
+    ],
+    "tannheimer-tal": [
+        {
+            "id": 14438,
+            "name": "Vorarlberg - Allgäuer Alpen",
+            "n": 2
+        }
+    ],
+    "kleinwalsertal": [
+        {
+            "id": 14438,
+            "name": "Vorarlberg - Allgäuer Alpen",
+            "n": 11
+        }
+    ],
+    "pitztal-kaunertal": [
+        {
+            "id": 14430,
+            "name": "Ötztaler Alpen",
+            "n": 22
+        }
+    ],
+    "silvretta-galtuer": [
+        {
+            "id": 14443,
+            "name": "Arlberg - Silvretta",
+            "n": 65
+        }
+    ],
+    "kaprun-kitzsteinhorn": [
+        {
+            "id": 14447,
+            "name": "Hohe Tauern",
+            "n": 5
+        }
+    ]
+}

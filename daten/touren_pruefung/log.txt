@@ -6,18 +6,15 @@ ok     kuehtai-sellrain       bergtour-online 200 | Skitouren Sellrain & Kühtai
 ok     stubai                 almenrausch    200 | Skitouren & Skihochtouren im Stubaital – 44 Touren | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 3
 ok     stubai                 bergtour-online 200 | Skitouren Stubaier Alpen: die schönsten Touren | Touren 14 (laut Seite)
 ok     zillertal-tux          almenrausch    200 | Skitouren im Zillertal – Tourentipps mit GPX | Almenrausch | Touren 0 Einträge auf Seite 1
-ok     zillertal-tux          bergtour-online 200 | Die 2 schönsten Skitouren in den Tuxer Alpen | Touren 2 (laut Seite)
 ok     oetztal-gurgl          almenrausch    200 | Skitouren Ötztal – Tirols beste Skitouren mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 9
 ok     oetztal-gurgl          bergtour-online 200 | Skitouren im Ötztal: die schönsten Touren | Touren 7 (laut Seite)
 ok     ahrntal                almenrausch    200 | Skitouren im Ahrntal & Tauferer Tal mit GPX | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 3
 ok     oberengadin            almenrausch    200 | Skitouren im Engadin – mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
 ok     kitzbueheler-alpen     almenrausch    200 | Skitouren Kitzbühel & Jochberg – Tourentipps Mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 2
 ok     kitzbueheler-alpen     almenrausch    200 | Skitouren im Brixental, Spertental & Windautal | Almenrausch | Touren 0 Einträge auf Seite 1
-ok     kitzbueheler-alpen     bergtour-online 200 | Skitouren Kitzbüheler Alpen: die schönsten Touren | Touren 2 (laut Seite)
 ok     osttirol-kals          almenrausch    200 | Skitouren Großglockner & Schobergruppe – Mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
 ok     osttirol-kals          almenrausch    200 | Skitouren & Skihochtouren im Virgental – Geiger, Malhamspitze & Klassiker | Mit Karte & GP | Touren 0 Einträge auf Seite 1
 ok     gastein-rauris         almenrausch    200 | Skitouren im Nationalpark Hohe Tauern – mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
-ok     gastein-rauris         bergtour-online 200 | Skitouren Hohe Tauern: Großglockner & mehr | Touren 2 (laut Seite)
 ok     hochkoenig             almenrausch    200 | Skitouren in der Hochkönigregion – mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
 ok     lechtaler-alpen        almenrausch    200 | Skitouren im Außerfern – Regionen, Touren, Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
 ok     lenggries              almenrausch    200 | Skitouren im Tölzer Land – mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
@@ -33,7 +30,6 @@ ok     achensee-rofan         almenrausch    200 | Skitouren Achensee & Rofan �
 ok     achensee-rofan         bergtour-online 200 | Skitouren am Achensee: die schönsten Touren | Touren 8 (laut Seite)
 ok     tuxer-alpen-west       almenrausch    200 | Skitouren Hall-Wattens & Wattental | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 3
 ok     tuxer-alpen-west       almenrausch    200 | Skitouren Wipptal – Tourentipps & Highlights | Mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 5
-ok     tuxer-alpen-west       bergtour-online 200 | Die 2 schönsten Skitouren in den Tuxer Alpen | Touren 2 (laut Seite)
 ok     fieberbrunn-pillersee  almenrausch    200 | Skitouren St. Johann & Pillerseetal – Routen & Tipps Mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
 ok     seefeld-leutasch       almenrausch    200 | Skitouren Region Seefeld – Tourentipps & Routen Mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
 ok     ehrwald                almenrausch    200 | Skitouren im Außerfern – Regionen, Touren, Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
@@ -44,46 +40,46 @@ ok     pitztal-kaunertal      almenrausch    200 | Skitouren Landeck, Venetgebie
 ok     silvretta-galtuer      almenrausch    200 | Skitouren & Skihochtouren Paznaun – 47 Tourentipps mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1, Seiten bis 4
 ok     silvretta-galtuer      bergtour-online 200 | Skitouren in der Silvretta: die großen Klassiker | Touren 3 (laut Seite)
 ok     kaprun-kitzsteinhorn   almenrausch    200 | Skitouren im Nationalpark Hohe Tauern – mit Karte & GPX | Almenrausch | Touren 0 Einträge auf Seite 1
-ok     kaprun-kitzsteinhorn   bergtour-online 200 | Skitouren Hohe Tauern: Großglockner & mehr | Touren 2 (laut Seite)
 
-== camptocamp, Skitouren-Routen im Rechteck (12 km um den Punkt)
-werdenfels             200 3 Routen (z. B. Gazert / Völcker 1.Mai )
-allgaeu-oberstdorf     200 6 Routen (z. B. From Giebelhaus to Grosser Daumen)
-kuehtai-sellrain       200 30 Routen (z. B. Traverse from Kühtai via SW ridge and NE-slopes)
-stubai                 200 76 Routen (z. B. depuis Lüsens)
-zillertal-tux          200 30 Routen (z. B. From Schmirn)
-arlberg                200 6 Routen (z. B. Depuis Bach)
-oetztal-gurgl          200 42 Routen (z. B. via S-Couloir)
-ahrntal                200 27 Routen (z. B. Depuis Weissenbach)
-oberengadin            200 181 Routen (z. B. Diavolezza Challenge - Parcours balisé hors pistes)
-kitzbueheler-alpen     200 8 Routen (z. B. De Pletzergraben)
-osttirol-kals          200 20 Routen (z. B. da Lucknerhaus (val Ködnitztal))
-gastein-rauris         200 12 Routen (z. B. From Jamnig Alm)
-nassfeld               200 7 Routen (z. B. Da N)
-soelktaeler            200 1 Routen (z. B. Da S)
-obertauern             200 0 Routen
-lungau                 200 7 Routen (z. B. da Stockham)
-saalbach-glemmtal      200 4 Routen (z. B. De Aurach)
-hochkoenig             200 1 Routen (z. B. Überschreitung)
-lechtaler-alpen        200 2 Routen (z. B. Da Namlos per il Treiensee)
-lenggries              200 0 Routen
-spitzing               200 5 Routen (z. B. From Suttenbahn to Wallberghaus, Setzberg, Grubereck and Risserkogel)
-berchtesgaden          200 1 Routen (z. B. Überschreitung)
-sterzing               200 31 Routen (z. B. Ratschinger Kreuz/Croce di Racines)
-martell                200 80 Routen (z. B. dai Forni per il Rifugio Branca)
-brixen                 200 9 Routen (z. B. da Pe de Borz)
-pustertal              200 14 Routen (z. B. traversée W-> E, de Kameriot au lac de Toblach)
-livigno                200 89 Routen (z. B. De Bernina Suot ou Bernina Diavolezza)
-sulden                 200 117 Routen (z. B. Par le val Pisella (versant S), depuis le rifugio Forni)
-achensee-rofan         200 1 Routen (z. B. ORTOVOX Lawinenlehrpfad: Rofan)
-tuxer-alpen-west       200 28 Routen (z. B. From Hintertux)
-fieberbrunn-pillersee  200 3 Routen (z. B. De Aurach)
-seefeld-leutasch       200 2 Routen (z. B. depuis la route de Kühtai)
-ehrwald                200 2 Routen (z. B. Gazert / Völcker 1.Mai )
-tannheimer-tal         200 2 Routen (z. B. From Giebelhaus to Grosser Daumen)
-kleinwalsertal         200 11 Routen (z. B. depuis Baad)
-pitztal-kaunertal      200 22 Routen (z. B. via S-Couloir)
-silvretta-galtuer      200 65 Routen (z. B. Traversata silvrettahutte-Guarda passando per la Fuorcla Buin m 3052)
-kaprun-kitzsteinhorn   200 5 Routen (z. B. NE face)
+== camptocamp, Skitouren-Routen im Rechteck (12 km um den Punkt) und ihre Gebirgsgruppen
+werdenfels             200 3 Routen | Lechtaler Alpen - Wetterstein - Karwendel (a=14441, 3)
+allgaeu-oberstdorf     200 6 Routen | Vorarlberg - Allgäuer Alpen (a=14438, 6)
+kuehtai-sellrain       200 30 Routen | Stubaier Alpen - Sarntaler Alpen (a=14434, 30)
+stubai                 200 76 Routen | Stubaier Alpen - Sarntaler Alpen (a=14434, 76)
+zillertal-tux          200 30 Routen | Zillertaler Alpen (a=14457, 30)
+arlberg                200 6 Routen | Lechtaler Alpen - Wetterstein - Karwendel (a=14441, 3), Arlberg - Silvretta (a=14443, 3), Vorarlberg - Allgäuer Alpen (a=14438, 1)
+oetztal-gurgl          200 42 Routen | Ötztaler Alpen (a=14430, 40), Stubaier Alpen - Sarntaler Alpen (a=14434, 2), Engadin - Disgrazia (a=14425, 1)
+ahrntal                200 27 Routen | Hohe Tauern (a=14447, 14), Zillertaler Alpen (a=14457, 13)
+oberengadin            200 181 Routen | Engadin - Disgrazia (a=14425, 67), Zentralgraubünden (a=14439, 35)
+kitzbueheler-alpen     200 8 Routen | Chiemgauer Alpen - Kitzbüheler Alpen (a=14448, 8)
+osttirol-kals          200 20 Routen | Hohe Tauern (a=14447, 20)
+gastein-rauris         200 12 Routen | Hohe Tauern (a=14447, 12)
+nassfeld               200 7 Routen | Karnische Alpen / Gailtaler Alpen (a=14452, 6), Julische Alpen (a=14454, 1)
+soelktaeler            200 1 Routen | Niedere Tauern (a=14450, 1)
+obertauern             200 0 Routen | 
+lungau                 200 7 Routen | Hohe Tauern (a=14447, 7)
+saalbach-glemmtal      200 4 Routen | Chiemgauer Alpen - Kitzbüheler Alpen (a=14448, 4)
+hochkoenig             200 1 Routen | Chiemgauer Alpen - Kitzbüheler Alpen (a=14448, 1)
+lechtaler-alpen        200 2 Routen | Lechtaler Alpen - Wetterstein - Karwendel (a=14441, 2)
+lenggries              200 0 Routen | 
+spitzing               200 5 Routen | Lechtaler Alpen - Wetterstein - Karwendel (a=14441, 5)
+berchtesgaden          200 1 Routen | Chiemgauer Alpen - Kitzbüheler Alpen (a=14448, 1)
+sterzing               200 31 Routen | Stubaier Alpen - Sarntaler Alpen (a=14434, 27), Zillertaler Alpen (a=14457, 4)
+martell                200 80 Routen | Ortler (a=14429, 80)
+brixen                 200 9 Routen | Dolomites centrales (a=14456, 9)
+pustertal              200 14 Routen | Hohe Tauern (a=14447, 12), Dolomites centrales (a=14456, 2)
+livigno                200 89 Routen | Engadin - Disgrazia (a=14425, 86), Zentralgraubünden (a=14439, 3)
+sulden                 200 117 Routen | Ortler (a=14429, 93), Engadin - Disgrazia (a=14425, 8)
+achensee-rofan         200 1 Routen | Lechtaler Alpen - Wetterstein - Karwendel (a=14441, 1)
+tuxer-alpen-west       200 28 Routen | Zillertaler Alpen (a=14457, 28)
+fieberbrunn-pillersee  200 3 Routen | Chiemgauer Alpen - Kitzbüheler Alpen (a=14448, 3)
+seefeld-leutasch       200 2 Routen | Stubaier Alpen - Sarntaler Alpen (a=14434, 1), Lechtaler Alpen - Wetterstein - Karwendel (a=14441, 1)
+ehrwald                200 2 Routen | Lechtaler Alpen - Wetterstein - Karwendel (a=14441, 2)
+tannheimer-tal         200 2 Routen | Vorarlberg - Allgäuer Alpen (a=14438, 2)
+kleinwalsertal         200 11 Routen | Vorarlberg - Allgäuer Alpen (a=14438, 11)
+pitztal-kaunertal      200 22 Routen | Ötztaler Alpen (a=14430, 22)
+silvretta-galtuer      200 65 Routen | Arlberg - Silvretta (a=14443, 65)
+kaprun-kitzsteinhorn   200 5 Routen | Hohe Tauern (a=14447, 5)
 
-Link Stubai: https://www.camptocamp.org/routes?bbox=1229163,5934276,1264393,5969506&act=skitouring
+Gebiet Stubai: 14434
+Link werdenfels: https://www.camptocamp.org/routes?bbox=1217901,5998110,1253392,6033601&act=skitouring
