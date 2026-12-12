@@ -105,6 +105,7 @@
   "regionen": [
     {
       "id": "schnee-a",
+      "c2c_gebiet": {"a": 14434, "name": "Stubaier Alpen"},
       "touren": [{"portal": "almenrausch", "url": "https://www.almenrausch.at/touren/skitouren/tirol/test/", "titel": "Testtal"}],
       "name": "Schneeregion A",
       "land": "CH",

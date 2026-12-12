@@ -7,9 +7,13 @@
  *   tourenportale  {id: {name, url, hinweis?}}         Portale, Anzeige und Quellenangabe
  *   regionen[].touren [{portal, url, titel}]           von Hand gewaehlte Regionsseiten,
  *                                                      geprueft mit tools/touren_pruefen.php
- * Dazu fuer jede Region automatisch camptocamp.org: Routensuche Skitour in einem Rechteck
- * um den Vorhersagepunkt (TOUREN_C2C_KM). camptocamp nimmt das Rechteck in Web-Mercator-Metern
- * (EPSG:3857), wie die API (api.camptocamp.org/routes?bbox=…).
+ *   regionen[].c2c_gebiet {a, name}                    Gebirgsgruppe auf camptocamp.org (area_type
+ *                                                      range); der Link zeigt deren Skitouren
+ * camptocamp: Zuerst war ein Rechteck um den Vorhersagepunkt geplant (bbox in Web-Mercator-
+ * Metern). Die Website verwirft es aber auf dem Handy (Karte nicht sichtbar) und zeigt alle
+ * Routen weltweit (Foto der Action am 12.12.2026). Der Filter nach Gebiet (a=) haelt. Das
+ * Rechteck nutzt nur noch tools/touren_pruefen.php: es fragt die API nach den Routen um den
+ * Punkt und zaehlt deren Gebirgsgruppen; die haeufigste steht im Katalog.
  *
  * Grundsatz Lawine: Die Links sagen nichts darueber, ob eine Tour bei der Lage geht.
  */
@@ -36,15 +40,21 @@ function touren_c2c_bbox(array $punkt, float $km = TOUREN_C2C_KM): array
     return array_map(fn($v) => (int)round($v), [$x1, $y1, $x2, $y2]);
 }
 
-/** camptocamp-Routensuche Skitour um den Vorhersagepunkt */
+/** camptocamp-API: Routen Skitour um den Vorhersagepunkt (nur fuer tools/touren_pruefen.php) */
 function touren_c2c_url(array $region, string $basis = 'https://www.camptocamp.org/routes'): string
 {
     return $basis . '?bbox=' . implode(',', touren_c2c_bbox($region['punkt'])) . '&act=skitouring';
 }
 
+/** camptocamp-Website: Skitouren einer Gebirgsgruppe */
+function touren_c2c_gebiet_url(int $a): string
+{
+    return 'https://www.camptocamp.org/routes?a=' . $a . '&act=skitouring';
+}
+
 /**
  * Links einer Region: [[portal, titel, url], ...], erst die von Hand gewaehlten (Reihenfolge
- * wie im Katalog), dann camptocamp, sofern das Portal im Katalog steht.
+ * wie im Katalog), dann die Gebirgsgruppe auf camptocamp, sofern das Portal im Katalog steht.
  */
 function touren_links(array $region, array $portale): array
 {
@@ -54,8 +64,8 @@ function touren_links(array $region, array $portale): array
             $l[] = [$t['portal'], (string)$t['titel'], (string)$t['url']];
         }
     }
-    if (isset($portale[TOUREN_C2C_PORTAL]) && !empty($region['punkt'])) {
-        $l[] = [TOUREN_C2C_PORTAL, 'Karte, ' . TOUREN_C2C_KM . ' km um den Punkt', touren_c2c_url($region)];
+    if (isset($portale[TOUREN_C2C_PORTAL]) && ($g = $region['c2c_gebiet'] ?? null)) {
+        $l[] = [TOUREN_C2C_PORTAL, (string)$g['name'], touren_c2c_gebiet_url((int)$g['a'])];
     }
     return $l;
 }
@@ -117,6 +127,10 @@ function touren_pruefen(array $d): array
     }
     foreach ($d['regionen'] ?? [] as $r) {
         $wo = 'Schneeregion ' . ($r['id'] ?? '?');
+        if (isset($r['c2c_gebiet']) && (!is_int($r['c2c_gebiet']['a'] ?? null) || $r['c2c_gebiet']['a'] < 1
+                                        || !is_string($r['c2c_gebiet']['name'] ?? null) || $r['c2c_gebiet']['name'] === '')) {
+            $f[] = "$wo: c2c_gebiet braucht a (Zahl) und name";
+        }
         $urls = [];
         foreach ($r['touren'] ?? [] as $t) {
             if (!isset($portale[$t['portal'] ?? ''])) {

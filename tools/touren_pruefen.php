@@ -91,15 +91,24 @@ foreach ($k['regionen'] as $r) {
     usleep(300000);
 }
 @file_put_contents(dirname($datei) . '/touren_pruefung/c2c_gebiete.json', json_encode($gebiete, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n");
-// Fuer die Fotos: die Gebirgsgruppe von Stubai, und eine Region mit Gebiet aus dem Katalog
+echo "\n== Gebirgsgruppen im Katalog (c2c_gebiet), Skitouren-Routen je Gruppe\n";
+$summen = [];
+foreach ($k['regionen'] as $r) {
+    $g = $r['c2c_gebiet'] ?? null;
+    if (!$g) {
+        echo "FEHLER {$r['id']}: kein c2c_gebiet\n";
+        $fehler++;
+        continue;
+    }
+    if (!isset($summen[$g['a']])) {
+        [$code, , $body] = holen_url('https://api.camptocamp.org/routes?a=' . $g['a'] . '&act=skitouring&limit=1');
+        $summen[$g['a']] = json_decode($body, true)['total'] ?? "? (HTTP $code)";
+        usleep(300000);
+    }
+    $top = $gebiete[$r['id']][0]['id'] ?? null;
+    printf("%-22s a=%d %s: %s Routen%s\n", $r['id'], $g['a'], $g['name'], $summen[$g['a']],
+           $top !== null && $top !== $g['a'] ? " (häufigste um den Punkt: a=$top)" : '');
+}
 $st = $gebiete['stubai'][0]['id'] ?? null;
 echo "\nGebiet Stubai: " . ($st ?? '') . "\n";
-foreach ($k['regionen'] as $r) {
-    foreach (touren_links($r, $k['tourenportale']) as [$p, , $url]) {
-        if ($p === TOUREN_C2C_PORTAL) {
-            echo "Link {$r['id']}: $url\n";
-            break 2;
-        }
-    }
-}
 exit($fehler ? 1 : 0);
