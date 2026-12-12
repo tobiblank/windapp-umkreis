@@ -62,15 +62,44 @@ foreach ($k['regionen'] as $r) {
     }
 }
 
-echo "\n== camptocamp, Skitouren-Routen im Rechteck (" . TOUREN_C2C_KM . " km um den Punkt)\n";
+echo "\n== camptocamp, Skitouren-Routen im Rechteck (" . TOUREN_C2C_KM . " km um den Punkt) und ihre Gebirgsgruppen\n";
+$gebiete = [];
 foreach ($k['regionen'] as $r) {
-    $api = touren_c2c_url($r, 'https://api.camptocamp.org/routes') . '&limit=1';
+    $api = touren_c2c_url($r, 'https://api.camptocamp.org/routes') . '&limit=100&pl=de';
     [$code, , $body] = holen_url($api);
     $j = json_decode($body, true);
-    $n = $j['total'] ?? null;
-    $name = $j['documents'][0]['locales'][0]['title'] ?? '';
-    printf("%-22s %s %s%s\n", $r['id'], $code, $n === null ? '?' : "$n Routen", $name !== '' ? " (z. B. $name)" : '');
+    $zaehl = [];
+    foreach ($j['documents'] ?? [] as $doc) {
+        foreach ($doc['areas'] ?? [] as $a) {
+            if (($a['area_type'] ?? '') === 'range') {
+                $id = (int)$a['document_id'];
+                $name = '';
+                foreach ($a['locales'] ?? [] as $l) {
+                    if ($name === '' || ($l['lang'] ?? '') === 'de') {
+                        $name = (string)($l['title'] ?? '');
+                    }
+                }
+                $zaehl[$id] ??= ['id' => $id, 'name' => $name, 'n' => 0];
+                $zaehl[$id]['n']++;
+            }
+        }
+    }
+    usort($zaehl, fn($a, $b) => $b['n'] <=> $a['n']);
+    $gebiete[$r['id']] = array_slice($zaehl, 0, 3);
+    printf("%-22s %s %s Routen | %s\n", $r['id'], $code, $j['total'] ?? '?',
+           implode(', ', array_map(fn($g) => "{$g['name']} (a={$g['id']}, {$g['n']})", $gebiete[$r['id']])));
     usleep(300000);
 }
-echo "\nLink Stubai: " . touren_c2c_url(array_values(array_filter($k['regionen'], fn($r) => $r['id'] === 'stubai'))[0] ?? $k['regionen'][0]) . "\n";
+@file_put_contents(dirname($datei) . '/touren_pruefung/c2c_gebiete.json', json_encode($gebiete, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n");
+// Fuer die Fotos: die Gebirgsgruppe von Stubai, und eine Region mit Gebiet aus dem Katalog
+$st = $gebiete['stubai'][0]['id'] ?? null;
+echo "\nGebiet Stubai: " . ($st ?? '') . "\n";
+foreach ($k['regionen'] as $r) {
+    foreach (touren_links($r, $k['tourenportale']) as [$p, , $url]) {
+        if ($p === TOUREN_C2C_PORTAL) {
+            echo "Link {$r['id']}: $url\n";
+            break 2;
+        }
+    }
+}
 exit($fehler ? 1 : 0);
