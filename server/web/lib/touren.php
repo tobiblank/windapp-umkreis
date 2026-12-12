@@ -20,7 +20,7 @@
 
 const TOUREN_C2C_KM = 12;   // halbe Kantenlaenge des Rechtecks um den Vorhersagepunkt
 const TOUREN_C2C_PORTAL = 'camptocamp';
-const TOUREN_HINWEIS = 'Tourenbeschreibungen fremder Seiten. Ob eine Tour bei der aktuellen Lawinenlage und den Verhältnissen geht, beurteilt man selbst.';
+const TOUREN_HINWEIS = 'Fremde Seiten. Ob eine Tour bei der aktuellen Lawinenlage und den Verhältnissen geht, beurteilst du selbst.';
 
 /** Web-Mercator (EPSG:3857) in Metern fuer [Breite, Laenge] */
 function touren_mercator(float $lat, float $lon): array
@@ -82,7 +82,10 @@ function touren_knopf_html(array $region, array $portale): string
         . '" title="Skitouren in der Gegend auf Tourenportalen">' . $ski . 'Skitouren</a>';
 }
 
-/** Abschnitt fuer die Detailseite (HTML), leer ohne Links */
+/**
+ * Liste fuer die Detailseite (HTML), leer ohne Links. Seit 12.12.2026 eine Zeile je Link
+ * (Titel, darunter klein Portal und Hinweis), aufklappbar oben in der Schnellleiste.
+ */
 function touren_html(array $region, array $portale): string
 {
     $links = touren_links($region, $portale);
@@ -90,20 +93,13 @@ function touren_html(array $region, array $portale): string
         return '';
     }
     $e = fn(string $s) => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    $nachPortal = [];
+    $o = '<div class="link-liste touren">';
     foreach ($links as [$p, $titel, $url]) {
-        $nachPortal[$p][] = [$titel, $url];
-    }
-    $o = '<ul class="touren klein">';
-    foreach ($nachPortal as $p => $ls) {
         $po = $portale[$p];
-        $o .= '<li><b>' . $e($po['name']) . '</b>' . (!empty($po['hinweis']) ? ' <span class="leise">' . $e($po['hinweis']) . '</span>' : '') . '<br>';
-        foreach ($ls as $i => [$titel, $url]) {
-            $o .= ($i ? ' · ' : '') . '<a href="' . $e($url) . '" rel="noopener">' . $e($titel) . ' ↗</a>';
-        }
-        $o .= '</li>';
+        $o .= '<a class="link-zeile" href="' . $e($url) . '" rel="noopener"><span>' . $e($titel) . '<span class="leise klein">'
+            . $e($po['name'] . (!empty($po['hinweis']) ? ' · ' . $po['hinweis'] : '')) . '</span></span>↗</a>';
     }
-    return $o . '</ul><p class="klein leise">' . $e(TOUREN_HINWEIS) . '</p>';
+    return $o . '</div><p class="klein leise">' . $e(TOUREN_HINWEIS) . '</p>';
 }
 
 /** Fehler in tourenportale und regionen[].touren */

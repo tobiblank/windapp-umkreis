@@ -578,6 +578,73 @@ function stationen_html(array $liste, array $netze, DateTimeZone $tz, DateTimeIm
          . implode(', ', $quellen) . '):</span> ' . implode(' · ', $teile) . '</p>' . $modellZeile;
 }
 
+/**
+ * Messwerte als aufklappbarer Block (seit 12.12.2026, Wunsch Tobias: weniger Text unter den Kacheln).
+ * Zeile "Schneehöhe gemessen" mit der Spanne rechts, aufgeklappt eine kleine Tabelle
+ * (Station, Höhe, Schnee, Änderung 24 h), Modellwerte (SNOWGRID) grau mit "≈", darunter Zeit
+ * und Quellen mit eigenem Link je Messnetz (SLF verlangt den Link auf slf.ch). Leer ohne Werte.
+ */
+function stationen_block_html(array $liste, array $netze, DateTimeZone $tz, DateTimeImmutable $heute, bool $offen = false): string
+{
+    if (!$liste) {
+        return '';
+    }
+    $e = fn(string $s) => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $zahl = fn(float $v) => number_format($v, 0, ',', '.');
+    $tage = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+    $wann = function (DateTimeImmutable $z) use ($tz, $heute, $tage): string {
+        $z = $z->setTimezone($tz);
+        return ($z->format('Y-m-d') === $heute->format('Y-m-d') ? 'heute' : $tage[(int)$z->format('w')] . ' ' . $z->format('j.n.')) . ' ' . $z->format('G:i');
+    };
+    $tagText = fn(int $ts) => $tage[(int)gmdate('w', $ts)] . ' ' . gmdate('j.n.', $ts);
+    $gemessen = array_values(array_filter($liste, fn($s) => empty($s['wert']['modell'])));
+    $modell = array_values(array_filter($liste, fn($s) => !empty($s['wert']['modell'])));
+    // Spanne rechts in der Zeile: gemessene Werte, sonst das Modell mit "≈"
+    $werte = array_map(fn($s) => round($s['wert']['hs']), $gemessen ?: $modell);
+    $spanne = min($werte) == max($werte) ? $zahl(min($werte)) . ' cm' : $zahl(min($werte)) . '–' . $zahl(max($werte)) . ' cm';
+    $titel = $gemessen ? 'Schneehöhe gemessen' : 'Schneehöhe im Modell';
+    if (!$gemessen) {
+        $spanne = '≈ ' . $spanne;
+    }
+    $zeile = function (array $s, bool $istModell) use ($e, $zahl, $wann, $tagText): string {
+        $w = $s['wert'];
+        $tw = !empty($w['tageswert']);
+        $d = $w['hsd24'];
+        $aend = $d === null ? '' : (round($d) > 0 ? '+' : (round($d) < 0 ? '−' : '±')) . $zahl(abs(round($d)));
+        $wo = $istModell ? 'Modell ' . ($w['hoehe'] !== null ? '' : $w['name']) : $w['name'];
+        $tip = $w['name'] . ($w['hoehe'] !== null ? ', ' . $zahl($w['hoehe']) . ' m' : '')
+             . ($istModell ? ', Modellwert vom ' . $tagText($w['zeit']->getTimestamp()) . ', kein Messwert'
+                           : ($tw ? ', Tageswert vom ' . $tagText($w['zeit']->getTimestamp()) : ', gemessen ' . $wann($w['zeit'])))
+             . ($d === null ? '' : ', Änderung ' . ($tw || $istModell ? 'zum Vortag' : 'in 24 Stunden') . ' mit Setzung, kein Neuschnee');
+        $hn = $w['hn24'] ?? null;
+        return '<tr' . ($istModell ? ' class="modell"' : '') . ' title="' . $e($tip) . '"><th scope="row">' . $e(trim($wo))
+             . ($w['alt'] ? ' <span class="leise">(' . $e($tw ? $tagText($w['zeit']->getTimestamp()) : $wann($w['zeit'])) . ')</span>' : '')
+             . ($hn !== null ? '<br><span class="leise" title="Neuschnee der letzten 24 Stunden, vom SLF mit dem Schneedeckenmodell SNOWPACK gerechnet, kein Messwert">Neuschnee ' . $zahl(round($hn)) . ' cm (Modell SNOWPACK)</span>' : '')
+             . '</th><td>' . ($w['hoehe'] !== null ? $zahl($w['hoehe']) . ' m' : '') . '</td><td class="hs">' . ($istModell ? '≈ ' : '') . $zahl(round($w['hs'])) . ' cm</td><td class="d">' . $aend . '</td></tr>';
+    };
+    $rows = implode('', array_map(fn($s) => $zeile($s, false), $gemessen)) . implode('', array_map(fn($s) => $zeile($s, true), $modell));
+    // Zeit und Quellen
+    $teile = [];
+    if ($gemessen) {
+        $laufend = array_filter($gemessen, fn($s) => empty($s['wert']['tageswert']));
+        $teile[] = $laufend ? 'gemessen ' . $wann(new DateTimeImmutable('@' . max(array_map(fn($s) => $s['wert']['zeit']->getTimestamp(), $laufend))))
+                            : 'Tageswert ' . $tagText(max(array_map(fn($s) => $s['wert']['zeit']->getTimestamp(), $gemessen)));
+    }
+    if ($modell) {
+        $teile[] = 'Modell Stand ' . $tagText(max(array_map(fn($s) => $s['wert']['zeit']->getTimestamp(), $modell)));
+    }
+    $quellen = [];
+    foreach ($liste as $s) {
+        $n = $netze[$s['netz']] ?? [];
+        $name = $n['quelle'] ?? $n['kurz'] ?? $s['netz'];
+        $quellen[$s['netz']] = isset($n['url']) ? '<a href="' . $e($n['url']) . '" rel="noopener">' . $e($name) . ' ↗</a>' : $e($name);
+    }
+    return '<details class="acc messwerte"' . ($offen ? ' open' : '') . '><summary><span class="acc-t">' . $titel . '</span><span class="acc-r">' . $e($spanne) . '</span></summary>'
+         . '<table class="messtabelle klein"><thead><tr><th scope="col">Station</th><th scope="col">Höhe</th><th scope="col">Schnee</th><th scope="col">24 h</th></tr></thead><tbody>'
+         . $rows . '</tbody></table>'
+         . '<p class="klein leise acc-fuss">' . $e(implode(' · ', $teile)) . ' · ' . implode(' · ', $quellen) . '</p></details>';
+}
+
 /*
  * Webcams (seit 12.11.2026): je Messstation die naechste Webcam, nur verlinkt (kein Bild).
  * Katalog daten/schneeregionen.json, Teil webcams:
@@ -628,13 +695,12 @@ function station_name(string $netz, string $id, array $netze, array $geladen): s
 }
 
 /**
- * Zeile "Webcams …" fuer Regionskarte und Stundenseite (HTML), leer ohne Webcam.
- * Je Messstation der Region (ohne SNOWGRID-Punkte) die naechste Webcam mit Entfernung;
- * teilen sich Stationen eine Webcam, steht sie einmal (bei der naechsten Station).
+ * Webcams einer Region: [[cam, wo], ...]. Je Messstation (ohne SNOWGRID-Punkte) die naechste
+ * Webcam mit Entfernung; teilen sich Stationen eine Webcam, steht sie einmal (bei der naechsten
+ * Station). Ohne Treffer die Webcam der Region.
  */
-function webcams_html(array $region, array $webcams, array $netze, array $geladen): string
+function webcams_liste(array $region, array $webcams, array $netze, array $geladen): array
 {
-    $e = fn(string $s) => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $km = fn(float $v) => $v < 10 ? number_format($v, 1, ',', '.') : number_format(round($v), 0, ',', '.');
     $treffer = [];   // url => [cam, wo]
     foreach ($region['stationen'] ?? [] as $netz => $ids) {
@@ -657,13 +723,32 @@ function webcams_html(array $region, array $webcams, array $netze, array $gelade
     if (!$treffer && ($c = $webcams['regionen'][$region['id']] ?? null)) {
         $treffer[$c['url']] = [$c, isset($c['km']) ? 'rund ' . $km((float)$c['km']) . ' km vom Tourengebiet' : 'im Gebiet'];
     }
-    if (!$treffer) {
+    return array_values($treffer);
+}
+
+/** Webcams als Knoepfe (seit 12.12.2026): Name, darunter klein, wo sie steht. Leer ohne Webcam. */
+function webcams_knoepfe_html(array $liste): string
+{
+    if (!$liste) {
         return '';
     }
-    $teile = [];
-    foreach ($treffer as [$c, $wo]) {
-        $title = ($c['titel'] ?? $c['name']) . (isset($c['hoehe']) ? ', ' . number_format((int)$c['hoehe'], 0, ',', '.') . ' m' : '');
-        $teile[] = '<a href="' . $e($c['url']) . '" rel="noopener" title="' . $e($title) . '">' . $e($c['name']) . ' ↗</a> <span class="leise">' . $e($wo) . '</span>';
+    $e = fn(string $s) => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $o = '';
+    foreach ($liste as [$c, $wo]) {
+        $title = ($c['titel'] ?? $c['name']) . (isset($c['hoehe']) ? ', ' . number_format((int)$c['hoehe'], 0, ',', '.') . ' m' : '') . ', ' . $wo;
+        $o .= '<a class="link-zeile" href="' . $e($c['url']) . '" rel="noopener" title="' . $e($title) . '"><span>' . $e($c['name'])
+            . '<span class="leise klein">' . $e($wo) . '</span></span>↗</a>';
     }
-    return '<p class="klein messung webcams"><span class="leise">📷&#xFE0E; Webcams:</span> ' . implode(' · ', $teile) . '</p>';
+    return '<div class="link-liste">' . $o . '</div>';
+}
+
+/** Webcams als aufklappbare Zeile fuer die Regionskachel (seit 12.12.2026), leer ohne Webcam */
+function webcams_html(array $region, array $webcams, array $netze, array $geladen): string
+{
+    $l = webcams_liste($region, $webcams, $netze, $geladen);
+    if (!$l) {
+        return '';
+    }
+    return '<details class="acc webcams"><summary><span class="acc-t">Webcams</span><span class="acc-r">' . count($l) . '</span></summary>'
+         . webcams_knoepfe_html($l) . '</details>';
 }

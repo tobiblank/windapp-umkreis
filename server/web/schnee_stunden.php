@@ -313,14 +313,26 @@ $jetztStunde = $jetztOrt->format('Y-m-d') . ' ' . (int)$jetztOrt->format('G');
 // spaeterer Tag gewaehlt ist (die Seite oeffnet standardmaessig den besten Pulvertag). Stationsnamen
 // aus den Messungen, deshalb die Messungen immer laden.
 $gemessen = stationen_laden($dataDir);
-$webcamsHtml = webcams_html($region, $schnee['webcams'], $schnee['messnetze'], $gemessen);
+// Schnellleiste (seit 12.12.2026, Wunsch Tobias, Variante A der Mock-ups): Skitouren, Lawinenlage,
+// Maps und Webcams oben; Skitouren und Webcams klappen darunter auf
+$camListe = webcams_liste($region, $schnee['webcams'], $schnee['messnetze'], $gemessen);
+$tourenHtml = touren_html($region, $schnee['tourenportale']);
+$warnOben = lawine_warnung($lage);
 ?>
 <section class="karte stunden-region">
   <div class="region-kopf"><h2><?= h($region['name']) ?></h2>
     <span class="leise klein fahrzeit"><span class="km"><?= h(tag_kurz($tag, $heute)) ?></span></span></div>
+  <nav class="schnell" aria-label="Schnellzugriff">
+    <?php if ($tourenHtml !== ''): ?><button type="button" class="maps-knopf" aria-controls="touren" aria-expanded="false"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 20 20 4M8 21 21 8M3 15l3 3M10 22l2-2"/></svg>Skitouren ▾</button><?php endif ?>
+    <?php if (!lawine_freigegeben($region, $dienste)): ?><a class="maps-knopf" href="<?= h($dienst['url_bericht']) ?>" rel="noopener">Lawinenlage ↗</a>
+    <?php else: ?><a class="maps-knopf<?= $warnOben ? ' ' . $warnOben['klasse'] : '' ?>" href="#lawine"<?= $warnOben ? ' title="' . h($warnOben['text']) . '"' : '' ?>><?= $warnOben ? '⚠&#xFE0E; ' : '' ?>Lawine <?= $lage ? h((string)($lage['stufe'] ?: '–')) : '' ?> ↓</a><?php endif ?>
+    <?= maps_knoepfe_html($region) ?>
+    <?php if ($camListe): ?><button type="button" class="maps-knopf" aria-controls="webcams" aria-expanded="false"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/></svg>Webcams <?= count($camListe) ?></button><?php endif ?>
+  </nav>
+  <?php if ($tourenHtml !== ''): ?><div class="schnell-panel" id="touren" hidden><h3>Skitouren in der Gegend</h3><?= $tourenHtml ?></div><?php endif ?>
+  <?php if ($camListe): ?><div class="schnell-panel" id="webcams" hidden><h3>Webcams (Bild von jetzt)</h3><?= webcams_knoepfe_html($camListe) ?></div><?php endif ?>
   <?php if (!$daten['vorhersage'] && !$daten['ensemble']): ?>
     <p class="leise">Für diese Region gibt es gerade keine Vorhersagedaten.</p>
-    <?= $webcamsHtml ?>
   <?php else:
       $kriterien = schnee_kriterien($k);
       $fehlt = array_column(array_filter($kriterien, fn($c) => $c['ok'] === false), 'grund');
@@ -349,14 +361,12 @@ $webcamsHtml = webcams_html($region, $schnee['webcams'], $schnee['messnetze'], $
     <div class="kz kz-wind"><span class="t">Wind am Kamm<?= $k['kamm_stark'] ? ' 💨' : '' ?></span><span class="w"><?= $k['kamm'] === null ? '?' : zahl($k['kamm']) ?></span><span class="u">km/h, 700 hPa</span></div>
     <div class="kz kz-wind"><span class="t">Böen im Tal</span><span class="w"><?= $k['boe'] === null ? '?' : zahl($k['boe']) ?></span><span class="u">km/h, höchste</span></div>
   </div>
-  <?= $tag === $heute->format('Y-m-d') ? stationen_html(stationen_region($region, $gemessen), $schnee['messnetze'], $tzSeite, $heute) : '' ?>
-  <?= $webcamsHtml ?>
+  <?= $tag === $heute->format('Y-m-d') ? stationen_block_html(stationen_region($region, $gemessen), $schnee['messnetze'], $tzSeite, $heute) : '' ?>
   <h3 class="klein diagramm-titel">Die drei Tage davor und der Tag</h3>
   <p class="legende klein"><span><i class="l-schnee"></i>Schnee</span><span><i class="l-regen"></i>Regen auf Tourhöhe</span><span><i class="l-sfg"></i>Schneefallgrenze</span><span><i class="l-fenster"></i>Tourenfenster</span></p>
   <?= schnee_svg($reihe, $region, $tag, $b['fenster'], $jetztStunde) ?>
   <p class="klein leise">Oben die Summe je 24 h bis <?= SCHNEE_MORGEN ?> Uhr, wie in den Tagesknöpfen; die drei Abschnitte vor dem Tourtag zusammen sind der Neuschnee 72 h<?= $k['neu72'] !== null ? ' (' . h(cm($k['neu72'])) . ')' : '' ?>. Liegt die Schneefallgrenze unter der Tourhöhe, fällt dort Schnee. Sie steht nur, wo es Niederschlag gibt; auf der Tal-Linie heißt: Schnee bis ins Tal. Gerechnet je Modell aus der Nullgradgrenze minus <?= SCHNEE_GRENZE_ABSTAND ?> m, dann gemittelt.</p>
   <?php endif ?>
-  <?= maps_html($region) ?>
 </section>
 
 <?php
@@ -433,12 +443,6 @@ if (is_file(__DIR__ . '/' . ZOOMKARTE_DATEI)):
   <p class="klein leise"><?= h(HAFTUNG) ?></p>
 </section>
 
-<?php $tourenHtml = touren_html($region, $schnee['tourenportale']); if ($tourenHtml !== ''): // seit 12.12.2026, Wunsch Tobias ?>
-<section class="karte touren-seite" id="touren">
-  <h2 class="klein">Skitouren in der Gegend</h2>
-  <?= $tourenHtml ?>
-</section>
-<?php endif ?>
 
 <footer class="fuss klein leise">
   <p>Vorhersagen: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (CC BY 4.0), Mittel mehrerer Modelle auf Tourhöhe, Spanne aus dem ECMWF-Ensemble. Rohwerte, nicht kalibriert.</p>
@@ -447,5 +451,26 @@ if (is_file(__DIR__ . '/' . ZOOMKARTE_DATEI)):
   <p><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
 </footer>
 </main>
+<script>
+// Schnellleiste: Skitouren und Webcams auf- und zuklappen; #touren in der Adresse oeffnet die Skitouren
+(function () {
+  function schalten(k, auf) {
+    var p = document.getElementById(k.getAttribute('aria-controls'));
+    if (!p) { return; }
+    p.hidden = !auf;
+    k.setAttribute('aria-expanded', auf ? 'true' : 'false');
+  }
+  var knoepfe = document.querySelectorAll('.schnell [aria-controls]');
+  knoepfe.forEach(function (k) {
+    k.addEventListener('click', function () {
+      var auf = k.getAttribute('aria-expanded') !== 'true';
+      knoepfe.forEach(function (x) { schalten(x, false); });
+      schalten(k, auf);
+    });
+  });
+  var ziel = location.hash.slice(1);
+  knoepfe.forEach(function (k) { if (k.getAttribute('aria-controls') === ziel) { schalten(k, true); k.scrollIntoView({block: 'start'}); } });
+})();
+</script>
 </body>
 </html>
