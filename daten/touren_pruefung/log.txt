@@ -81,5 +81,44 @@ pitztal-kaunertal      200 22 Routen | Ötztaler Alpen (a=14430, 22)
 silvretta-galtuer      200 65 Routen | Arlberg - Silvretta (a=14443, 65)
 kaprun-kitzsteinhorn   200 5 Routen | Hohe Tauern (a=14447, 5)
 
+== Gebirgsgruppen im Katalog (c2c_gebiet), Skitouren-Routen je Gruppe
+werdenfels             a=14441 Lechtaler Alpen – Wetterstein – Karwendel: 18 Routen
+allgaeu-oberstdorf     a=14438 Vorarlberg – Allgäuer Alpen: 23 Routen
+kuehtai-sellrain       a=14434 Stubaier Alpen – Sarntaler Alpen: 130 Routen
+stubai                 a=14434 Stubaier Alpen – Sarntaler Alpen: 130 Routen
+zillertal-tux          a=14457 Zillertaler Alpen: 87 Routen
+arlberg                a=14443 Arlberg – Silvretta: 166 Routen (häufigste um den Punkt: a=14441)
+oetztal-gurgl          a=14430 Ötztaler Alpen: 83 Routen
+ahrntal                a=14447 Hohe Tauern: 151 Routen
+oberengadin            a=14425 Engadin – Disgrazia: 505 Routen
+kitzbueheler-alpen     a=14448 Chiemgauer Alpen – Kitzbüheler Alpen: 21 Routen
+osttirol-kals          a=14447 Hohe Tauern: 151 Routen
+gastein-rauris         a=14447 Hohe Tauern: 151 Routen
+nassfeld               a=14452 Karnische Alpen / Gailtaler Alpen: 86 Routen
+soelktaeler            a=14450 Niedere Tauern: 21 Routen
+obertauern             a=14450 Niedere Tauern: 21 Routen
+lungau                 a=14447 Hohe Tauern: 151 Routen
+saalbach-glemmtal      a=14448 Chiemgauer Alpen – Kitzbüheler Alpen: 21 Routen
+hochkoenig             a=14448 Chiemgauer Alpen – Kitzbüheler Alpen: 21 Routen
+lechtaler-alpen        a=14441 Lechtaler Alpen – Wetterstein – Karwendel: 18 Routen
+lenggries              a=14441 Lechtaler Alpen – Wetterstein – Karwendel: 18 Routen
+spitzing               a=14441 Lechtaler Alpen – Wetterstein – Karwendel: 18 Routen
+berchtesgaden          a=14448 Chiemgauer Alpen – Kitzbüheler Alpen: 21 Routen
+sterzing               a=14434 Stubaier Alpen – Sarntaler Alpen: 130 Routen
+martell                a=14429 Ortler: 203 Routen
+brixen                 a=14456 Dolomiten (Mitte): 186 Routen
+pustertal              a=14447 Hohe Tauern: 151 Routen
+livigno                a=14425 Engadin – Disgrazia: 505 Routen
+sulden                 a=14429 Ortler: 203 Routen
+achensee-rofan         a=14441 Lechtaler Alpen – Wetterstein – Karwendel: 18 Routen
+tuxer-alpen-west       a=14457 Zillertaler Alpen: 87 Routen
+fieberbrunn-pillersee  a=14448 Chiemgauer Alpen – Kitzbüheler Alpen: 21 Routen
+seefeld-leutasch       a=14441 Lechtaler Alpen – Wetterstein – Karwendel: 18 Routen (häufigste um den Punkt: a=14434)
+ehrwald                a=14441 Lechtaler Alpen – Wetterstein – Karwendel: 18 Routen
+tannheimer-tal         a=14438 Vorarlberg – Allgäuer Alpen: 23 Routen
+kleinwalsertal         a=14438 Vorarlberg – Allgäuer Alpen: 23 Routen
+pitztal-kaunertal      a=14430 Ötztaler Alpen: 83 Routen
+silvretta-galtuer      a=14443 Arlberg – Silvretta: 166 Routen
+kaprun-kitzsteinhorn   a=14447 Hohe Tauern: 151 Routen
+
 Gebiet Stubai: 14434
-Link werdenfels: https://www.camptocamp.org/routes?bbox=1217901,5998110,1253392,6033601&act=skitouring
