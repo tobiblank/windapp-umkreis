@@ -518,7 +518,7 @@ html.zoomkarte-offen, html.zoomkarte-offen body { overflow: hidden; }
   padding: 6px 10px 8px; background: var(--karte, var(--grund)); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
 
 /* Aufgeräumte Kacheln und Detailseite (seit 12.12.2026, Wunsch Tobias): kurze Zeilen, Knopfreihe, Rest einklappbar */
-.pulvertage { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; font-size: 15px; }
+.pulvertage { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; font-size: 15px; }
 .pulvertage li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .pulver-tag { background: var(--s-go-bg); color: var(--s-go); border-radius: 999px; padding: 3px 10px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .lawine-warnung.kurz { display: inline; margin: 0; }
@@ -556,3 +556,8 @@ div.acc { cursor: default; }
 .schnell-panel[hidden] { display: none; }
 .schnell-panel h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--leise); }
 .schnell-panel .link-liste { margin: 0 0 6px; } .schnell-panel p { margin: 0; }
+button.maps-knopf { font: inherit; background: none; cursor: pointer; }
+.knoepfe button.maps-knopf, .schnell button.maps-knopf { font-size: 15px; font-weight: 600; }
+.acc-r { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 10px; }
+.acc-tag { white-space: nowrap; }
+.pulvertage .kopf { font-size: 12px; color: var(--leise); }

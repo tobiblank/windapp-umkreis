@@ -413,9 +413,9 @@ function lawine_html(array $region, array $lagenTage, array $dienste, array $tag
     foreach ($kurze as $t) {
         $l = $lagenTage[$t] ?? null;
         $tend = $l ? null : lawine_tendenz($region, $lagen, $t);
-        $zus[] = h(tag_kurz($t, $heute)) . ' ' . ($l ? lawine_abzeichen($l) : ($tend ? trim('Tendenz ' . $tend['pfeil']) : 'kein Bericht'));
+        $zus[] = '<span class="acc-tag">' . h(tag_kurz($t, $heute)) . ' ' . ($l ? lawine_abzeichen($l, '') : ($tend ? trim('Tendenz ' . $tend['pfeil']) : '–')) . '</span>';
     }
-    $o = '<details class="acc lawine-acc"' . ($stoerung ? ' open' : '') . '><summary><span class="acc-t">Lawinenlage</span><span class="acc-r">' . implode(' · ', $zus) . ($stoerung ? ' · <span class="lawine-stoerung">Abruf gestört</span>' : '') . '</span></summary><div class="acc-inhalt klein">';
+    $o = '<details class="acc lawine-acc"' . ($stoerung ? ' open' : '') . '><summary><span class="acc-t">Lawinenlage</span><span class="acc-r">' . implode('', $zus) . ($stoerung ? '<span class="lawine-stoerung">Abruf gestört</span>' : '') . '</span></summary><div class="acc-inhalt klein">';
     if ($stoerung) {
         $o .= stoerung_html($stoerung, $d);
     }
@@ -879,11 +879,11 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
     ?>
     <?php if ($guteTage): ?>
       <ul class="pulvertage">
+        <li class="kopf"><?= count($guteTage) > 1 ? 'Pulvertage' : 'Pulvertag' ?></li>
         <?php foreach ($guteTage as $t => $d): $lageT = $lageVon[$r['id']][$t] ?? null; $warn = lawine_warnung($lageT); if ($warn) { $warnStufe = max($warnStufe, (int)$lageT['stufe']); } ?>
           <li>
-            <a class="pulver-tag" href="<?= h(stunden_link($r, $t)) ?>">✓ <?= h(tag_kurz($t, $heute)) ?> Pulvertag</a>
+            <a class="pulver-tag" href="<?= h(stunden_link($r, $t)) ?>" title="Pulvertag <?= h(tag_kurz($t, $heute)) ?>">✓ <?= h(tag_kurz($t, $heute)) ?></a>
             <span><?= h(implode(' · ', array_filter([cm($d['det']['neu72']) . ' in 72 h', schnee_himmel($d['det']['wolken']), $d['det']['kamm_stark'] ? 'viel Wind am Kamm' : null]))) ?></span>
-            <?php if ($warn): ?><span class="lawine-warnung kurz <?= $warn['klasse'] ?>" title="<?= h($warn['text']) ?>">⚠&#xFE0E; Stufe <?= (int)$lageT['stufe'] ?></span><?php endif ?>
             <?php if (!$geteilt && ($ab = abfahrt_text($e, $t, $d))): ?><span class="abfahrt leise klein"><?= h($ab) ?></span><?php endif ?>
           </li>
         <?php endforeach ?>

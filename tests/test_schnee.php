@@ -700,7 +700,7 @@ pruefe($hsReihe[1] === ['schnee-b', 'schnee-a', 'schnee-d', 'schnee-c'] && str_c
 pruefe(str_contains($hw, '<option value="neu" selected>Neuschnee</option>') && str_contains($hw, 'prio=neu') && preg_match('#<td class="[^"]*warn-(hoch|erheblich)"#', $hw) === 1,
        'Woche: Priorität bleibt in den Links, Warnzeichen in den Zellen');
 [, $hR] = holen($wPort, 'schnee.php?km=800&ansicht=reise');
-pruefe(preg_match('#id="r-schnee-a".*?<summary><span class="acc-t">Lawinenlage</span><span class="acc-r">Heute <span class="lw lw\d[^"]*"[^>]*>.*?LWS \d</span></span></summary>.*?Für die gewählten Tage gibt es noch keinen Lagebericht#su', $hR) === 1
+pruefe(preg_match('#id="r-schnee-a".*?<summary><span class="acc-t">Lawinenlage</span><span class="acc-r"><span class="acc-tag">Heute <span class="lw lw\d[^"]*"[^>]*>.*? \d</span></span></span></summary>.*?Für die gewählten Tage gibt es noch keinen Lagebericht#su', $hR) === 1
        && !str_contains($hR, 'Lawinenlage nur für heute und morgen'),
        'Reise: Lawinenlage von heute trotzdem (seit 10.12.2026)');
 [, $html] = holen($wPort, "schnee.php?region=schnee-a&nach=$t1");
