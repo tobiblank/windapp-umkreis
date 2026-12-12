@@ -558,12 +558,12 @@ foreach ($zkJson['regionen']['features'] ?? [] as $f) {
 }
 [$code, $hD] = holen($wPort, 'schnee_stunden.php?region=schnee-a');
 // Skitouren in der Gegend (seit 12.12.2026)
-pruefe(str_contains($hD, 'id="touren"') && str_contains($hD, 'tirol/test/" rel="noopener">Testtal ↗')
+pruefe(str_contains($hD, 'class="schnell-panel" id="touren" hidden') && str_contains($hD, 'aria-controls="touren"') && str_contains($hD, 'tirol/test/" rel="noopener"><span>Testtal<span class="leise klein">Almenrausch</span>')
        && str_contains($hD, 'https://www.camptocamp.org/routes?a=14434&amp;act=skitouring') && str_contains($hD, TOUREN_HINWEIS),
-       'Detailseite: Abschnitt Skitouren mit Regionsseite, camptocamp und Hinweis');
+       'Detailseite: Skitouren oben in der Schnellleiste, aufklappbar, mit Regionsseite, camptocamp und Hinweis');
 [, $hT] = holen($wPort, 'schnee.php?km=800');
-pruefe(str_contains($hT, 'schnee_stunden.php?region=schnee-a#touren') && str_contains($hT, '>Skitouren</a></p>'),
-       'Kachel: Knopf Skitouren in der Maps-Zeile');
+pruefe(str_contains($hT, 'schnee_stunden.php?region=schnee-a#touren') && preg_match('#<div class="knoepfe">.*?>Skitouren</a>#s', $hT) === 1,
+       'Kachel: Knopf Skitouren in der Knopfreihe');
 $zkD = preg_match('#<script type="application/json" id="zoomkarte-daten">(.*?)</script>#s', $hD, $mz) ? json_decode($mz[1], true) : null;
 $eigen = array_values(array_filter($zkD['regionen']['features'] ?? [], fn($f) => ($f['properties']['rang'] ?? 0) == 1000));
 pruefe($code === 200 && ohne_php_meldung($hD) && str_contains($hD, 'id="gelaende"') && str_contains($hD, 'class="zoomkarte eingebettet"')
@@ -586,7 +586,8 @@ pruefe(str_contains($html, 'id="heimBus"') && str_contains($html, 'data-art="ski
        && preg_match('/class="heim" id="heim"[^>]* data-wohin="[\d.]+,[\d.]+"/', $html) && preg_match('/data-schneit="[\d.]+,[\d.]+,\d+"/', $html)
        && str_contains($html, 'id="ton"') && strrpos($html, 'class="heim"') > strrpos($html, 'class="punkt '),
        'Karte: Männchen mit Ziel (Pulvertag), Bus mit Ski auf dem Dach, Ski am Ziel, Flocken an guten Regionen, Ton-Schalter');
-pruefe(preg_match('#id="r-schnee-a".*?<p class="maps klein"><a class="maps-knopf" href="https://www.google.com/maps/search/\?api=1&amp;query=[\d.%C-]+"#s', $html) === 1, 'Schnee-Karte: Maps-Knopf');
+pruefe(preg_match('#id="r-schnee-a".*?<div class="knoepfe">\s*<a class="maps-knopf haupt" href="schnee_stunden\.php[^"]*">Details ›</a>\s*<a class="maps-knopf" href="https://www.google.com/maps/search/\?api=1&amp;query=[\d.%C-]+"#s', $html) === 1,
+       'Schnee-Kachel: Knopfreihe mit Details und Maps (seit 12.12.2026)');
 if (getenv('UMKREIS_SCHNEE_OFFEN')) {   // zum Ansehen im Browser: Schnee-Seite eine Weile offen lassen (Sekunden in UMKREIS_SEITE_SEK)
     file_put_contents(getenv('UMKREIS_SCHNEE_OFFEN'), (string)$wPort);
     sleep((int)(getenv('UMKREIS_SEITE_SEK') ?: 90));
@@ -618,7 +619,7 @@ pruefe(preg_match('#id="r-schnee-b".*?ausgegeben heute \d+:\d\d, gültig bis \S+
        && str_contains($html, 'Hinweis von Wohinfahrma: Lawinenwarnstufe 4') && str_contains($html, 'Warndreiecke und ihre Texte sind Hinweise von Wohinfahrma')
        && !str_contains($html, 'lawine-stoerung'),
        'Lawinenlage: Ausgabe und Gültigkeit, Auszug mit Quelle, eigene Hinweise benannt, ohne Störung kein Störungshinweis');
-pruefe(preg_match('#id="r-schnee-d".*?Lawinenlage: <a href="https://example.org/bericht"#s', $html) === 1 && !preg_match('#id="r-schnee-d".*?class="lw lw#s', explode('id="r-schnee-a"', $html)[0] ?? ''),
+pruefe(preg_match('#id="r-schnee-d".*?<div class="acc lawine-ohne"><span class="acc-t">Lawinenlage</span><span class="acc-r"><a href="https://example.org/bericht"#s', $html) === 1 && !preg_match('#id="r-schnee-d".*?class="lw lw#s', explode('id="r-schnee-a"', $html)[0] ?? ''),
        'nicht freigegebener Dienst: nur Link, keine Stufe');
 pruefe(str_contains($html, '<nav class="modus" aria-label="Modus"><a href="./">Wind</a><a href="schnee.php" aria-current="page">Schnee</a>'), 'Schalter Wind · Schnee');
 pruefe(str_contains($html, '<details class="karte landkarte" id="landkarte" open>') && str_contains($html, 'class="punkt s-go"'), 'Karte mit blauen Punkten');
@@ -627,7 +628,8 @@ pruefe(str_contains($html, 'class="windfeld schneefeld schneeraster feld-neu"') 
 pruefe(str_contains($html, 'class="windfeld schneefeld schneeraster feld-hs"') && str_contains($html, 'data-feld="hs"') && str_contains($html, 'Schneehöhe im Modell: 80 cm')
        && str_contains($html, 'class="windskala hsskala"') && str_contains($html, 'Fläche: Schneehöhe im Modell'),
        'Karte: Schneehöhe als zweite Fläche mit eigener Legende und Wahl');
-pruefe(str_contains($html, 'class="teilen" hidden') && str_contains($html, 'Abfahrt bis'), 'gute Tage: Teilen und Abfahrt');
+pruefe(str_contains($html, 'class="teilen maps-knopf" hidden') && str_contains($html, 'Abfahrt bis') && str_contains($html, '<ul class="pulvertage">')
+       && str_contains($html, 'class="pulver-tag"'), 'gute Tage: kurze Zeile je Pulvertag, Abfahrt, Teilen in der Knopfreihe');
 pruefe(!str_contains($html, 'name="sport"') && !str_contains($html, 'sport=') && str_contains($html, 'Pulvertag:') && str_contains($html, '<b>Pulvertag</b>'),
        'keine Sportart mehr: kein Schalter, keine Links mit sport=, gute Tage heißen Pulvertag');
 [, $hs] = holen($wPort, 'schnee_stunden.php?region=schnee-a&tag=' . $t1);
@@ -662,28 +664,29 @@ pruefe($cF === 200 && ohne_php_meldung($hF) && str_contains($hF, 'id="r-schnee-a
        && str_contains($hF, 'name="fav" value="schnee-a,schnee-c"') && str_contains($hF, 'fav=schnee-a%2Cschnee-c') && !str_contains($hF, '&lt;x&gt;')
        && str_contains($hF, 'class="fav" data-id="schnee-a" aria-pressed="true"'),
        'nur deine Regionen: ohne Umkreis, unbekannte ids weg, Auswahl behält fav');
-pruefe(preg_match('#id="r-schnee-a".*?Schneehöhe gemessen heute .*?Gutalm <span class="leise">2.450 m</span> <b>42 cm</b>.*?\(24 h \+5\)#s', $html) === 1 && !str_contains($html, 'Fehlerkopf')
-       && str_contains($html, 'Messwerte: <a href="https://lawinen.report/weather/stations"'), 'Liste: gemessene Schneehöhe mit Änderung, Messfehler ausgeblendet, Quelle im Fuß');
-pruefe(preg_match('#id="r-schnee-d".*?Schneehöhe im Modell, Stand \w\w \d+\.\d+\. \(<a href="https://data.hub.geosphere.at/dataset/snowgrid_cl-v2-1d-1km"[^>]*>SNOWGRID ↗</a>\):</span> <span[^>]*>2.350 m <b>18 cm</b>.*?\(Vortag \+3\)#s', $html) === 1
+pruefe(preg_match('#id="r-schnee-a".*?<details class="acc messwerte"><summary><span class="acc-t">Schneehöhe gemessen</span><span class="acc-r">[\d–]+ cm</span></summary>.*?<th scope="row">Gutalm</th><td>2.450 m</td><td class="hs">42 cm</td><td class="d">\+5</td>.*?gemessen heute #s', $html) === 1 && !str_contains($html, 'Fehlerkopf')
+       && str_contains($html, 'Messwerte: <a href="https://lawinen.report/weather/stations"'), 'Liste: gemessene Schneehöhe als Tabelle zum Aufklappen, Spanne in der Zeile, Messfehler ausgeblendet, Quelle im Fuß');
+pruefe(preg_match('#id="r-schnee-d".*?<span class="acc-t">Schneehöhe im Modell</span><span class="acc-r">≈ 18 cm</span>.*?<tr class="modell"[^>]*><th scope="row">Modell</th><td>2.350 m</td><td class="hs">≈ 18 cm</td><td class="d">\+3</td>.*?Modell Stand \w\w \d+\.\d+\. · <a href="https://data.hub.geosphere.at/dataset/snowgrid_cl-v2-1d-1km"[^>]*>SNOWGRID ↗</a>#s', $html) === 1
        && !preg_match('#id="r-schnee-d".*?Schneehöhe gemessen#s', explode('id="r-schnee-a"', $html)[0] . 'x') && str_contains($html, 'Modellwerte: <a href="https://data.hub.geosphere.at/dataset/snowgrid_cl-v2-1d-1km"'),
        'Liste: SNOWGRID als Modellwert abgesetzt, nicht als Messung');
 $karte = fn(string $id) => explode('<article', explode('id="r-' . $id . '"', $html, 2)[1] ?? '')[0];
 $wa = $karte('schnee-a');
-pruefe(str_contains($wa, '>Cam Gutalm ↗</a> <span class="leise">an der Station Gutalm</span>') && str_contains($wa, 'title="Gutalm - Blick nach Süden, 2.450 m"')
-       && substr_count($wa, 'https://example.org/cam/tal/') === 1 && str_contains($wa, '>Cam Tal ↗</a> <span class="leise">3,4 km von Sprungjoch</span>'),
+pruefe(str_contains($wa, '<span>Cam Gutalm<span class="leise klein">an der Station Gutalm</span></span>↗</a>') && str_contains($wa, 'title="Gutalm - Blick nach Süden, 2.450 m, an der Station Gutalm"')
+       && substr_count($wa, 'https://example.org/cam/tal/') === 1 && str_contains($wa, '<span>Cam Tal<span class="leise klein">3,4 km von Sprungjoch</span>')
+       && str_contains($wa, '<span class="acc-t">Webcams</span><span class="acc-r">2</span>'),
        'Liste: Webcam an der Station, nächste Webcam mit Entfernung, geteilte Webcam nur einmal (bei der nächsten Station)');
-pruefe(str_contains($karte('schnee-b'), '>Cam Hundert ↗</a> <span class="leise">12 km von Hundertelf</span>'), 'Liste: Webcam ab 10 km ohne Nachkomma');
+pruefe(str_contains($karte('schnee-b'), '<span>Cam Hundert<span class="leise klein">12 km von Hundertelf</span>'), 'Liste: Webcam ab 10 km ohne Nachkomma');
 $wd = $karte('schnee-d');
-pruefe(str_contains($wd, '>Cam Region D ↗</a> <span class="leise">rund 4,2 km vom Tourengebiet</span>') && !str_contains($wd, 'cam/modell'),
+pruefe(str_contains($wd, '<span>Cam Region D<span class="leise klein">rund 4,2 km vom Tourengebiet</span>') && !str_contains($wd, 'cam/modell'),
        'Liste: nur SNOWGRID-Punkte → Webcam der Region, keine zum Modellpunkt');
-pruefe(str_contains($karte('schnee-c'), '>Cam Region C ↗</a> <span class="leise">im Gebiet</span>') && str_contains($html, 'Webcams: verlinkt, nicht eingebunden'),
+pruefe(str_contains($karte('schnee-c'), '<span>Cam Region C<span class="leise klein">im Gebiet</span>') && str_contains($html, 'Webcams: verlinkt, nicht eingebunden'),
        'Liste: Station ohne Webcam → Webcam der Region ohne km; Quelle im Fuß');
 $wb = $karte('schnee-b');
-pruefe(preg_match('#Schneehöhe gemessen heute [^(]*\(<a href="https://www.slf.ch/" rel="noopener">WSL-Institut für Schnee- und Lawinenforschung SLF ↗</a>, <a href="https://data.hub.geosphere.at/dataset/tawes-v1-10min"[^>]*>GeoSphere ↗</a>, <a href="https://www.meteoschweiz.admin.ch/"#u', $wb) === 1
-       && preg_match('#Imeins <span class="leise">2.600 m</span> <b>36 cm</b> <span class="leise" title="[^"]*">\(Vortag \+5\)</span> <span class="leise" title="[^"]*SNOWPACK[^"]*">· Neuschnee 6 cm \(Modell SNOWPACK\)</span>#u', $wb) === 1
+pruefe(preg_match('#gemessen heute [^<]*· <a href="https://www.slf.ch/" rel="noopener">WSL-Institut für Schnee- und Lawinenforschung SLF ↗</a> · <a href="https://data.hub.geosphere.at/dataset/tawes-v1-10min"[^>]*>GeoSphere ↗</a> · <a href="https://www.meteoschweiz.admin.ch/"#u', $wb) === 1
+       && preg_match('#<th scope="row">Imeins<br><span class="leise" title="[^"]*SNOWPACK[^"]*">Neuschnee 6 cm \(Modell SNOWPACK\)</span></th><td>2.600 m</td><td class="hs">36 cm</td><td class="d">\+5</td>#u', $wb) === 1
        && !str_contains($wb, 'Imzwei') && str_contains($html, 'Messwerte: <a href="https://www.slf.ch/"'),
        'Liste: SLF IMIS mit Tageswert, Neuschnee als Modell SNOWPACK gekennzeichnet, Quelle SLF mit Link auf slf.ch');
-pruefe(preg_match('#id="r-schnee-c".*?Schneehöhe gemessen heute .*?Bezett eins <span class="leise">2.450 m</span> <b>26 cm</b>.*?\(24 h \+6\).*?Bezett zwei <span class="leise">2.000 m</span> <b>0 cm</b>#s', $html) === 1,
+pruefe(preg_match('#id="r-schnee-c".*?<th scope="row">Bezett eins</th><td>2.450 m</td><td class="hs">26 cm</td><td class="d">\+6</td>.*?<th scope="row">Bezett zwei</th><td>2.000 m</td><td class="hs">0 cm</td>#s', $html) === 1,
        'Liste: Südtiroler Stationen');
 [, $hHs] = holen($wPort, 'schnee.php?km=800&prio=hs');
 [, $hHsW] = holen($wPort, 'schnee.php?km=800&prio=hs&ansicht=woche');
@@ -697,7 +700,7 @@ pruefe($hsReihe[1] === ['schnee-b', 'schnee-a', 'schnee-d', 'schnee-c'] && str_c
 pruefe(str_contains($hw, '<option value="neu" selected>Neuschnee</option>') && str_contains($hw, 'prio=neu') && preg_match('#<td class="[^"]*warn-(hoch|erheblich)"#', $hw) === 1,
        'Woche: Priorität bleibt in den Links, Warnzeichen in den Zellen');
 [, $hR] = holen($wPort, 'schnee.php?km=800&ansicht=reise');
-pruefe(preg_match('#id="r-schnee-a".*?<summary>Lawinenlage: Heute (⚠&\#xFE0E; )?LWS \d</summary>.*?Für die gewählten Tage gibt es noch keinen Lagebericht#su', $hR) === 1
+pruefe(preg_match('#id="r-schnee-a".*?<summary><span class="acc-t">Lawinenlage</span><span class="acc-r">Heute <span class="lw lw\d[^"]*"[^>]*>.*?LWS \d</span></span></summary>.*?Für die gewählten Tage gibt es noch keinen Lagebericht#su', $hR) === 1
        && !str_contains($hR, 'Lawinenlage nur für heute und morgen'),
        'Reise: Lawinenlage von heute trotzdem (seit 10.12.2026)');
 [, $html] = holen($wPort, "schnee.php?region=schnee-a&nach=$t1");
@@ -708,10 +711,10 @@ pruefe(str_contains($html, 'class="s-schnee"') && str_contains($html, 'class="s-
        'Stundenseite: Schneebalken, Schneefallgrenze, Lawinenlage, Spanne des Ensembles, Regeln einzeln');
 [, $html] = holen($wPort, 'schnee_stunden.php?region=schnee-a&tag=' . $t0);
 pruefe(str_contains($html, 'Schneehöhe gemessen') && str_contains($html, 'Sprungjoch'), 'Stundenseite heute: gemessene Schneehöhe');
-pruefe(str_contains($html, 'Webcams:') && str_contains($html, 'https://example.org/cam/gutalm/'), 'Stundenseite heute: Webcams');
+pruefe(str_contains($html, 'aria-controls="webcams"') && str_contains($html, 'class="schnell-panel" id="webcams" hidden') && str_contains($html, 'https://example.org/cam/gutalm/'), 'Stundenseite heute: Webcams in der Schnellleiste');
 [, $hMorgen] = holen($wPort, 'schnee_stunden.php?region=schnee-a&tag=' . $t1);
 pruefe(!str_contains($hMorgen, 'Schneehöhe gemessen'), 'Stundenseite morgen: keine Messung');
-pruefe(str_contains($hMorgen, 'Webcams:') && str_contains($hMorgen, 'https://example.org/cam/gutalm/'), 'Stundenseite morgen: Webcams trotzdem (zeigen das Bild von jetzt)');
+pruefe(str_contains($hMorgen, 'aria-controls="webcams"') && str_contains($hMorgen, 'https://example.org/cam/gutalm/'), 'Stundenseite morgen: Webcams trotzdem (zeigen das Bild von jetzt)');
 [, $hOhneS] = holen($wPort, 'schnee_stunden.php?region=schnee-a&tag=' . $t3);
 pruefe(preg_match('#Kein gültiger Lagebericht für diesen Tag\..*?<span class="leise">abgerufen heute \d+:\d\d</span>#u', $hOhneS) === 1,
        'ohne gültigen Bericht: trotzdem, wann zuletzt beim Dienst abgerufen wurde');

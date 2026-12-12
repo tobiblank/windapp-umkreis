@@ -54,17 +54,24 @@ function maps_ziele(array $region): array
     return $ziele;
 }
 
-/** Zeile mit den Maps-Knoepfen fuer eine Regionskarte; $extra (HTML) steht dahinter in derselben Zeile */
-function maps_html(array $region, string $extra = ''): string
+/** Nur die Maps-Knoepfe (seit 12.12.2026 auch in der Knopfreihe der Schnee-Kacheln) */
+function maps_knoepfe_html(array $region): string
 {
     $e = fn(string $s) => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $pin = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
     $ohneSpots = empty($region['spots']);
-    $o = '<p class="maps klein">' . ($ohneSpots ? '' : '<span class="leise">Maps</span>');
+    $o = '';
     foreach (maps_ziele($region) as [$name, $url, $genau]) {
         $titel = $name . ' auf Google Maps' . ($genau ? '' : ' (Suche nach dem Namen, kann danebenliegen)');
         $o .= '<a class="maps-knopf" href="' . $e($url) . '" rel="noopener" title="' . $e($titel) . '">'
             . $pin . ($ohneSpots ? 'Maps' : $e($name)) . '</a>';
     }
-    return $o . $extra . '</p>';
+    return $o;
+}
+
+/** Zeile mit den Maps-Knoepfen fuer eine Regionskarte; $extra (HTML) steht dahinter in derselben Zeile */
+function maps_html(array $region, string $extra = ''): string
+{
+    $ohneSpots = empty($region['spots']);
+    return '<p class="maps klein">' . ($ohneSpots ? '' : '<span class="leise">Maps</span>') . maps_knoepfe_html($region) . $extra . '</p>';
 }

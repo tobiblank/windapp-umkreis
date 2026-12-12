@@ -406,16 +406,16 @@ function lawine_html(array $region, array $lagenTage, array $dienste, array $tag
     $kurze = array_values(array_unique(array_merge([$heuteT], array_filter($kurze, fn($t) => (int)$heute->diff(new DateTimeImmutable($t, $tzSeite))->format('%r%a') <= 1))));
     $ohneTage = !array_intersect($tage, $kurze);
     if (!lawine_freigegeben($region, $dienste)) {
-        return '<div class="lawine klein"><p>Lawinenlage: ' . $link . ' <span class="leise">(die Stufe zeigen wir hier, sobald die Nutzung mit dem Warndienst geklärt ist)</span></p></div>';
+        return '<div class="acc lawine-ohne"><span class="acc-t">Lawinenlage</span><span class="acc-r">' . $link . '</span></div>';
     }
     $stoerung = lawine_stoerung($lagen[$region['warndienst']] ?? null);
     $zus = [];
     foreach ($kurze as $t) {
         $l = $lagenTage[$t] ?? null;
         $tend = $l ? null : lawine_tendenz($region, $lagen, $t);
-        $zus[] = h(tag_kurz($t, $heute)) . ' ' . ($l ? (lawine_warnung($l) ? '⚠&#xFE0E; ' : '') . 'LWS ' . ($l['stufe'] ?: '–') : ($tend ? trim('Tendenz ' . $tend['pfeil']) : 'kein Bericht'));
+        $zus[] = h(tag_kurz($t, $heute)) . ' ' . ($l ? lawine_abzeichen($l) : ($tend ? trim('Tendenz ' . $tend['pfeil']) : 'kein Bericht'));
     }
-    $o = '<details class="lawine klein"' . ($stoerung ? ' open' : '') . '><summary>Lawinenlage: ' . implode(', ', $zus) . ($stoerung ? ' · <span class="lawine-stoerung">Abruf gestört</span>' : '') . '</summary>';
+    $o = '<details class="acc lawine-acc"' . ($stoerung ? ' open' : '') . '><summary><span class="acc-t">Lawinenlage</span><span class="acc-r">' . implode(' · ', $zus) . ($stoerung ? ' · <span class="lawine-stoerung">Abruf gestört</span>' : '') . '</span></summary><div class="acc-inhalt klein">';
     if ($stoerung) {
         $o .= stoerung_html($stoerung, $d);
     }
@@ -448,7 +448,7 @@ function lawine_html(array $region, array $lagenTage, array $dienste, array $tag
     if ($auszug) {
         $o .= '<p class="leise">' . h(lawine_auszug_text($auszug, $d)) . ' Vollständiger Bericht: ' . $link . '</p>';
     }
-    return $o . $warnungen . '<p class="leise">' . h(HAFTUNG) . '</p></details>';
+    return $o . $warnungen . '<p class="leise">' . h(HAFTUNG) . '</p></div></details>';
 }
 
 /** Hinweis bei gestoertem Abruf eines Warndiensts (lawine_stoerung()) */
@@ -871,31 +871,45 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
         <?php endif ?>
       <?php endforeach ?>
     </div>
+    <?php // Seit 12.12.2026 (Wunsch Tobias: weniger Text unter den Kacheln): je Pulvertag eine kurze Zeile,
+          // eine Knopfreihe, alles Weitere einklappbar (Lawinenlage, Messwerte, Webcams)
+      $dienstR = $dienste[$r['warndienst']] ?? null;
+      $ersterGut = array_key_first($guteTage);
+      $warnStufe = 0;
+    ?>
     <?php if ($guteTage): ?>
-      <ul class="details klein">
-        <?php foreach ($guteTage as $t => $d): ?>
+      <ul class="pulvertage">
+        <?php foreach ($guteTage as $t => $d): $lageT = $lageVon[$r['id']][$t] ?? null; $warn = lawine_warnung($lageT); if ($warn) { $warnStufe = max($warnStufe, (int)$lageT['stufe']); } ?>
           <li>
-            <b><?= h(tag_kurz($t, $heute)) ?>:</b>
-            <span>Pulvertag: <?= h(implode(', ', array_filter([cm($d['det']['neu72']) . ' in 72 h', schnee_himmel($d['det']['wolken']), $d['det']['kamm_stark'] ? 'viel Wind am Kamm' : null]))) ?> ·</span>
-            <?php if ($warn = lawine_warnung($lageVon[$r['id']][$t] ?? null)): ?><span class="lawine-warnung <?= $warn['klasse'] ?>">⚠&#xFE0E; <?= h($warn['text']) ?></span><?php endif ?>
-            <?php if (!$geteilt && ($ab = abfahrt_text($e, $t, $d))): ?><span class="abfahrt"><?= h($ab) ?> ·</span><?php endif ?>
-            <a class="stunden-link" href="<?= h(stunden_link($r, $t)) ?>">Details ›</a>
-            <?php if (teilenswert($d)): ?><button type="button" class="teilen" hidden
-              data-titel="<?= h('Wohinfahrma: ' . $r['name'] . ', ' . tag_datum($t, $tzSeite)) ?>"
-              data-text="<?= h(teilen_text($r, $t, $d, $tzSeite, $lageVon[$r['id']][$t] ?? null)) ?>"
-              data-url="<?= h('schnee.php?' . http_build_query(['region' => $r['id'], 'nach' => $t])) ?>"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Teilen</button><?php endif ?>
+            <a class="pulver-tag" href="<?= h(stunden_link($r, $t)) ?>">✓ <?= h(tag_kurz($t, $heute)) ?> Pulvertag</a>
+            <span><?= h(implode(' · ', array_filter([cm($d['det']['neu72']) . ' in 72 h', schnee_himmel($d['det']['wolken']), $d['det']['kamm_stark'] ? 'viel Wind am Kamm' : null]))) ?></span>
+            <?php if ($warn): ?><span class="lawine-warnung kurz <?= $warn['klasse'] ?>" title="<?= h($warn['text']) ?>">⚠&#xFE0E; Stufe <?= (int)$lageT['stufe'] ?></span><?php endif ?>
+            <?php if (!$geteilt && ($ab = abfahrt_text($e, $t, $d))): ?><span class="abfahrt leise klein"><?= h($ab) ?></span><?php endif ?>
           </li>
         <?php endforeach ?>
       </ul>
+      <?php if ($warnStufe && $dienstR): ?>
+        <p class="lawine-hinweis"><a class="lawine-warnung <?= $warnStufe >= 4 ? 'warn-hoch' : 'warn-erheblich' ?>" href="<?= h($dienstR['url_bericht']) ?>" rel="noopener" title="Hinweis von Wohinfahrma: Lawinenwarnstufe <?= $warnStufe ?>. Den Lagebericht lesen, bevor du losfährst.">⚠&#xFE0E; Stufe <?= $warnStufe ?> – erst Lagebericht lesen ↗</a></p>
+      <?php endif ?>
     <?php endif ?>
     <?php $offene = array_keys(array_filter($e['tage'], fn($x) => !empty($x['offen']))); ?>
     <?php if (!$guteTage || $offene): ?>
       <p class="klein leise"><?= $guteTage ? '' : 'Kein passender Tag in diesem Zeitraum.' ?><?= $offene ? ' Für ' . h(implode(', ', array_map(fn($x) => tag_kurz($x, $heute), $offene))) . ' gibt es noch keine Vorhersage.' : '' ?></p>
     <?php endif ?>
-    <?= $ansicht === 'bald' ? stationen_html(stationen_region($r, $messungen), $messnetze, $tzSeite, $heute) : '' ?>
-    <?= $ansicht === 'bald' ? webcams_html($r, $schnee['webcams'], $messnetze, $messungen) : '' ?>
-    <?= lawine_html($r, $lageVon[$r['id']] ?? [], $dienste, $tage, $lagen) ?>
-    <?= maps_html($r, touren_knopf_html($r, $schnee['tourenportale'])) ?>
+    <div class="knoepfe">
+      <a class="maps-knopf haupt" href="<?= h($ersterGut !== null ? stunden_link($r, $ersterGut) : $kartenZiel) ?>">Details ›</a>
+      <?= maps_knoepfe_html($r) ?>
+      <?= touren_knopf_html($r, $schnee['tourenportale']) ?>
+      <?php if ($ersterGut !== null && teilenswert($guteTage[$ersterGut])): $d = $guteTage[$ersterGut]; ?><button type="button" class="teilen maps-knopf" hidden
+        data-titel="<?= h('Wohinfahrma: ' . $r['name'] . ', ' . tag_datum($ersterGut, $tzSeite)) ?>"
+        data-text="<?= h(teilen_text($r, $ersterGut, $d, $tzSeite, $lageVon[$r['id']][$ersterGut] ?? null)) ?>"
+        data-url="<?= h('schnee.php?' . http_build_query(['region' => $r['id'], 'nach' => $ersterGut])) ?>" title="<?= h('Pulvertag ' . tag_kurz($ersterGut, $heute) . ' teilen') ?>"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Teilen</button><?php endif ?>
+    </div>
+    <div class="aufklapp">
+      <?= lawine_html($r, $lageVon[$r['id']] ?? [], $dienste, $tage, $lagen) ?>
+      <?= $ansicht === 'bald' ? stationen_block_html(stationen_region($r, $messungen), $messnetze, $tzSeite, $heute) : '' ?>
+      <?= $ansicht === 'bald' ? webcams_html($r, $schnee['webcams'], $messnetze, $messungen) : '' ?>
+    </div>
     <?php if (!empty($r['links'])): ?>
       <p class="links klein">Genauer:
         <?php foreach ($r['links'] as $i => $l): ?><?= $i ? ' · ' : '' ?><a href="<?= h($l['url']) ?>" rel="noopener"><?= h($l['name']) ?> ↗</a><?php endforeach ?>

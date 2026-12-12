@@ -516,3 +516,43 @@ html.zoomkarte-offen, html.zoomkarte-offen body { overflow: hidden; }
 .gelaende-seite > .zoomkarte-wahl { position: static; max-width: none; box-shadow: none; padding: 0; background: transparent; }
 .zoomkarte.eingebettet.voll ~ .zoomkarte-wahl { position: fixed; z-index: 1001; left: 8px; bottom: 34px; max-width: calc(100% - 110px);
   padding: 6px 10px 8px; background: var(--karte, var(--grund)); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+
+/* Aufgeräumte Kacheln und Detailseite (seit 12.12.2026, Wunsch Tobias): kurze Zeilen, Knopfreihe, Rest einklappbar */
+.pulvertage { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; font-size: 15px; }
+.pulvertage li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.pulver-tag { background: var(--s-go-bg); color: var(--s-go); border-radius: 999px; padding: 3px 10px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.lawine-warnung.kurz { display: inline; margin: 0; }
+.lawine-hinweis { margin: 6px 0 0; font-size: 15px; } .lawine-hinweis a { display: inline; text-decoration: none; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.knoepfe .maps-knopf, .schnell .maps-knopf { min-height: 40px; padding: 0 14px; font-size: 15px; gap: 6px; box-sizing: border-box; }
+.knoepfe .teilen { margin: 0; vertical-align: baseline; }
+.maps-knopf.haupt, .maps-knopf[aria-expanded="true"] { background: var(--akzent); color: var(--akzent-auf); border-color: var(--akzent); }
+.maps-knopf.warn-hoch { color: #d40000; } .maps-knopf.warn-erheblich { color: #b35f00; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .maps-knopf.warn-hoch { color: #ff6b6b; } :root:not([data-theme="light"]) .maps-knopf.warn-erheblich { color: #ffad42; } }
+:root[data-theme="dark"] .maps-knopf.warn-hoch { color: #ff6b6b; } :root[data-theme="dark"] .maps-knopf.warn-erheblich { color: #ffad42; }
+.aufklapp { margin-top: 12px; }
+.acc { border-top: 1px solid var(--linie); }
+.acc > summary, div.acc { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 46px; cursor: pointer; font-size: 15px; color: var(--leise); }
+div.acc { cursor: default; }
+.acc > summary::-webkit-details-marker { display: none; }
+.acc > summary::before { content: ""; flex: none; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); margin: 0 2px 0 2px; transition: transform .15s; }
+.acc[open] > summary::before { transform: rotate(45deg); }
+.acc-r { margin-left: auto; color: var(--text); font-weight: 600; text-align: right; }
+.acc-inhalt { padding: 0 0 12px; } .acc-inhalt p { margin: 0 0 6px; }
+.acc-fuss { margin: 6px 0 12px; }
+.messtabelle { width: 100%; border-collapse: collapse; }
+.messtabelle th, .messtabelle td { padding: 4px 0; text-align: right; font-weight: 400; vertical-align: baseline; }
+.messtabelle th:first-child { text-align: left; padding-right: 8px; }
+.messtabelle thead th { color: var(--leise); font-size: 12px; }
+.messtabelle td { color: var(--leise); padding-left: 10px; white-space: nowrap; }
+.messtabelle td.hs { color: var(--text); font: 600 17px/1.2 var(--zahlen); }
+.messtabelle tr.modell th, .messtabelle tr.modell td.hs { color: var(--leise); }
+.link-liste { display: grid; gap: 8px; margin: 0 0 10px; }
+.link-zeile { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; border: 1px solid var(--linie); border-radius: 12px; color: var(--text); text-decoration: none; font-size: 15px; box-sizing: border-box; }
+.link-zeile > span { flex: 1; display: flex; flex-direction: column; }
+.link-zeile, .link-zeile > :last-child { color: var(--akzent); } .link-zeile > span { color: var(--text); }
+.schnell { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.schnell-panel { background: var(--grund); border-radius: 14px; padding: 12px; margin: 0 0 12px; }
+.schnell-panel[hidden] { display: none; }
+.schnell-panel h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--leise); }
+.schnell-panel .link-liste { margin: 0 0 6px; } .schnell-panel p { margin: 0; }
