@@ -23,7 +23,7 @@
         {
           "id": "stegen",
           "name": "Stegen",
-          "punkt": [48.0489, 11.1614],
+          "punkt": [48.0748, 11.135],
           "windlagen": [
             {"name": "Süd-Südwest", "sektor": [165, 240], "charakter": "konstant"},
             {"name": "West", "sektor": [240, 275], "charakter": "brauchbar"},
@@ -31,7 +31,7 @@
             {"name": "Ost", "sektor": [45, 135], "charakter": "gleichmäßig"}
           ],
           "ablandig": [],
-          "hinweis": "Sektoren aus stegen-wind (analysis/README.md, nach Tobias' Erfahrung). Prüfen: ist WNW-N an Stegen fahrbar oder ablandig?"
+          "hinweis": "Sektoren aus stegen-wind (analysis/README.md, nach Tobias' Erfahrung). Prüfen: ist WNW-N an Stegen fahrbar oder ablandig? Punkt seit 12.12.2026 = Einstieg aus Tobias' GPS-Spuren (stegen-wind analysis/garmin_export.py); vorher der Modell-Gitterpunkt 48.0489/11.1614, der am Wörthsee liegt (Maps-Knopf führte dorthin)."
         },
         {
           "id": "herrsching",
@@ -45,11 +45,12 @@
         {
           "id": "eching",
           "name": "Eching",
+          "punkt": [48.0696, 11.1145],
           "windlagen": [
             {"name": "Ost", "sektor": [45, 135], "charakter": "gleichmäßig"}
           ],
           "ablandig": [],
-          "hinweis": "Bei Ostwind (Tobias). Sektor wie Ost in stegen-wind."
+          "hinweis": "Bei Ostwind (Tobias). Sektor wie Ost in stegen-wind. Punkt seit 12.12.2026 = Einstieg aus Tobias' GPS-Spuren (stegen-wind analysis/garmin_export.py)."
         }
       ],
       "links": [
