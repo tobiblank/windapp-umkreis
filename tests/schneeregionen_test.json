@@ -98,9 +98,15 @@
       "stationen": {"d-tour": {"name": "D, Tourhöhe", "hoehe": 2350, "lat": 47.21, "lon": 12.01}, "d-mitte": {"name": "D, mittlere Höhe", "hoehe": 1700, "lat": 47.2, "lon": 12.0}}
     }
   },
+  "tourenportale": {
+    "almenrausch": {"name": "Almenrausch", "url": "https://www.almenrausch.at/touren/skitouren/"},
+    "camptocamp": {"name": "camptocamp.org", "url": "https://www.camptocamp.org/"}
+  },
   "regionen": [
     {
       "id": "schnee-a",
+      "c2c_gebiet": {"a": 14434, "name": "Stubaier Alpen"},
+      "touren": [{"portal": "almenrausch", "url": "https://www.almenrausch.at/touren/skitouren/tirol/test/", "titel": "Testtal"}],
       "name": "Schneeregion A",
       "land": "CH",
       "punkt": [47.2, 11.0],
