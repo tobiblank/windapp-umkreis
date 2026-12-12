@@ -29,6 +29,27 @@ $f = implode(' | ', schneeregionen_pruefen($kaputt));
 pruefe(str_contains($f, 'freigegeben AT-') && str_contains($f, 'hoehe_tal') && str_contains($f, 'warndienst fehlt')
        && str_contains($f, 'eaws oder eaws_namen') && str_contains($f, 'eaws CH-1 gehört nicht'), 'fehlerhafter Katalog: alle Fehler gemeldet');
 
+echo "Schnee: Skitouren-Links\n";
+[$mx, $my] = touren_mercator(47.0, 11.0);
+pruefe(abs($mx - 1224514.4) < 1 && abs($my - 5942074.1) < 1, 'Web-Mercator: 47° N, 11° O');
+$bb = touren_c2c_bbox([47.0, 11.0], 12);
+pruefe($bb[0] < 1224514 && $bb[2] > 1224514 && $bb[1] < 5942074 && $bb[3] > 5942074 && abs(($bb[2] - $bb[0]) - 2 * 12000 / cos(deg2rad(47.0))) < 200,
+       'camptocamp-Rechteck um den Punkt, 24 km breit (in Mercator-Metern gestreckt)');
+$tk = schnee_katalog_laden(__DIR__ . '/schneeregionen_test.json');
+$tl = touren_links($tk['regionen'][0], $tk['tourenportale']);
+pruefe(count($tl) === 2 && $tl[0][0] === 'almenrausch' && $tl[1] === ['camptocamp', 'Stubaier Alpen', 'https://www.camptocamp.org/routes?a=14434&act=skitouring']
+       && touren_links($tk['regionen'][1], $tk['tourenportale']) === [] && touren_links($tk['regionen'][0], []) === [],
+       'touren_links: Regionsseiten, dann die Gebirgsgruppe auf camptocamp; ohne Eintrag oder Portale nichts');
+$kt = json_decode(file_get_contents(__DIR__ . '/schneeregionen_test.json'), true);
+$kt['regionen'][0]['touren'][] = ['portal' => 'almenrausch', 'url' => 'https://example.org/x', 'titel' => 'X'];
+$kt['regionen'][1]['touren'] = [['portal' => 'gibtsnicht', 'url' => 'https://example.org/', 'titel' => 'Y']];
+$kt['regionen'][2]['c2c_gebiet'] = ['a' => '14434'];
+$ft = implode(' | ', touren_pruefen($kt));
+pruefe(str_contains($ft, 'zu almenrausch') && str_contains($ft, 'gibtsnicht steht nicht') && str_contains($ft, 'c2c_gebiet braucht'),
+       'touren_pruefen: fremde Adresse, unbekanntes Portal, kaputtes c2c_gebiet gemeldet');
+$ohneGebiet = array_column(array_filter($sk['regionen'], fn($r) => empty($r['c2c_gebiet'])), 'id');
+pruefe(!$ohneGebiet, 'echter Katalog: jede Region hat eine Gebirgsgruppe auf camptocamp' . ($ohneGebiet ? ' (fehlt: ' . implode(', ', $ohneGebiet) . ')' : ''));
+
 echo "Schnee: Neuschnee je Stunde\n";
 pruefe(abs(schnee_neu_stunde(2.0, 0.0, 1200.0, null, 2400) - 1.4) < 1e-9, 'Grenze unter Tourhöhe: 2 mm = 1,4 cm');
 pruefe(schnee_neu_stunde(2.0, 1.4, 2800.0, null, 2400) === 0.0, 'Grenze über Tourhöhe: Regen, kein Schnee (auch wenn snowfall etwas meldet)');
@@ -536,6 +557,13 @@ foreach ($zkJson['regionen']['features'] ?? [] as $f) {
     }
 }
 [$code, $hD] = holen($wPort, 'schnee_stunden.php?region=schnee-a');
+// Skitouren in der Gegend (seit 12.12.2026)
+pruefe(str_contains($hD, 'id="touren"') && str_contains($hD, 'tirol/test/" rel="noopener">Testtal ↗')
+       && str_contains($hD, 'https://www.camptocamp.org/routes?a=14434&amp;act=skitouring') && str_contains($hD, TOUREN_HINWEIS),
+       'Detailseite: Abschnitt Skitouren mit Regionsseite, camptocamp und Hinweis');
+[, $hT] = holen($wPort, 'schnee.php?km=800');
+pruefe(str_contains($hT, 'schnee_stunden.php?region=schnee-a#touren') && str_contains($hT, '>Skitouren</a></p>'),
+       'Kachel: Knopf Skitouren in der Maps-Zeile');
 $zkD = preg_match('#<script type="application/json" id="zoomkarte-daten">(.*?)</script>#s', $hD, $mz) ? json_decode($mz[1], true) : null;
 $eigen = array_values(array_filter($zkD['regionen']['features'] ?? [], fn($f) => ($f['properties']['rang'] ?? 0) == 1000));
 pruefe($code === 200 && ohne_php_meldung($hD) && str_contains($hD, 'id="gelaende"') && str_contains($hD, 'class="zoomkarte eingebettet"')

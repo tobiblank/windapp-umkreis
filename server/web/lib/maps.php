@@ -54,8 +54,8 @@ function maps_ziele(array $region): array
     return $ziele;
 }
 
-/** Zeile mit den Maps-Knoepfen fuer eine Regionskarte */
-function maps_html(array $region): string
+/** Zeile mit den Maps-Knoepfen fuer eine Regionskarte; $extra (HTML) steht dahinter in derselben Zeile */
+function maps_html(array $region, string $extra = ''): string
 {
     $e = fn(string $s) => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $pin = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
@@ -66,5 +66,5 @@ function maps_html(array $region): string
         $o .= '<a class="maps-knopf" href="' . $e($url) . '" rel="noopener" title="' . $e($titel) . '">'
             . $pin . ($ohneSpots ? 'Maps' : $e($name)) . '</a>';
     }
-    return $o . '</p>';
+    return $o . $extra . '</p>';
 }
