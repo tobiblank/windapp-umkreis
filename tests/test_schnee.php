@@ -214,6 +214,33 @@ pruefe(str_contains(relief_svg($innen, $rd, $beide), 'href="relief.webp')
        && preg_match('#<mask id="relief-maske" maskUnits="userSpaceOnUse" x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"><rect x="\1" y="\2" width="\3" height="\4" fill="\#fff"/>#', relief_svg([$raA[0] - 2, $raA[1] + 5, 10, 10], $rd, $beide), $mm) === 1 && (float)$mm[3] > 100
        && preg_match('#relief_europa\.webp[^>]*mask="url\(\#relief-maske\)"/><image class="relief" href="relief\.webp#', relief_svg([$raA[0] - 2, $raA[1] + 5, 10, 10], $rd, $beide)) === 1
        && relief_svg([0, 0, 5, 5], $rd, ['fehlt.json']) === '', 'Relief Wind-Karte: Alpen fein; ragt der Ausschnitt hinaus, Europa ausgespart darunter (Maske deckt das ganze Europabild)');
+// Flaeche als weiches Bild (seit 15.12.2026): Werte zwischen den Zellmitten verteilt, dann gefaerbt
+$pngPixel = function (string $url): array {
+    $d = base64_decode(substr($url, strlen('data:image/png;base64,')));
+    [, $w, $h] = unpack('N2', substr($d, 16, 8)) + [0, 0, 0];
+    $roh = gzuncompress(substr($d, 41, unpack('N', substr($d, 33, 4))[1]));
+    $px = [];
+    for ($y = 0; $y < $h; $y++) {
+        for ($x = 0; $x < $w; $x++) {
+            $px[$y][$x] = array_values(unpack('C4', substr($roh, $y * (1 + 4 * $w) + 1 + 4 * $x, 4)));
+        }
+    }
+    return [$w, $h, $px];
+};
+$rb = raster_bild([[47.0, 11.0, 10], [47.0, 11.25, 40], [47.0, 11.5, null], [46.75, 11.5, 1]], 0.25, 'schneehoehe_rgb', SCHNEEHOEHE_AB, 4);
+[$rbW, $rbH, $rbPx] = $pngPixel($rb['url']);
+$rgb = fn(array $p): array => array_slice($p, 0, 3);
+pruefe($rbW === 12 && $rbH === 8 && $rb['nw'] === [47.125, 10.875] && $rb['so'] === [46.625, 11.625]
+       && $rgb($rbPx[1][0]) === schneehoehe_rgb(10) && $rbPx[1][0][3] === 255 && $rgb($rbPx[1][7]) === schneehoehe_rgb(40)
+       && $rgb($rbPx[1][4]) === schneehoehe_rgb(10 + 30 * 0.625) && $rbPx[1][7][3] < 255 && $rbPx[1][11][3] === 0 && $rbPx[7][0][3] === 0,
+       'Rasterbild: Ecken, Werte zwischen den Zellen verteilt und erst dann gefärbt, ohne Wert und unter 2 cm durchsichtig');
+pruefe(raster_bild([[47.0, 11.0, 1], [47.0, 11.25, null]], 0.25, 'schneehoehe_rgb', SCHNEEHOEHE_AB) === null && raster_bild([], 0.25, 'schneehoehe_rgb', 2) === null,
+       'Rasterbild: ohne Wert ab der Schwelle kein Bild');
+pruefe(schneehoehe_rgb(2) === SCHNEEHOEHE_SKALA[2] && schneehoehe_rgb(1) === SCHNEEHOEHE_SKALA[2] && schneehoehe_rgb(100) === SCHNEEHOEHE_SKALA[100]
+       && schneehoehe_rgb(999) === SCHNEEHOEHE_SKALA[300]
+       && schneehoehe_rgb(sqrt(20 * 50)) === array_map(fn($a, $b) => (int)round(($a + $b) / 2), SCHNEEHOEHE_SKALA[20], SCHNEEHOEHE_SKALA[50])
+       && preg_match('#<span style="left: 0%">2</span>.*<span style="left: 100%">300\+ cm</span>#', schneehoehe_legende()) === 1,
+       'Schneehöhe: Farbskala logarithmisch (Mitte zwischen 20 und 50 cm bei 32 cm), Legende 2 bis 300+ cm');
 pruefe(schnee_im_umriss(47.27, 11.39) && schnee_im_umriss(46.5, 9.84) && !schnee_im_umriss(48.14, 11.58) && !schnee_im_umriss(45.46, 9.19),
        'Alpenumriss: Innsbruck und Engadin drin, München und Mailand nicht');
 $lagen = lawine_laden("$tmp/schnee");
@@ -543,13 +570,14 @@ pruefe(!str_contains($html, 'id="zoomkarteKnopf"') && !str_contains($html, 'zoom
 file_put_contents("$sSite/karte/daten/basis.pmtiles", 'x');
 [$code, $html] = holen($wPort, 'schnee.php?km=800');
 $zkJson = preg_match('#<script type="application/json" id="zoomkarte-daten">(.*?)</script>#s', $html, $mz) ? json_decode($mz[1], true) : null;
+$zkB = $zkJson['bilder']['hs'] ?? $zkJson['bilder']['neu'] ?? null;   // abends ist heute vorbei: dann evtl. kein Neuschnee im Zeitraum
 pruefe($code === 200 && ohne_php_meldung($html) && str_contains($html, 'id="zoomkarteKnopf"') && str_contains($html, 'src="karte/zoomkarte.js?v=')
        && is_array($zkJson) && count($zkJson['regionen']['features']) > 0 && isset($zkJson['regionen']['features'][0]['properties']['link'], $zkJson['gebiet'], $zkJson['ausschnitt'][1][0])
-       && is_array($zkJson['zellen']) && $zkJson['demMaxzoom'] === ZOOMKARTE_DEM_MAXZOOM,
-       'Große Karte: Knopf, Skript und Daten (Regionen mit Link, Gebiet, Ausschnitt, Raster) als JSON');
-$zkFarbe = array_values(array_filter(array_column($zkJson['zellen'] ?? [], 2)));
-pruefe(farbe_rgb('rgb(12, 34, 56)') === [12, 34, 56] && farbe_rgb('#0a0B0c') === [10, 11, 12] && (!$zkFarbe || count($zkFarbe[0]) === 3),
-       'Große Karte: Farben als [r, g, b]');
+       && array_key_exists('neu', $zkJson['bilder'] ?? []) && str_starts_with($zkB['url'] ?? '', 'data:image/png;base64,') && count($zkB['ecken'] ?? []) === 4
+       && $zkB['ecken'][0][0] < $zkB['ecken'][1][0] && $zkB['ecken'][0][1] > $zkB['ecken'][3][1]
+       && $zkJson['demMaxzoom'] === ZOOMKARTE_DEM_MAXZOOM,
+       'Große Karte: Knopf, Skript und Daten (Regionen mit Link, Gebiet, Ausschnitt, Flächen als Bild mit Ecken NW, NO, SO, SW) als JSON');
+pruefe(farbe_rgb('rgb(12, 34, 56)') === [12, 34, 56] && farbe_rgb('#0a0B0c') === [10, 11, 12], 'Farben als [r, g, b]');
 foreach ($zkJson['regionen']['features'] ?? [] as $f) {
     [$lo, $la] = $f['geometry']['coordinates'];
     if ($lo < ZOOMKARTE_GEBIET[0] || $lo > ZOOMKARTE_GEBIET[2] || $la < ZOOMKARTE_GEBIET[1] || $la > ZOOMKARTE_GEBIET[3]) {
@@ -625,7 +653,8 @@ pruefe(str_contains($html, '<nav class="modus" aria-label="Modus"><a href="./">W
 pruefe(str_contains($html, '<details class="karte landkarte" id="landkarte" open>') && str_contains($html, 'class="punkt s-go"'), 'Karte mit blauen Punkten');
 pruefe(str_contains($html, 'class="windfeld schneefeld schneeraster feld-neu"') && str_contains($html, 'Neuschnee auf 2.000 m') && str_contains($html, 'id="feldWahl"'),
        'Karte mit Neuschnee-Raster und Schalter');
-pruefe(str_contains($html, 'class="windfeld schneefeld schneeraster feld-hs"') && str_contains($html, 'data-feld="hs"') && str_contains($html, 'Schneehöhe im Modell: 80 cm')
+pruefe(str_contains($html, 'class="windfeld schneefeld schneeraster feld-hs"') && str_contains($html, 'data-feld="hs"')
+       && preg_match('#class="windfeld schneefeld schneeraster feld-hs"><image class="rasterbild" href="data:image/png;base64,#', $html) === 1
        && str_contains($html, 'class="windskala hsskala"') && str_contains($html, 'Fläche: Schneehöhe im Modell'),
        'Karte: Schneehöhe als zweite Fläche mit eigener Legende und Wahl');
 pruefe(str_contains($html, 'class="teilen maps-knopf" hidden') && str_contains($html, 'Abfahrt bis') && str_contains($html, '<ul class="pulvertage">')

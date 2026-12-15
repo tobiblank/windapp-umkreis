@@ -126,55 +126,174 @@ function schneeskala_legende(): string
 }
 
 /**
- * Farbskala fuer die Schneehoehe in cm (seit 18.11.2026, Flaeche der Schnee-Karte):
- * tuerkis bis dunkles Petrol, bewusst nicht das Blau-Violett des Neuschnees, damit
- * Flaeche und Punkte (Neuschnee) nicht verwechselt werden. Unter SCHNEEHOEHE_AB keine Farbe.
+ * Farbskala fuer die Schneehoehe in cm (seit 18.11.2026, Flaeche der Schnee-Karte), seit 15.12.2026
+ * mehrfarbig und logarithmisch wie bei Windy (Wunsch Tobias: die tuerkise lineare Skala 0-250 cm
+ * zeigte im Fruehwinter fast nur einen Ton). Gruen ueber Gelb und Orange zu Rot, bewusst ohne das
+ * Blau-Violett des Neuschnees, damit Flaeche und Punkte (Neuschnee) nicht verwechselt werden.
+ * Zwischen den Stuetzstellen fliessend auf der log-Skala. Unter SCHNEEHOEHE_AB keine Farbe.
  */
 const SCHNEEHOEHE_SKALA = [
-    0   => [214, 238, 232],
-    20  => [168, 222, 208],
-    50  => [100, 192, 178],
-    100 => [40, 150, 150],
-    150 => [24, 112, 130],
-    250 => [30, 70, 104],
+    2   => [196, 226, 220],
+    5   => [128, 208, 196],
+    10  => [72, 184, 164],
+    20  => [64, 166, 96],
+    50  => [156, 196, 56],
+    100 => [238, 204, 52],
+    150 => [240, 148, 44],
+    200 => [222, 86, 48],
+    300 => [168, 40, 76],
 ];
 const SCHNEEHOEHE_AB = 2;
-const SCHNEEHOEHE_LEGENDE_BIS = 250;
+const SCHNEEHOEHE_LEGENDE_MARKEN = [2, 5, 10, 20, 50, 100, 300];   // 200 stuende zu nah an "300+ cm"
 
-/** Farbe fuer die Schneehoehe in cm, fliessend zwischen den Stuetzstellen */
-function schneehoehe_farbe(float $cm): string
+/** Schneehoehe in cm als [r, g, b], fliessend zwischen den Stuetzstellen auf der log-Skala */
+function schneehoehe_rgb(float $cm): array
 {
     $stellen = array_keys(SCHNEEHOEHE_SKALA);
-    $c = SCHNEEHOEHE_SKALA[end($stellen)];
     if ($cm <= $stellen[0]) {
-        $c = SCHNEEHOEHE_SKALA[$stellen[0]];
-    } else {
-        for ($i = 1; $i < count($stellen); $i++) {
-            [$a, $b] = [$stellen[$i - 1], $stellen[$i]];
-            if ($cm <= $b) {
-                $t = ($cm - $a) / ($b - $a);
-                $c = array_map(fn($x, $y) => (int)round($x + ($y - $x) * $t), SCHNEEHOEHE_SKALA[$a], SCHNEEHOEHE_SKALA[$b]);
-                break;
-            }
+        return SCHNEEHOEHE_SKALA[$stellen[0]];
+    }
+    for ($i = 1; $i < count($stellen); $i++) {
+        [$a, $b] = [$stellen[$i - 1], $stellen[$i]];
+        if ($cm <= $b) {
+            $t = log($cm / $a) / log($b / $a);
+            return array_map(fn($x, $y) => (int)round($x + ($y - $x) * $t), SCHNEEHOEHE_SKALA[$a], SCHNEEHOEHE_SKALA[$b]);
         }
     }
+    return SCHNEEHOEHE_SKALA[end($stellen)];
+}
+
+function schneehoehe_farbe(float $cm): string
+{
+    $c = schneehoehe_rgb($cm);
     return "rgb($c[0], $c[1], $c[2])";
 }
 
-/** Legende der Schneehoehe als Farbverlauf 0-250 cm mit Marken */
+/** Legende der Schneehoehe als Farbverlauf 2-300 cm, logarithmisch, mit Marken */
 function schneehoehe_legende(): string
 {
-    $bis = SCHNEEHOEHE_LEGENDE_BIS;
+    $m = SCHNEEHOEHE_LEGENDE_MARKEN;
+    [$von, $bis] = [log($m[0]), log(end($m))];
+    $pos = fn(float $cm): float => round((log($cm) - $von) / ($bis - $von) * 100, 1);
     $teile = [];
-    for ($cm = 0; $cm <= $bis; $cm += 5) {
-        $teile[] = schneehoehe_farbe((float)$cm) . ' ' . round($cm / $bis * 100, 1) . '%';
+    for ($i = 0; $i <= 40; $i++) {
+        $cm = exp($von + ($bis - $von) * $i / 40);
+        $teile[] = schneehoehe_farbe($cm) . ' ' . $pos($cm) . '%';
     }
     $html = '<div class="windskala hsskala" aria-hidden="true"><div class="verlauf" style="background: linear-gradient(to right, '
           . implode(', ', $teile) . ')"></div><div class="marken">';
-    foreach ([0, 50, 100, 150, 200, 250] as $m) {
-        $html .= '<span style="left: ' . ($m / $bis * 100) . '%">' . $m . ($m === $bis ? '+ cm' : '') . '</span>';
+    foreach ($m as $cm) {
+        $html .= '<span style="left: ' . $pos($cm) . '%">' . $cm . ($cm === end($m) ? '+ cm' : '') . '</span>';
     }
     return $html . '</div></div>';
+}
+
+/**
+ * Raster als weiches Bild (seit 15.12.2026, vorher weichgezeichnete Rechtecke je Zelle): die Werte
+ * werden zwischen den Zellmitten bilinear verteilt (RASTER_FEIN Pixel je Zelle) und erst dann
+ * gefaerbt, wie bei Windy. Wuerde man die Farben mischen, entstuenden auf einer mehrfarbigen
+ * Skala Toene, die es auf ihr nicht gibt. Bringt keine neue Information, nur keine Kanten.
+ * Zellen ohne Wert zaehlen nicht mit; zum Rand der Daten und unter $ab wird es durchsichtig.
+ * Zeilen in Mercator-Hoehe, damit das Bild auf der Karte (SVG und MapLibre) lagerichtig liegt.
+ *
+ * $zellen: Liste [Breite, Laenge, Wert|null] im Gitter $schritt; $farbe: fn(float): [r, g, b]
+ * Rueckgabe ['url' => data:-PNG, 'nw' => [Breite, Laenge], 'so' => [Breite, Laenge]] (Bildecken)
+ * oder null ohne Wert ab $ab.
+ */
+const RASTER_FEIN = 6;
+
+function raster_bild(array $zellen, float $schritt, callable $farbe, float $ab, int $fein = RASTER_FEIN): ?array
+{
+    $zellen = array_values(array_filter($zellen, fn($c) => $c[2] !== null));
+    if (!$zellen || max(array_column($zellen, 2)) < $ab) {
+        return null;
+    }
+    [$la0, $la1] = [min(array_column($zellen, 0)), max(array_column($zellen, 0))];
+    [$lo0, $lo1] = [min(array_column($zellen, 1)), max(array_column($zellen, 1))];
+    $nz = (int)round(($la1 - $la0) / $schritt) + 1;
+    $ns = (int)round(($lo1 - $lo0) / $schritt) + 1;
+    $wert = [];
+    foreach ($zellen as [$la, $lo, $v]) {
+        $wert[(int)round(($la1 - $la) / $schritt)][(int)round(($lo - $lo0) / $schritt)] = (float)$v;
+    }
+    $h2 = $schritt / 2;
+    [$nord, $sued] = [$la1 + $h2, $la0 - $h2];
+    [$mN, $mS] = [karte_merc($nord), karte_merc($sued)];
+    $w = $ns * $fein;
+    $h = $nz * $fein;
+    $png = '';
+    for ($py = 0; $py < $h; $py++) {
+        // Breite dieser Pixelzeile aus der Mercator-Hoehe, dann Lage zwischen den Zellmitten
+        $lat = rad2deg(2 * atan(exp(deg2rad($mN + ($mS - $mN) * ($py + 0.5) / $h))) - M_PI / 2);   // karte_merc rechnet in Grad
+        $gy = max(0.0, min($nz - 1.0, ($nord - $lat) / $schritt - 0.5));
+        $z0 = (int)floor($gy);
+        $z1 = min($nz - 1, $z0 + 1);
+        $ty = $gy - $z0;
+        $zeile = "\0";
+        for ($px = 0; $px < $w; $px++) {
+            $gx = max(0.0, min($ns - 1.0, ($px + 0.5) / $fein - 0.5));
+            $s0 = (int)floor($gx);
+            $s1 = min($ns - 1, $s0 + 1);
+            $tx = $gx - $s0;
+            $summe = 0.0;
+            $gewicht = 0.0;
+            foreach ([[$z0, $s0, (1 - $ty) * (1 - $tx)], [$z0, $s1, (1 - $ty) * $tx], [$z1, $s0, $ty * (1 - $tx)], [$z1, $s1, $ty * $tx]] as [$zi, $si, $g]) {
+                if ($g > 0 && isset($wert[$zi][$si])) {
+                    $summe += $wert[$zi][$si] * $g;
+                    $gewicht += $g;
+                }
+            }
+            if ($gewicht <= 0) {
+                $zeile .= "\0\0\0\0";
+                continue;
+            }
+            $v = $summe / $gewicht;
+            // weicher Rand: zur Datenkante hin und knapp unter der Schwelle durchsichtig
+            $a = min(1.0, max(0.0, ($gewicht - 0.15) / 0.6)) * min(1.0, max(0.0, ($v - $ab / 2) / ($ab / 2)));
+            $a = $a * $a * (3 - 2 * $a);
+            $c = $farbe(max($v, $ab));
+            $zeile .= chr($c[0]) . chr($c[1]) . chr($c[2]) . chr((int)round($a * 255));
+        }
+        $png .= $zeile;
+    }
+    return ['url' => 'data:image/png;base64,' . base64_encode(png_rgba($w, $h, $png)),
+            'nw' => [round($nord, 4), round($lo0 - $h2, 4)], 'so' => [round($sued, 4), round($lo1 + $h2, 4)]];
+}
+
+/** Kleines PNG (RGBA, 8 Bit) ohne GD: $daten = je Zeile ein Filterbyte (0) und w*4 Bytes */
+function png_rgba(int $w, int $h, string $daten): string
+{
+    $teil = fn(string $typ, string $d): string => pack('N', strlen($d)) . $typ . $d . pack('N', crc32($typ . $d));
+    return "\x89PNG\r\n\x1a\n" . $teil('IHDR', pack('NNCCCCC', $w, $h, 8, 6, 0, 0, 0)) . $teil('IDAT', gzcompress($daten, 9)) . $teil('IEND', '');
+}
+
+/**
+ * Beide Flaechen der Schnee-Karte als Bilder (raster_bild): Neuschnee = Summe ueber $neuTage,
+ * Schneehoehe am Tag $hsTag. Rueckgabe ['neu' => Bild|null, 'hs' => Bild|null].
+ */
+function schnee_raster_bilder(?array $raster, array $neuTage, ?string $hsTag): array
+{
+    $neu = [];
+    $hs = [];
+    foreach ($raster['zellen'] ?? [] as $z) {
+        $w = array_intersect_key($z['neu'], array_flip($neuTage));
+        $neu[] = [$z['latitude'], $z['longitude'], $w ? array_sum($w) : null];
+        $hs[] = [$z['latitude'], $z['longitude'], $hsTag !== null ? ($z['hs'][$hsTag] ?? null) : null];
+    }
+    return ['neu' => raster_bild($neu, SCHNEE_RASTER_SCHRITT, 'schneefarbe_rgb', 0.5),
+            'hs' => raster_bild($hs, SCHNEE_RASTER_SCHRITT, 'schneehoehe_rgb', SCHNEEHOEHE_AB)];
+}
+
+/** Bild aus raster_bild als <image> in der SVG-Karte */
+function raster_bild_svg(?array $bild, string $klasse): string
+{
+    if (!$bild) {
+        return '';
+    }
+    $a = karte_punkt($bild['nw'][0], $bild['nw'][1]);
+    $b = karte_punkt($bild['so'][0], $bild['so'][1]);
+    return sprintf('<image class="%s" href="%s" x="%.2f" y="%.2f" width="%.2f" height="%.2f" preserveAspectRatio="none"/>',
+                   $klasse, $bild['url'], $a[0], $a[1], $b[0] - $a[0], $b[1] - $a[1]);
 }
 
 /**
@@ -266,21 +385,13 @@ const ZOOMKARTE_DEM_MAXZOOM = 12;                   // hoechste Zoomstufe der Ho
 const ZOOMKARTE_REGION_ZOOM = 11.5;                 // Detailseite: Zoom um den Vorhersagepunkt (rund 30 km breit am Handy)
 
 /**
- * Raster fuer die grosse Karte: je Zelle [Breite, Laenge, Neuschnee-Farbe, Schneehoehen-Farbe],
- * Farbe als [r, g, b] oder null (kein Wert, unter der Schwelle). Neuschnee = Summe ueber $neuTage.
+ * Flaechen fuer die grosse Karte (seit 15.12.2026 dieselben Bilder wie auf der kleinen Karte,
+ * vorher ein Pixel je Zelle): je Flaeche [url, Ecken fuer die MapLibre-Bildquelle] oder null.
  */
-function zoomkarte_zellen(?array $raster, array $neuTage, ?string $hsTag): array
+function zoomkarte_bilder(array $bilder): array
 {
-    $zellen = [];
-    foreach ($raster['zellen'] ?? [] as $z) {
-        $w = array_intersect_key($z['neu'], array_flip($neuTage));
-        $neu = $w ? array_sum($w) : null;
-        $hs = $hsTag !== null ? ($z['hs'][$hsTag] ?? null) : null;
-        $zellen[] = [$z['latitude'], $z['longitude'],
-                     $neu !== null && $neu >= 0.5 ? schneefarbe_rgb((float)$neu) : null,
-                     $hs !== null && $hs >= SCHNEEHOEHE_AB ? farbe_rgb(schneehoehe_farbe((float)$hs)) : null];
-    }
-    return $zellen;
+    return array_map(fn($b) => $b === null ? null : ['url' => $b['url'], 'ecken' => [
+        [$b['nw'][1], $b['nw'][0]], [$b['so'][1], $b['nw'][0]], [$b['so'][1], $b['so'][0]], [$b['nw'][1], $b['so'][0]]]], $bilder);
 }
 
 /** Region als GeoJSON-Punkt fuer die grosse Karte; $neu null = ohne Wert (weisser Punkt) */

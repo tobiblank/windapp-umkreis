@@ -607,23 +607,10 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
     // Schneehoehe (seit 18.11.2026): Modellwert um SCHNEE_MORGEN Uhr am gewaehlten Tag, sonst am
     // ersten Tag des Zeitraums; keine Summe ueber Tage
     $hsTag = $kartenTag ?? ($rasterTage[0] ?? null);
-    $zellen = [];
-    $hsZellen = 0;
-    foreach ($raster['zellen'] ?? [] as $z) {
-        $w = array_intersect_key($z['neu'], array_flip($rasterTage));
-        $hsWert = $hsTag !== null ? ($z['hs'][$hsTag] ?? null) : null;
-        if (!$w && $hsWert === null) {
-            continue;
-        }
-        $h = SCHNEE_RASTER_SCHRITT / 2;
-        $a = karte_punkt($z['latitude'] + $h, $z['longitude'] - $h);
-        $b = karte_punkt($z['latitude'] - $h, $z['longitude'] + $h);
-        if ($b[0] < $vx || $a[0] > $vx + $vw || $b[1] < $vy || $a[1] > $vy + $vh) {
-            continue;
-        }
-        $hsZellen += $hsWert !== null ? 1 : 0;
-        $zellen[] = ['a' => $a, 'b' => $b, 'neu' => $w ? array_sum($w) : 0.0, 'hs' => $hsWert, 'z' => $z];
-    }
+    // Seit 15.12.2026 als weiche Bilder (raster_bild): Werte zwischen den Zellen verteilt, dann gefaerbt
+    $bilder = schnee_raster_bilder($raster, $rasterTage, $hsTag);
+    $zellen = !empty($raster['zellen']);
+    $hsZellen = $bilder['hs'] !== null;
     $u = $rp * 0.7;
     // Hoechste Lawinenwarnstufe eines Punkts: am gewaehlten Tag, sonst ueber alle Tage mit Bericht
     // (meist heute und morgen); nur noch fuer das Maennchen (seit 25.11.2026 kein Dreieck auf der Karte)
@@ -649,19 +636,10 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
     <?= relief_svg([$vx, $vy, $vw, $vh]) // Hangschatten der Alpen (seit 18.11.2026) ?>
     <?php // Farbfeld (seit 9.11.2026): weicher Fleck je Region in der Farbe ihres Neuschnees,
           // wie das Windfeld im Wind-Modus; bewusst kein Feld zwischen den Regionen. ?>
-    <?php if ($zellen): // Raster: jede Zelle mit ihrem eigenen Wert, leicht weichgezeichnet ?>
-    <defs><filter id="weich" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="<?= round(($zellen[0]['b'][0] - $zellen[0]['a'][0]) * 0.35, 2) ?>"/></filter></defs>
-    <g class="windfeld schneefeld schneeraster feld-neu" filter="url(#weich)">
-      <?php foreach ($zellen as $c): if ($c['neu'] < 0.5) { continue; } ?>
-      <rect x="<?= round($c['a'][0], 2) ?>" y="<?= round($c['a'][1], 2) ?>" width="<?= round($c['b'][0] - $c['a'][0] + 0.05, 2) ?>" height="<?= round($c['b'][1] - $c['a'][1] + 0.05, 2) ?>" style="fill: <?= schneefarbe((float)$c['neu']) ?>"/>
-      <?php endforeach ?>
-    </g>
+    <?php if ($zellen): // Raster als weiches Bild je Flaeche (seit 15.12.2026) ?>
+    <g class="windfeld schneefeld schneeraster feld-neu"><?= raster_bild_svg($bilder['neu'], 'rasterbild') ?></g>
     <?php if ($hsZellen): // Schneehoehe (seit 18.11.2026), nur sichtbar, wenn im Schalter gewaehlt ?>
-    <g class="windfeld schneefeld schneeraster feld-hs" filter="url(#weich)">
-      <?php foreach ($zellen as $c): if ($c['hs'] === null || $c['hs'] < SCHNEEHOEHE_AB) { continue; } ?>
-      <rect x="<?= round($c['a'][0], 2) ?>" y="<?= round($c['a'][1], 2) ?>" width="<?= round($c['b'][0] - $c['a'][0] + 0.05, 2) ?>" height="<?= round($c['b'][1] - $c['a'][1] + 0.05, 2) ?>" style="fill: <?= schneehoehe_farbe((float)$c['hs']) ?>"><title>Schneehöhe im Modell: <?= zahl($c['hs']) ?> cm</title></rect>
-      <?php endforeach ?>
-    </g>
+    <g class="windfeld schneefeld schneeraster feld-hs"><?= raster_bild_svg($bilder['hs'], 'rasterbild') ?></g>
     <?php endif ?>
     <?php else: // ohne Raster: weicher Fleck je Region in der Farbe ihres Neuschnees ?>
     <defs><filter id="weich" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="<?= round($rp * 0.9, 2) ?>"/></filter></defs>
@@ -744,8 +722,8 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
             $zkLL[] = [(float)$r['punkt'][1], (float)$r['punkt'][0]];
             $zkRegionen[] = zoomkarte_region($r, $p['wert']['neu'], (bool)$p['wert']['geht'], stunden_link($r, $p['wert']['tag']), (float)$p['wert']['rang']);
         }
-        $zk = ['regionen' => ['type' => 'FeatureCollection', 'features' => $zkRegionen], 'zellen' => zoomkarte_zellen($raster, $rasterTage, $hsTag),
-               'schritt' => SCHNEE_RASTER_SCHRITT, 'heim' => $heim, 'heimName' => $eigenerOrt ? 'Dein Standort' : 'Inning',
+        $zk = ['regionen' => ['type' => 'FeatureCollection', 'features' => $zkRegionen], 'bilder' => zoomkarte_bilder($bilder),
+               'heim' => $heim, 'heimName' => $eigenerOrt ? 'Dein Standort' : 'Inning',
                'ausschnitt' => [[min(array_column($zkLL, 0)), min(array_column($zkLL, 1))], [max(array_column($zkLL, 0)), max(array_column($zkLL, 1))]],
                'gebiet' => ZOOMKARTE_GEBIET, 'demMaxzoom' => ZOOMKARTE_DEM_MAXZOOM, 'feld' => 'neu',
                'v' => (int)@filemtime(__DIR__ . '/karte/zoomkarte.js'), 'datenV' => (int)@filemtime(__DIR__ . '/' . ZOOMKARTE_DATEI)];
@@ -764,8 +742,8 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
   <details class="karte-info"><summary class="leise klein">Erklärung zur Karte</summary>
   <?php // seit 28.11.2026 eingeklappt (Wunsch Tobias): nur bei Bedarf ?>
   <?php if ($zellen): ?>
-  <p class="leise klein landkarte-fuss fuss-neu">Fläche: Neuschnee auf <?= zahl(SCHNEE_RASTER_HOEHE) ?> m<?= $kartenTag ? '' : ' im Zeitraum' ?>, Raster rund 25 km, ein Modell, Stand <?= $stand ?>. Grob: Täler und einzelne Kämme verschwimmen.</p>
-  <?php if ($hsZellen): ?><p class="leise klein landkarte-fuss fuss-hs">Fläche: Schneehöhe im Modell <?= h(tag_kurz($hsTag, $heute)) ?> <?= SCHNEE_MORGEN ?> Uhr, Raster rund 25 km, ein Modell, Stand <?= $stand ?>. Kein Messwert: Das Modell rechnet je Zelle mit einer mittleren Geländehöhe und liegt im Gebirge oft deutlich unter den Messstationen. Für „wo liegt mehr, wo weniger“, nicht für Zentimeter.</p><?php endif ?>
+  <p class="leise klein landkarte-fuss fuss-neu">Fläche: Neuschnee auf <?= zahl(SCHNEE_RASTER_HOEHE) ?> m<?= $kartenTag ? '' : ' im Zeitraum' ?>, Raster rund 25 km, zwischen den Gitterpunkten weich verteilt, ein Modell, Stand <?= $stand ?>. Grob: Täler und einzelne Kämme verschwimmen.</p>
+  <?php if ($hsZellen): ?><p class="leise klein landkarte-fuss fuss-hs">Fläche: Schneehöhe im Modell <?= h(tag_kurz($hsTag, $heute)) ?> <?= SCHNEE_MORGEN ?> Uhr, Raster rund 25 km, zwischen den Gitterpunkten weich verteilt, Farbskala logarithmisch, ein Modell, Stand <?= $stand ?>. Kein Messwert: Das Modell rechnet je Zelle mit einer mittleren Geländehöhe und liegt im Gebirge oft deutlich unter den Messstationen. Für „wo liegt mehr, wo weniger“, nicht für Zentimeter.</p><?php endif ?>
   <?php endif ?>
   <p class="leise klein landkarte-fuss">Punkte, Farbe und Zahl: Neuschnee in cm auf Tourhöhe der Region<?= $kartenTag ? ' (24 h bis ' . SCHNEE_MORGEN . ' Uhr)' : ', alle Tage im Zeitraum zusammen' ?>. Ring: <?= $kartenTag ? 'Pulvertag' : 'mindestens ein Pulvertag' ?>. Männchen: <?= $eigenerOrt ? 'dein Standort' : 'Inning' ?>, antippen: wohin fahr ma? Punkt antippen: Stunden der Region.<?= $fav ? '' : ' Kreis: ' . zahl($km) . ' km Luftlinie; der Umkreis zählt die Straße.' ?> Karte: Natural Earth; Relief: Mapzen Terrain Tiles (EU-DEM, Copernicus; SRTM und GMTED2010, USGS; ETOPO1, NOAA).</p>
   </details>

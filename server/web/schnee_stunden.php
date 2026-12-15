@@ -375,7 +375,7 @@ $warnOben = lawine_warnung($lage);
 // Raster; die uebrigen Regionen als weisse Punkte mit Link auf ihre Detailseite am selben Tag.
 if (is_file(__DIR__ . '/' . ZOOMKARTE_DATEI)):
     $zkRaster = schnee_raster_laden($dataDir);
-    $zkZellen = zoomkarte_zellen($zkRaster, [$tag], $tag);
+    $zkBilder = schnee_raster_bilder($zkRaster, [$tag], $tag);
     $zkFeatures = [];
     foreach ($schnee['regionen'] as $r) {
         if ($r['id'] !== $region['id']) {
@@ -383,11 +383,11 @@ if (is_file(__DIR__ . '/' . ZOOMKARTE_DATEI)):
         }
     }
     $zkFeatures[] = zoomkarte_region($region, $k['neu24'] ?? null, !$b['vorbei'] && !empty($k['geht']), link_mit([]), 1000);
-    $zk = ['regionen' => ['type' => 'FeatureCollection', 'features' => $zkFeatures], 'zellen' => $zkZellen,
-           'schritt' => SCHNEE_RASTER_SCHRITT, 'heim' => null, 'zentrum' => [(float)$region['punkt'][1], (float)$region['punkt'][0]],
+    $zk = ['regionen' => ['type' => 'FeatureCollection', 'features' => $zkFeatures], 'bilder' => zoomkarte_bilder($zkBilder),
+           'heim' => null, 'zentrum' => [(float)$region['punkt'][1], (float)$region['punkt'][0]],
            'zoom' => ZOOMKARTE_REGION_ZOOM, 'gebiet' => ZOOMKARTE_GEBIET, 'demMaxzoom' => ZOOMKARTE_DEM_MAXZOOM, 'feld' => 'neu',
            'v' => (int)@filemtime(__DIR__ . '/karte/zoomkarte.js'), 'datenV' => (int)@filemtime(__DIR__ . '/' . ZOOMKARTE_DATEI)];
-    $zkHs = (bool)array_filter(array_column($zkZellen, 3));
+    $zkHs = $zkBilder['hs'] !== null;
 ?>
 <section class="karte gelaende-seite" id="gelaende">
   <h2 class="klein">Gelände und Neuschnee <?= h(tag_kurz($tag, $heute)) ?></h2>

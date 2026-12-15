@@ -37,24 +37,11 @@
     return geladen;
   }
 
-  // Raster (0,25°) als Bild mit einem Pixel je Zelle; MapLibre glaettet es beim Zeichnen (linear)
+  // Flaeche als fertiges Bild vom Server (seit 15.12.2026: Werte zwischen den Gitterpunkten weich
+  // verteilt und erst dann gefaerbt, lib/karte.php raster_bild)
   function rasterBild(feld) {
-    var z = D.zellen, s = D.schritt;
-    if (!z.length) { return null; }
-    var lo0 = Infinity, lo1 = -Infinity, la0 = Infinity, la1 = -Infinity;
-    z.forEach(function (c) { lo0 = Math.min(lo0, c[1]); lo1 = Math.max(lo1, c[1]); la0 = Math.min(la0, c[0]); la1 = Math.max(la1, c[0]); });
-    var w = Math.round((lo1 - lo0) / s) + 1, h = Math.round((la1 - la0) / s) + 1;
-    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-    var cx = cv.getContext('2d'), img = cx.createImageData(w, h);
-    z.forEach(function (c) {
-      var farbe = feld === 'hs' ? c[3] : c[2];
-      if (!farbe) { return; }
-      var i = (Math.round((la1 - c[0]) / s) * w + Math.round((c[1] - lo0) / s)) * 4;
-      img.data[i] = farbe[0]; img.data[i + 1] = farbe[1]; img.data[i + 2] = farbe[2]; img.data[i + 3] = 255;
-    });
-    cx.putImageData(img, 0, 0);
-    var hs = s / 2;
-    return { url: cv.toDataURL(), coordinates: [[lo0 - hs, la1 + hs], [lo1 + hs, la1 + hs], [lo1 + hs, la0 - hs], [lo0 - hs, la0 - hs]] };
+    var b = D.bilder && D.bilder[feld];
+    return b ? { url: b.url, coordinates: b.ecken } : null;
   }
 
   function bauen() {
