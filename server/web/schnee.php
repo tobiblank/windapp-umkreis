@@ -664,7 +664,7 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
     }
     // Feste Orte zur Orientierung (seit 10.11.2026, Auswahl Tobias) vor den Regionsnamen,
     // frei vom Maennchen; die Regionsnamen weichen ihnen aus
-    $orte = karte_orte([$vx, $vy, $vw, $vh], $rp, array_merge(array_column($punkte, 'xy'), [$heimXY, [$heimXY[0], $heimXY[1] - $rp * 1.5]]), $hsBoxen, KARTE_ORTE_SCHNEE, $ortBoxen);
+    $orte = karte_orte([$vx, $vy, $vw, $vh], $rp, array_merge(array_column($punkte, 'xy'), [$heimXY, [$heimXY[0], $heimXY[1] - $rp * 1.5]]), $hsBoxen, KARTE_ORTE_SCHNEE, $ortBoxen, !$hsModus);
     $namen = karte_namen(array_map(fn($p) => ['xy' => $p['xy'], 'name' => $p['e']['region']['name'], 'rang' => $hsModus ? $p['hs_rang'] : $p['wert']['rang'], 'halb' => $p['halb'] ?? null], $punkte), $rp, [$vx, $vy, $vw, $vh], $namenBoxen, $ortBoxen ?? []);
     // Weitere Orte (seit 10.11.2026) nur in den Luecken: frei von Punkten, Namen, festen Orten, Maennchen
     $festXY = array_column($orte, 'xy');
