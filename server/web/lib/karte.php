@@ -209,9 +209,10 @@ function hs_marke_svg(float $x, float $y, float $rp, ?int $berg, ?int $tal, stri
              . ($cm === null ? '–' : number_format($cm, 0, ',', '.')) . '</text>';
     };
     return $haelfte($berg, true) . $haelfte($tal, false)
-         . '<rect class="hs-rand" x="' . $f($l) . '" y="' . $f($o) . '" width="' . $f($w) . '" height="' . $f(2 * $hh) . '" rx="' . $f($rr) . '"'
+         // fill="none" auch als Attribut: ohne (noch nicht geladenes) CSS waere das Kaestchen schwarz
+         . '<rect class="hs-rand" fill="none" stroke="#ffffff" x="' . $f($l) . '" y="' . $f($o) . '" width="' . $f($w) . '" height="' . $f(2 * $hh) . '" rx="' . $f($rr) . '"'
          . ($schneit !== '' ? ' data-schneit="' . $schneit . '"' : '') . '/>'
-         . '<line class="hs-trenn" x1="' . $f($l) . '" y1="' . $f($y) . '" x2="' . $f($l + $w) . '" y2="' . $f($y) . '"/>'
+         . '<line class="hs-trenn" stroke="#10222b" x1="' . $f($l) . '" y1="' . $f($y) . '" x2="' . $f($l + $w) . '" y2="' . $f($y) . '"/>'
          . $zahl($berg, $y - $hh * 0.27, $rp * 1.0) . $zahl($tal, $y + $hh * 0.73, $rp * 0.95);
 }
 
