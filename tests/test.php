@@ -1079,7 +1079,9 @@ pruefe(!str_contains($html, 'id="landkarte"'), 'geteilte Vorhersage: keine Landk
 $wj = json_decode($body, true);
 pruefe($code === 200 && is_array($wj) && $wj['modus'] === 'wind' && count($wj['tage']) === 7 && count($wj['regionen']) === 2
        && count($wj['regionen'][0]['tage']) === 7 && str_starts_with($wj['regionen'][0]['link'], 'https://wohinfahrma.de/?region=')
-       && in_array($wj['regionen'][0]['tage'][1]['klasse'], ['go', 'maybe', 'no', 'nix', 'leer'], true),
+       && in_array($wj['regionen'][0]['tage'][1]['klasse'], ['go', 'maybe', 'no', 'nix', 'leer'], true)
+       && array_key_exists('richtung', $wj['regionen'][0]['tage'][1]) && array_key_exists('kn', $wj['regionen'][0]['tage'][1])
+       && count(array_filter(array_merge(...array_map(fn($r) => $r['tage'], $wj['regionen'])), fn($d) => is_int($d['richtung']) && is_string($d['aus']))) > 0,
        'Widget-Daten Wind: JSON mit den Favoriten und 7 Tagen');
 [, $html] = holen($sitePort, 'index.php?km=1000');
 pruefe(preg_match('/fahrzeit"[^>]*>5 min Fahrt<span class="km">3 km Straße</', $html) && str_contains($html, 'openrouteservice.org')

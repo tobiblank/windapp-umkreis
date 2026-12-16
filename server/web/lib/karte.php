@@ -697,7 +697,7 @@ const KARTE_ORTE_SCHNEE_LUECKEN = [
  * Seite im Ausschnitt), auch ueber einem Regionspunkt. $gesetzt bekommt die belegten Flaechen.
  * Rueckgabe Liste ['name', 'xy', 'seite', 'stufe'].
  */
-function karte_orte(array $ausschnitt, float $rp, array $punkte, array $boxen, array $orte = KARTE_ORTE, ?array &$gesetzt = null): array
+function karte_orte(array $ausschnitt, float $rp, array $punkte, array $boxen, array $orte = KARTE_ORTE, ?array &$gesetzt = null, bool $festNotfall = true): array
 {
     [$vx, $vy, $vw, $vh] = $ausschnitt;
     $schrift = $rp * 0.85;
@@ -743,7 +743,9 @@ function karte_orte(array $ausschnitt, float $rp, array $punkte, array $boxen, a
             $wahl = [$seite, $box];
             break;
         }
-        $wahl ??= $fest ? $notfall : null;
+        // $festNotfall false (seit 16.12.2026, Schnee-Karte bei Prioritaet Schneehoehe): auch ein fester
+        // Ort faellt weg, wenn sein Name nirgends frei steht, statt ueber einem Kaestchen zu liegen
+        $wahl ??= $fest && $festNotfall ? $notfall : null;
         if ($wahl) {
             $out[] = ['name' => $name, 'xy' => [$x, $y], 'seite' => $wahl[0], 'stufe' => $stufe];
             $belegt[] = $wahl[1];
