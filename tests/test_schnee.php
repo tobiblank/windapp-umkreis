@@ -725,6 +725,16 @@ pruefe($hsReihe[1] === ['schnee-b', 'schnee-a', 'schnee-d', 'schnee-c'] && str_c
        && preg_match('#id="r-schnee-d".*?Schneehöhe heute:</span> <b>≈ 18 cm</b> <span class="leise">· Modell SNOWGRID auf 2.350 m#s', $hHs) === 1
        && str_contains($hHsW, 'Fahrt · <span title="Schneehöhe heute: gemessen'),
        'Priorität Schneehöhe: Reihenfolge nach Schneehöhe heute, Wert und Herkunft je Region, in der Tabelle hinter der Fahrzeit');
+// Seit 16.12.2026: bei Prioritaet Schneehoehe zeigen die Kartenpunkte Berg und Tal statt Neuschnee
+$hsKarte = preg_match('#<svg class="landkarte-bild".*?</svg>#s', $hHs, $mHsK) ? $mHsK[0] : '';
+preg_match('#<a href="[^"]*region=schnee-c[^"]*" class="punkt [^"]*hs-punkt">.*?</a>#s', $hsKarte, $mHsC);
+pruefe(str_contains($hHs, 'class="karte landkarte hs-modus"') && str_contains($hHs, 'data-feld-start="hs"')
+       && substr_count($hsKarte, 'hs-punkt') === 4 && !str_contains($hsKarte, 'class="zahl')
+       && preg_match('#<text class="hszahl[^"]*"[^>]*>\d+</text>#', $mHsC[0] ?? '') === 1
+       && str_contains($hHs, 'Schneehöhe Berg / Tal') && str_contains($hHs, 'oben Berg</b>, <b>unten Tal</b>'),
+       'Priorität Schneehöhe: Kartenpunkte mit Berg und Tal, keine Neuschnee-Zahl');
+[, $hNeuK] = holen($wPort, 'schnee.php?km=800');
+pruefe(!str_contains($hNeuK, 'hs-punkt') && !str_contains($hNeuK, 'hs-modus'), 'andere Priorität: Kartenpunkte weiter mit Neuschnee');
 [, $hw] = holen($wPort, 'schnee.php?km=800&prio=neu&ansicht=woche');
 pruefe(str_contains($hw, '<option value="neu" selected>Neuschnee</option>') && str_contains($hw, 'prio=neu') && preg_match('#<td class="[^"]*warn-(hoch|erheblich)"#', $hw) === 1,
        'Woche: Priorität bleibt in den Links, Warnzeichen in den Zellen');

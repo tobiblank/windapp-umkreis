@@ -586,9 +586,26 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
 <?php if ($liste && !$geteilt):
     $kartenTag = in_array($nach, $tage, true) ? $nach : null;
     $heimXY = karte_punkt($heim[0], $heim[1]);
+    $rasterTage = $kartenTag ? [$kartenTag] : array_values(array_filter($tage, fn($t) => !array_filter($liste, fn($e) => !empty($e['tage'][$t]['vorbei']))));
+    // Schneehoehe (seit 18.11.2026): Modellwert um SCHNEE_MORGEN Uhr am gewaehlten Tag, sonst am
+    // ersten Tag des Zeitraums; keine Summe ueber Tage
+    $hsTag = $kartenTag ?? ($rasterTage[0] ?? null);
+    // Prioritaet Schneehoehe (seit 16.12.2026, Wunsch Tobias): Punkte zeigen die Schneehoehe am
+    // Berg und im Tal (wie die Kachel, am Tag $hsTag) statt des Neuschnees
+    $hsModus = $prio === 'hs' && $hsTag !== null;
     $punkte = [];
     foreach ($liste as $e) {
-        $punkte[] = ['e' => $e, 'xy' => karte_punkt((float)$e['region']['punkt'][0], (float)$e['region']['punkt'][1]), 'wert' => schnee_karte_wert($e, $kartenTag)];
+        $pk = ['e' => $e, 'xy' => karte_punkt((float)$e['region']['punkt'][0], (float)$e['region']['punkt'][1]), 'wert' => schnee_karte_wert($e, $kartenTag)];
+        if ($hsModus) {
+            $bergX = $e['hs_tage'][$hsTag] ?? null;
+            $talX = $e['hs_tal_tage'][$hsTag] ?? null;
+            $bergM = $bergX === null ? ($e['tage'][$hsTag]['det']['hs'] ?? null) : null;   // Rueckfall wie in der Kachel: Modell
+            $pk['hs'] = ['berg' => $bergX !== null ? $bergX['cm'] : ($bergM === null ? null : (int)round($bergM)),
+                         'tal' => $talX['cm'] ?? null,
+                         'titel' => ($bergX !== null ? schnee_hs_anzeige($bergX)['titel'] : 'Schneehöhe am Berg ' . ($bergM === null ? 'unbekannt' : '≈ ' . cm($bergM) . ' im Modell (Open-Meteo), im Gebirge oft zu niedrig'))
+                                  . ' · ' . ($talX !== null ? schnee_hs_anzeige($talX)['titel'] : 'Schneehöhe im Tal: keine Messstation nahe der Talhöhe (' . zahl((float)$e['region']['hoehe_tal']) . ' m)')];
+        }
+        $punkte[] = $pk;
     }
     usort($punkte, fn($a, $b) => $a['wert']['rang'] <=> $b['wert']['rang']);
     [$vx, $vy, $vw, $vh] = karte_ausschnitt(array_merge([$heimXY], array_column($punkte, 'xy')));
@@ -603,10 +620,6 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
     // Neuschnee-Raster (seit 9.11.2026): Zellen mit eigenem Modellwert, Tage wie bei den Punkten
     // (am gewaehlten Tag oder Summe im Zeitraum; heute nicht mehr, wenn das Tourenfenster vorbei ist)
     $raster = schnee_raster_laden($dataDir);
-    $rasterTage = $kartenTag ? [$kartenTag] : array_values(array_filter($tage, fn($t) => !array_filter($liste, fn($e) => !empty($e['tage'][$t]['vorbei']))));
-    // Schneehoehe (seit 18.11.2026): Modellwert um SCHNEE_MORGEN Uhr am gewaehlten Tag, sonst am
-    // ersten Tag des Zeitraums; keine Summe ueber Tage
-    $hsTag = $kartenTag ?? ($rasterTage[0] ?? null);
     // Seit 15.12.2026 als weiche Bilder (raster_bild): Werte zwischen den Zellen verteilt, dann gefaerbt
     $bilder = schnee_raster_bilder($raster, $rasterTage, $hsTag);
     $zellen = !empty($raster['zellen']);
@@ -628,8 +641,8 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
         return [$s, $tagMax];
     };
 ?>
-<details class="karte landkarte" id="landkarte" open>
-  <summary><b>Karte</b> <span class="leise klein">Neuschnee <?= $kartenTag ? h(tag_kurz($kartenTag, $heute)) : 'im Zeitraum' ?></span></summary>
+<details class="karte landkarte<?= $hsModus ? ' hs-modus' : '' ?>" id="landkarte" open<?= $hsModus ? ' data-feld-start="hs"' : '' ?>>
+  <summary><b>Karte</b> <span class="leise klein"><?= $hsModus ? 'Schneehöhe Berg / Tal ' . h(tag_kurz($hsTag, $heute)) : 'Neuschnee ' . ($kartenTag ? h(tag_kurz($kartenTag, $heute)) : 'im Zeitraum') ?></span></summary>
   <svg class="landkarte-bild" viewBox="<?= "$vx $vy $vw $vh" ?>" role="img" aria-label="Karte der Schnee-Regionen im Umkreis">
     <rect class="meer" x="<?= $vx ?>" y="<?= $vy ?>" width="<?= $vw ?>" height="<?= $vh ?>"/>
     <use href="karte.svg#land" class="land"/>
@@ -660,15 +673,19 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
         $fuellung = $n === null ? '' : ' style="fill: ' . schneefarbe((float)$n) . '"';
         // Seit 25.11.2026 (Wunsch Tobias) kein Lawinenzeichen mehr auf der Karte: bei Stufe 3 im
         // Hochwinter staende es fast ueberall; die Lage steht in der Kachel und auf der Stundenseite
-        $titel = $r['name'] . ': Neuschnee ' . cm($n) . ($kartenTag ? '' : ' im Zeitraum')
+        $titel = $r['name'] . ': ' . ($hsModus ? $p['hs']['titel'] . ' · Neuschnee ' : 'Neuschnee ') . cm($n) . ($kartenTag ? '' : ' im Zeitraum')
                . ($p['wert']['geht'] ? ' · Pulvertag' . ($kartenTag ? '' : ' ' . tag_kurz($p['wert']['tag'], $heute)) : '')
                . ' · ' . fahrzeit_text($p['e']['fahrt']) . ' Fahrt';
     ?>
-    <a href="<?= h(stunden_link($r, $p['wert']['tag'])) ?>" class="punkt <?= $klasse ?>">
+    <a href="<?= h(stunden_link($r, $p['wert']['tag'])) ?>" class="punkt <?= $klasse ?><?= $hsModus ? ' hs-punkt' : '' ?>">
       <title><?= h($titel) ?></title>
+      <?php if ($hsModus): ?>
+      <?= hs_marke_svg($p['xy'][0], $p['xy'][1], $rp, $p['hs']['berg'], $p['hs']['tal'], $p['wert']['geht'] ? round($p['xy'][0], 1) . ',' . round($p['xy'][1], 1) . ',' . round((float)$n) : '') ?>
+      <?php else: ?>
       <circle cx="<?= round($p['xy'][0], 1) ?>" cy="<?= round($p['xy'][1], 1) ?>" r="<?= round($rk, 2) ?>"<?= $fuellung ?><?php if ($p['wert']['geht']): ?> data-schneit="<?= round($p['xy'][0], 1) ?>,<?= round($p['xy'][1], 1) ?>,<?= round((float)$n) ?>"<?php endif ?>/>
       <?php if ($zahl): ?><text class="zahl<?= $dunkel ?>" x="<?= round($p['xy'][0], 1) ?>" y="<?= round($p['xy'][1] + $rp * 0.36, 2) ?>" font-size="<?= round($rp * 1.05, 2) ?>"><?= zahl(round($n)) ?></text><?php endif ?>
-      <?php if (isset($namen[$nr])): $rechts = $namen[$nr] === 'rechts'; ?><text class="name<?= $rechts ? '' : ' links' ?>" x="<?= round($p['xy'][0] + ($rechts ? 1 : -1) * $rp * 1.3, 2) ?>" y="<?= round($p['xy'][1] + $rp * 0.35, 2) ?>" font-size="<?= round($rp, 2) ?>" stroke-width="<?= round($rp * 0.3, 2) ?>"><?= h($r['name']) ?></text><?php endif ?>
+      <?php endif ?>
+      <?php if (isset($namen[$nr])): $rechts = $namen[$nr] === 'rechts'; ?><text class="name<?= $rechts ? '' : ' links' ?>" x="<?= round($p['xy'][0] + ($rechts ? 1 : -1) * $rp * ($hsModus ? 1.55 : 1.3), 2) ?>" y="<?= round($p['xy'][1] + $rp * 0.35, 2) ?>" font-size="<?= round($rp, 2) ?>" stroke-width="<?= round($rp * 0.3, 2) ?>"><?= h($r['name']) ?></text><?php endif ?>
     </a>
     <?php endforeach ?>
     <?= karte_orte_svg($orte, $rp) // feste Orte ueber den Regionspunkten, damit kein Name verdeckt wird ?>
@@ -703,9 +720,15 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
     <?= maennchen_svg($heimXY, $rp, $ziel['xy'] ?? null, 'ski', $eigenerOrt ? 'Dein Standort' : 'Inning am Ammersee', false, null,
                       $nein ? ['xy' => $nein['xy'], 'text' => 'Naa, Stufe ' . $nein['stufe'] . '!'] : null) ?>
   </svg>
+  <?php if ($hsModus): ?>
+  <p class="leise klein landkarte-fuss hs-punkte-fuss">Punkte: Schneehöhe in cm, <b>oben Berg</b>, <b>unten Tal</b>, <?= h(tag_kurz($hsTag, $heute)) ?> · „–“ = kein Wert<span class="nur-feld-hs"> · Fläche: Schneehöhe im Modell</span></p>
+  <?= schneehoehe_legende() ?>
+  <div class="neu-legende"><p class="leise klein landkarte-fuss">Fläche Neuschnee:</p><?= schneeskala_legende() ?></div>
+  <?php else: ?>
   <?= schneeskala_legende() ?>
+  <?php endif ?>
   <?php if ($zellen): $rts = new DateTimeImmutable($raster['ts']); $stand = h(tag_kurz($rts->setTimezone($tzSeite)->format('Y-m-d'), $heute)) . ' ' . $rts->setTimezone($tzSeite)->format('G:i') . ' Uhr'; ?>
-  <?php if ($hsZellen): ?><div class="hs-legende"><p class="leise klein landkarte-fuss">Fläche Schneehöhe:</p><?= schneehoehe_legende() ?></div><?php endif ?>
+  <?php if ($hsZellen && !$hsModus): ?><div class="hs-legende"><p class="leise klein landkarte-fuss">Fläche Schneehöhe:</p><?= schneehoehe_legende() ?></div><?php endif ?>
   <p class="feldwahl" id="feldWahl" hidden><span class="leise klein">Fläche</span>
     <button type="button" class="feldknopf" data-feld="neu" aria-pressed="true">Neuschnee</button><?php if ($hsZellen): ?>
     <button type="button" class="feldknopf" data-feld="hs" aria-pressed="false">Schneehöhe</button><?php endif ?>
@@ -720,12 +743,12 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
         foreach ($punkte as $p) {
             $r = $p['e']['region'];
             $zkLL[] = [(float)$r['punkt'][1], (float)$r['punkt'][0]];
-            $zkRegionen[] = zoomkarte_region($r, $p['wert']['neu'], (bool)$p['wert']['geht'], stunden_link($r, $p['wert']['tag']), (float)$p['wert']['rang']);
+            $zkRegionen[] = zoomkarte_region($r, $p['wert']['neu'], (bool)$p['wert']['geht'], stunden_link($r, $p['wert']['tag']), (float)$p['wert']['rang'], $hsModus ? $p['hs'] : null);
         }
         $zk = ['regionen' => ['type' => 'FeatureCollection', 'features' => $zkRegionen], 'bilder' => zoomkarte_bilder($bilder),
                'heim' => $heim, 'heimName' => $eigenerOrt ? 'Dein Standort' : 'Inning',
                'ausschnitt' => [[min(array_column($zkLL, 0)), min(array_column($zkLL, 1))], [max(array_column($zkLL, 0)), max(array_column($zkLL, 1))]],
-               'gebiet' => ZOOMKARTE_GEBIET, 'demMaxzoom' => ZOOMKARTE_DEM_MAXZOOM, 'feld' => 'neu',
+               'gebiet' => ZOOMKARTE_GEBIET, 'demMaxzoom' => ZOOMKARTE_DEM_MAXZOOM, 'feld' => $hsModus ? 'hs' : 'neu',
                'v' => (int)@filemtime(__DIR__ . '/karte/zoomkarte.js'), 'datenV' => (int)@filemtime(__DIR__ . '/' . ZOOMKARTE_DATEI)];
   ?>
   <p class="zoomkarte-zeile"><button type="button" class="feldknopf zoomkarte-knopf" id="zoomkarteKnopf">⤢ Große Karte (zoombar)</button></p>
@@ -733,7 +756,7 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
   <div class="zoomkarte" id="zoomkarte" hidden>
     <div id="zoomkarteKarte" class="zoomkarte-karte"></div>
     <div class="zoomkarte-kopf"><button type="button" class="feldknopf" id="zoomkarteZu">✕ Schließen</button>
-      <span class="leise klein">Neuschnee <?= $kartenTag ? h(tag_kurz($kartenTag, $heute)) : 'im Zeitraum' ?></span></div>
+      <span class="leise klein"><?= $hsModus ? 'Schneehöhe oben Berg, unten Tal, ' . h(tag_kurz($hsTag, $heute)) : 'Neuschnee ' . ($kartenTag ? h(tag_kurz($kartenTag, $heute)) : 'im Zeitraum') ?></span></div>
     <p class="zoomkarte-laden" id="zoomkarteLaden" hidden>Karte wird geladen …</p>
     <?= zoomkarte_wahl_html((bool)$hsZellen) ?>
   </div>
@@ -745,7 +768,7 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
   <p class="leise klein landkarte-fuss fuss-neu">Fläche: Neuschnee auf <?= zahl(SCHNEE_RASTER_HOEHE) ?> m<?= $kartenTag ? '' : ' im Zeitraum' ?>, Raster rund 25 km, zwischen den Gitterpunkten weich verteilt, ein Modell, Stand <?= $stand ?>. Grob: Täler und einzelne Kämme verschwimmen.</p>
   <?php if ($hsZellen): ?><p class="leise klein landkarte-fuss fuss-hs">Fläche: Schneehöhe im Modell <?= h(tag_kurz($hsTag, $heute)) ?> <?= SCHNEE_MORGEN ?> Uhr, Raster rund 25 km, zwischen den Gitterpunkten weich verteilt, Farbskala logarithmisch, ein Modell, Stand <?= $stand ?>. Kein Messwert: Das Modell rechnet je Zelle mit einer mittleren Geländehöhe und liegt im Gebirge oft deutlich unter den Messstationen. Für „wo liegt mehr, wo weniger“, nicht für Zentimeter.</p><?php endif ?>
   <?php endif ?>
-  <p class="leise klein landkarte-fuss">Punkte, Farbe und Zahl: Neuschnee in cm auf Tourhöhe der Region<?= $kartenTag ? ' (24 h bis ' . SCHNEE_MORGEN . ' Uhr)' : ', alle Tage im Zeitraum zusammen' ?>. Ring: <?= $kartenTag ? 'Pulvertag' : 'mindestens ein Pulvertag' ?>. Männchen: <?= $eigenerOrt ? 'dein Standort' : 'Inning' ?>, antippen: wohin fahr ma? Punkt antippen: Stunden der Region.<?= $fav ? '' : ' Kreis: ' . zahl($km) . ' km Luftlinie; der Umkreis zählt die Straße.' ?> Karte: Natural Earth; Relief: Mapzen Terrain Tiles (EU-DEM, Copernicus; SRTM und GMTED2010, USGS; ETOPO1, NOAA).</p>
+  <p class="leise klein landkarte-fuss"><?php if ($hsModus): ?>Punkte (Priorität Schneehöhe): oben die Schneehöhe am Berg, unten im Tal, wie in den Kacheln, <?= h(tag_kurz($hsTag, $heute)) ?>; heute gemessen (sonst SNOWGRID oder Modell), ab morgen geschätzt mit dem Neuschnee bis dahin, ohne Setzen und Schmelzen. Farbe nach der Skala der Schneehöhe, „–“ ohne Messstation nahe der Talhöhe.<?php else: ?>Punkte, Farbe und Zahl: Neuschnee in cm auf Tourhöhe der Region<?= $kartenTag ? ' (24 h bis ' . SCHNEE_MORGEN . ' Uhr)' : ', alle Tage im Zeitraum zusammen' ?>.<?php endif ?> Ring: <?= $kartenTag ? 'Pulvertag' : 'mindestens ein Pulvertag' ?>. Männchen: <?= $eigenerOrt ? 'dein Standort' : 'Inning' ?>, antippen: wohin fahr ma? Punkt antippen: Stunden der Region.<?= $fav ? '' : ' Kreis: ' . zahl($km) . ' km Luftlinie; der Umkreis zählt die Straße.' ?> Karte: Natural Earth; Relief: Mapzen Terrain Tiles (EU-DEM, Copernicus; SRTM und GMTED2010, USGS; ETOPO1, NOAA).</p>
   </details>
 </details>
 <?php endif ?>
@@ -918,7 +941,9 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
 (function () {
   var k = document.getElementById('landkarte'), wahl = document.getElementById('feldWahl');
   if (!k || !wahl) { return; }
-  var SCHLUESSEL = 'wohinfahrma_schneefeld';
+  // Prioritaet Schneehoehe (seit 16.12.2026): eigene Wahl, Standard Flaeche Schneehoehe
+  var hsModus = k.dataset.feldStart === 'hs';
+  var SCHLUESSEL = hsModus ? 'wohinfahrma_schneefeld_hs' : 'wohinfahrma_schneefeld';
   var knoepfe = wahl.querySelectorAll('button[data-feld]');
   function setzen(feld) {
     if (!wahl.querySelector('button[data-feld="' + feld + '"]')) { feld = 'neu'; }
@@ -927,8 +952,8 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
     knoepfe.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.feld === feld ? 'true' : 'false'); });
     return feld;
   }
-  var feld = 'neu';
-  try { var g = localStorage.getItem(SCHLUESSEL); feld = g === 'aus' ? 'aus' : (g === 'hs' ? 'hs' : 'neu'); } catch (e) {}
+  var feld = hsModus ? 'hs' : 'neu';
+  try { var g = localStorage.getItem(SCHLUESSEL); if (g === null && hsModus) { g = 'hs'; } feld = g === 'aus' ? 'aus' : (g === 'hs' ? 'hs' : 'neu'); } catch (e) {}
   feld = setzen(feld);
   wahl.hidden = false;
   knoepfe.forEach(function (b) {
