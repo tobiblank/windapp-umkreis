@@ -467,6 +467,34 @@ foreach ($liste as $e) {
     }
 }
 
+// Daten fuer das Home-Screen-Widget (seit 16.12.2026, Wunsch Tobias): format=json gibt die
+// Rangliste als JSON aus, dieselbe Rechnung wie die Seite (z. B. ansicht=woche&fav=a,b)
+if (($_GET['format'] ?? '') === 'json') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    header('X-Robots-Tag: noindex');
+    $aus = [];
+    foreach ($liste as $e) {
+        $r = $e['region'];
+        $tj = [];
+        foreach ($tage as $t) {
+            $d = $e['tage'][$t] ?? null;
+            $vorbei = !$d || !empty($d['vorbei']);
+            $offen = !$vorbei && !empty($d['offen']);
+            $lage = $lageVon[$r['id']][$t] ?? null;
+            $tj[] = ['tag' => $t, 'klasse' => $d ? schnee_klasse($d) : 'leer', 'vorbei' => $vorbei, 'offen' => $offen,
+                     'neu' => $vorbei || $offen || ($d['det']['neu24'] ?? null) === null ? null : (int)round($d['det']['neu24']),
+                     'pulvertag' => !$vorbei && !$offen && !empty($d['det']['geht']), 'himmel' => $vorbei || $offen ? null : schnee_himmel($d['det']['wolken'] ?? null),
+                     'berg' => $e['hs_tage'][$t]['cm'] ?? null, 'tal' => $e['hs_tal_tage'][$t]['cm'] ?? null,
+                     'lws' => isset($lage['stufe']) ? (int)$lage['stufe'] : null];
+        }
+        $aus[] = ['id' => $r['id'], 'name' => $r['name'], 'fahrt' => fahrzeit_text($e['fahrt']),
+                  'link' => 'https://wohinfahrma.de/schnee_stunden.php?' . http_build_query(['region' => $r['id']]), 'tage' => $tj];
+    }
+    echo json_encode(['modus' => 'schnee', 'tage' => $tage, 'regionen' => $aus, 'stand' => $zeiten ? max($zeiten) : null],
+                     JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    exit;
+}
 $schwelle = 'ab ' . SCHNEE_REGEL['neu_min'] . ' cm Neuschnee in 72 h und höchstens teils sonnig';
 $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
 ?>

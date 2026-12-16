@@ -718,6 +718,13 @@ pruefe(preg_match('#gemessen heute [^<]*· <a href="https://www.slf.ch/" rel="no
 pruefe(preg_match('#id="r-schnee-c".*?<th scope="row">Bezett eins</th><td>2.450 m</td><td class="hs">26 cm</td><td class="d">\+6</td>.*?<th scope="row">Bezett zwei</th><td>2.000 m</td><td class="hs">0 cm</td>#s', $html) === 1,
        'Liste: Südtiroler Stationen');
 [, $hHs] = holen($wPort, 'schnee.php?km=800&prio=hs');
+// Widget-Daten (seit 16.12.2026): format=json
+[$sjCode, $sjBody] = holen($wPort, 'schnee.php?format=json&ansicht=woche&fav=schnee-a,schnee-c');
+$sj = json_decode($sjBody, true);
+pruefe($sjCode === 200 && is_array($sj) && $sj['modus'] === 'schnee' && count($sj['tage']) === 7 && count($sj['regionen']) === 2
+       && array_key_exists('berg', $sj['regionen'][0]['tage'][0]) && array_key_exists('lws', $sj['regionen'][0]['tage'][0])
+       && str_contains($sj['regionen'][0]['link'], 'schnee_stunden.php?region=schnee-'),
+       'Widget-Daten Schnee: JSON mit den Favoriten, 7 Tagen, Schneehöhe und LWS');
 [, $hHsW] = holen($wPort, 'schnee.php?km=800&prio=hs&ansicht=woche');
 preg_match_all('#id="r-(schnee-[a-d])"#', $hHs, $hsReihe);
 pruefe($hsReihe[1] === ['schnee-b', 'schnee-a', 'schnee-d', 'schnee-c'] && str_contains($hHs, '<option value="hs" selected>Schneehöhe</option>')

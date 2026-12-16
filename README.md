@@ -512,3 +512,7 @@ server/web/vorrechnen.php  Bewertung vorab rechnen (nur mit Schlüssel)
 10. ~~Spot-Infos~~ (erledigt, siehe „Spot-Infos“)
 11. Kalendereintrag (.ics) für ein gutes Fenster
 12. Rückblick mit Messwerten: für die Regel-Windlagen seit 19.11.2026 (siehe „Regel-Windlagen an Messstationen prüfen“, offene Netze GeoSphere, MeteoSchweiz, Südtirol, DWD). Offen: Pioupiou; Holfuy, Windguru-Stationen, MeteoKite: Lizenz klären
+
+## Widget-Daten (seit 16.12.2026)
+
+Für ein Home-Screen-Widget (Wunsch Tobias) geben `index.php` und `schnee.php` mit `format=json` die Rangliste als JSON aus, mit derselben Rechnung wie die Seite, z. B. `index.php?format=json&ansicht=woche&fav=ammersee,walchensee` bzw. `schnee.php?format=json&ansicht=woche&fav=spitzing,werdenfels`. Je Region `id`, `name`, `fahrt`, `link` und je Tag: Wind `klasse` (go/maybe/no/nix/leer), `chance` (%), `geht`, `fenster`, `staerke`; Schnee `klasse` (s-go/s-maybe/s-no/nix/leer), `neu` (cm 24 h), `pulvertag`, `himmel`, `berg`, `tal` (cm, ab morgen geschätzt), `lws` (nur mit Freigabe des Warndiensts). `noindex`, kein Cache.
