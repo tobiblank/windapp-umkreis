@@ -260,7 +260,12 @@ if (($_GET['format'] ?? '') === 'json') {
             $geht = !$vorbei && !$offen && !empty($d['det']['geht']);
             $tj[] = ['tag' => $t, 'klasse' => $vorbei || $offen ? 'leer' : ($c === null ? ($geht ? 'go' : 'leer') : stufe($c)),
                      'chance' => $vorbei || $offen || $c === null ? null : (int)round(100 * $c), 'geht' => $geht, 'vorbei' => $vorbei, 'offen' => $offen,
-                     'fenster' => $geht ? $d['det']['von'] . '–' . $d['det']['bis'] : null, 'staerke' => $geht ? staerke_text($d, $sport, false) : null];
+                     'fenster' => $geht ? $d['det']['von'] . '–' . $d['det']['bis'] : null, 'staerke' => $geht ? staerke_text($d, $sport, false) : null,
+                     // Wind des Tages wie der Pfeil auf der Karte (seit 16.12.2026): im Fenster, sonst Tagesmittel;
+                     // richtung = woher in Grad, aus = Himmelsrichtung
+                     'kn' => !$vorbei && isset($d['wind']['kn']) ? (int)round($d['wind']['kn']) : null,
+                     'richtung' => !$vorbei && isset($d['wind']['richtung']) ? (int)round($d['wind']['richtung']) : null,
+                     'aus' => !$vorbei && isset($d['wind']['richtung']) ? himmelsrichtung((float)$d['wind']['richtung']) : null];
         }
         $aus[] = ['id' => $r['id'], 'name' => $r['name'], 'fahrt' => fahrzeit_text($e['fahrt']),
                   'link' => SEITE_URL . '?' . http_build_query(['region' => $r['id'], 'sport' => $sportId]), 'tage' => $tj];
