@@ -638,13 +638,37 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
     usort($punkte, fn($a, $b) => $a['wert']['rang'] <=> $b['wert']['rang']);
     [$vx, $vy, $vw, $vh] = karte_ausschnitt(array_merge([$heimXY], array_column($punkte, 'xy')));
     $rp = $vw / 42;
+    // Aufraeumen bei Prioritaet Schneehoehe (seit 16.12.2026, Wunsch Tobias: die Kaestchen lagen
+    // im dichten Tirol uebereinander): ein Kaestchen nur, wo es frei steht, die Region mit mehr
+    // Schnee am Berg zuerst; die uebrigen als kleiner Punkt in der Farbe ihrer Schneehoehe am Berg
+    // (Werte im Tooltip, Antippen wie sonst). Gezeichnet erst die kleinen, dann die Kaestchen.
+    $hsBoxen = [];
+    if ($hsModus) {
+        $hw = $rp * HS_MARKE_HALB[0];
+        $hh = $rp * HS_MARKE_HALB[1];
+        $abstand = $rp * 0.15;
+        $reihe = array_keys($punkte);
+        usort($reihe, fn($a, $b) => [$punkte[$b]['hs']['berg'] ?? -1, $punkte[$b]['wert']['rang']] <=> [$punkte[$a]['hs']['berg'] ?? -1, $punkte[$a]['wert']['rang']]);
+        foreach ($reihe as $i) {
+            [$x, $y] = $punkte[$i]['xy'];
+            $box = [$x - $hw - $abstand, $y - $hh - $abstand, $x + $hw + $abstand, $y + $hh + $abstand];
+            $frei = !array_filter($hsBoxen, fn($o) => $box[0] < $o[2] && $box[2] > $o[0] && $box[1] < $o[3] && $box[3] > $o[1]);
+            $punkte[$i]['klein'] = !$frei;
+            $punkte[$i]['halb'] = $frei ? [$hw, $hh] : [$rp * 0.55, $rp * 0.55];
+            $punkte[$i]['hs_rang'] = count($reihe) - array_search($i, $reihe, true);
+            if ($frei) {
+                $hsBoxen[] = $box;
+            }
+        }
+        usort($punkte, fn($a, $b) => [!$a['klein'], $a['hs_rang']] <=> [!$b['klein'], $b['hs_rang']]);
+    }
     // Feste Orte zur Orientierung (seit 10.11.2026, Auswahl Tobias) vor den Regionsnamen,
     // frei vom Maennchen; die Regionsnamen weichen ihnen aus
-    $orte = karte_orte([$vx, $vy, $vw, $vh], $rp, array_merge(array_column($punkte, 'xy'), [$heimXY, [$heimXY[0], $heimXY[1] - $rp * 1.5]]), [], KARTE_ORTE_SCHNEE, $ortBoxen);
-    $namen = karte_namen(array_map(fn($p) => ['xy' => $p['xy'], 'name' => $p['e']['region']['name'], 'rang' => $p['wert']['rang']], $punkte), $rp, [$vx, $vy, $vw, $vh], $namenBoxen, $ortBoxen ?? []);
+    $orte = karte_orte([$vx, $vy, $vw, $vh], $rp, array_merge(array_column($punkte, 'xy'), [$heimXY, [$heimXY[0], $heimXY[1] - $rp * 1.5]]), $hsBoxen, KARTE_ORTE_SCHNEE, $ortBoxen);
+    $namen = karte_namen(array_map(fn($p) => ['xy' => $p['xy'], 'name' => $p['e']['region']['name'], 'rang' => $hsModus ? $p['hs_rang'] : $p['wert']['rang'], 'halb' => $p['halb'] ?? null], $punkte), $rp, [$vx, $vy, $vw, $vh], $namenBoxen, $ortBoxen ?? []);
     // Weitere Orte (seit 10.11.2026) nur in den Luecken: frei von Punkten, Namen, festen Orten, Maennchen
     $festXY = array_column($orte, 'xy');
-    $orte = array_merge($orte, karte_orte([$vx, $vy, $vw, $vh], $rp, array_merge(array_column($punkte, 'xy'), $festXY, [$heimXY, [$heimXY[0], $heimXY[1] - $rp * 1.5]]), array_merge($namenBoxen ?? [], $ortBoxen ?? []), KARTE_ORTE_SCHNEE_LUECKEN));
+    $orte = array_merge($orte, karte_orte([$vx, $vy, $vw, $vh], $rp, array_merge(array_column($punkte, 'xy'), $festXY, [$heimXY, [$heimXY[0], $heimXY[1] - $rp * 1.5]]), array_merge($namenBoxen ?? [], $ortBoxen ?? [], $hsBoxen), KARTE_ORTE_SCHNEE_LUECKEN));
     // Neuschnee-Raster (seit 9.11.2026): Zellen mit eigenem Modellwert, Tage wie bei den Punkten
     // (am gewaehlten Tag oder Summe im Zeitraum; heute nicht mehr, wenn das Tourenfenster vorbei ist)
     $raster = schnee_raster_laden($dataDir);
@@ -707,13 +731,15 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
     ?>
     <a href="<?= h(stunden_link($r, $p['wert']['tag'])) ?>" class="punkt <?= $klasse ?><?= $hsModus ? ' hs-punkt' : '' ?>">
       <title><?= h($titel) ?></title>
-      <?php if ($hsModus): ?>
+      <?php if ($hsModus && $p['klein']): $bk = $p['hs']['berg']; ?>
+      <circle class="hs-klein" cx="<?= round($p['xy'][0], 1) ?>" cy="<?= round($p['xy'][1], 1) ?>" r="<?= round($rp * 0.5, 2) ?>" stroke="#ffffff"<?= $bk !== null && $bk >= SCHNEEHOEHE_AB ? ' style="fill: ' . schneehoehe_farbe((float)$bk) . '"' : '' ?>/>
+      <?php elseif ($hsModus): ?>
       <?= hs_marke_svg($p['xy'][0], $p['xy'][1], $rp, $p['hs']['berg'], $p['hs']['tal'], $p['wert']['geht'] ? round($p['xy'][0], 1) . ',' . round($p['xy'][1], 1) . ',' . round((float)$n) : '') ?>
       <?php else: ?>
       <circle cx="<?= round($p['xy'][0], 1) ?>" cy="<?= round($p['xy'][1], 1) ?>" r="<?= round($rk, 2) ?>"<?= $fuellung ?><?php if ($p['wert']['geht']): ?> data-schneit="<?= round($p['xy'][0], 1) ?>,<?= round($p['xy'][1], 1) ?>,<?= round((float)$n) ?>"<?php endif ?>/>
       <?php if ($zahl): ?><text class="zahl<?= $dunkel ?>" x="<?= round($p['xy'][0], 1) ?>" y="<?= round($p['xy'][1] + $rp * 0.36, 2) ?>" font-size="<?= round($rp * 1.05, 2) ?>"><?= zahl(round($n)) ?></text><?php endif ?>
       <?php endif ?>
-      <?php if (isset($namen[$nr])): $rechts = $namen[$nr] === 'rechts'; ?><text class="name<?= $rechts ? '' : ' links' ?>" x="<?= round($p['xy'][0] + ($rechts ? 1 : -1) * $rp * ($hsModus ? 1.55 : 1.3), 2) ?>" y="<?= round($p['xy'][1] + $rp * 0.35, 2) ?>" font-size="<?= round($rp, 2) ?>" stroke-width="<?= round($rp * 0.3, 2) ?>"><?= h($r['name']) ?></text><?php endif ?>
+      <?php if (isset($namen[$nr])): $rechts = $namen[$nr] === 'rechts'; ?><text class="name<?= $rechts ? '' : ' links' ?>" x="<?= round($p['xy'][0] + ($rechts ? 1 : -1) * ($hsModus ? $p['halb'][0] + $rp * 0.3 : $rp * 1.3), 2) ?>" y="<?= round($p['xy'][1] + $rp * 0.35, 2) ?>" font-size="<?= round($rp, 2) ?>" stroke-width="<?= round($rp * 0.3, 2) ?>"><?= h($r['name']) ?></text><?php endif ?>
     </a>
     <?php endforeach ?>
     <?= karte_orte_svg($orte, $rp) // feste Orte ueber den Regionspunkten, damit kein Name verdeckt wird ?>
@@ -749,7 +775,7 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
                       $nein ? ['xy' => $nein['xy'], 'text' => 'Naa, Stufe ' . $nein['stufe'] . '!'] : null) ?>
   </svg>
   <?php if ($hsModus): ?>
-  <p class="leise klein landkarte-fuss hs-punkte-fuss">Punkte: Schneehöhe in cm, <b>oben Berg</b>, <b>unten Tal</b>, <?= h(tag_kurz($hsTag, $heute)) ?> · „–“ = kein Wert<span class="nur-feld-hs"> · Fläche: Schneehöhe im Modell</span></p>
+  <p class="leise klein landkarte-fuss hs-punkte-fuss">Punkte: Schneehöhe in cm, <b>oben Berg</b>, <b>unten Tal</b>, <?= h(tag_kurz($hsTag, $heute)) ?> · „–“ = kein Wert · kleiner Punkt: zu eng, Werte beim Antippen<span class="nur-feld-hs"> · Fläche: Schneehöhe im Modell</span></p>
   <?= schneehoehe_legende() ?>
   <div class="neu-legende"><p class="leise klein landkarte-fuss">Fläche Neuschnee:</p><?= schneeskala_legende() ?></div>
   <?php else: ?>

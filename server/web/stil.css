@@ -500,6 +500,8 @@ details.lawine[open] summary { margin-bottom: 6px; }
 .landkarte .hs-punkt .hs-trenn { stroke: var(--karte); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .landkarte .hs-punkt text.hszahl { fill: #ffffff; font-family: var(--zahlen); font-weight: 600; text-anchor: middle; pointer-events: none; }
 .landkarte .hs-punkt text.hszahl.dunkel { fill: #10222b; }
+.landkarte .hs-punkt circle.hs-klein { fill: var(--nix); stroke: var(--karte); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.landkarte .hs-punkt.s-go circle.hs-klein { stroke: var(--text); stroke-width: 2.5px; }
 .landkarte.hs-modus .neu-legende, .landkarte .nur-feld-hs { display: none; }
 .landkarte.hs-modus:not(.feld-hs-an):not(.ohne-feld) .neu-legende { display: block; }
 .landkarte.feld-hs-an .nur-feld-hs { display: inline; }
