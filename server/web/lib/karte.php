@@ -185,10 +185,12 @@ function schneehoehe_hell(float $cm): bool
  * Farbe der Schneehoehen-Skala (dieselbe wie die Flaeche). Ohne Wert oder unter SCHNEEHOEHE_AB
  * grau. Rueckgabe: SVG-Teile ohne <a>, Mitte bei ($x, $y). $schneit: data-schneit fuer den Rand.
  */
+const HS_MARKE_HALB = [1.25, 1.3];   // halbe Breite und Hoehe des Kaestchens in $rp
+
 function hs_marke_svg(float $x, float $y, float $rp, ?int $berg, ?int $tal, string $schneit = ''): string
 {
-    $w = $rp * 2.5;
-    $hh = $rp * 1.3;               // Hoehe einer Haelfte
+    $w = $rp * 2 * HS_MARKE_HALB[0];
+    $hh = $rp * HS_MARKE_HALB[1];  // Hoehe einer Haelfte
     $rr = $rp * 0.45;              // Eckenradius
     [$l, $o] = [$x - $w / 2, $y - $hh];
     $f = fn(float $v): string => (string)round($v, 2);
@@ -209,9 +211,10 @@ function hs_marke_svg(float $x, float $y, float $rp, ?int $berg, ?int $tal, stri
              . ($cm === null ? '–' : number_format($cm, 0, ',', '.')) . '</text>';
     };
     return $haelfte($berg, true) . $haelfte($tal, false)
-         . '<rect class="hs-rand" x="' . $f($l) . '" y="' . $f($o) . '" width="' . $f($w) . '" height="' . $f(2 * $hh) . '" rx="' . $f($rr) . '"'
+         // fill="none" auch als Attribut: ohne (noch nicht geladenes) CSS waere das Kaestchen schwarz
+         . '<rect class="hs-rand" fill="none" stroke="#ffffff" x="' . $f($l) . '" y="' . $f($o) . '" width="' . $f($w) . '" height="' . $f(2 * $hh) . '" rx="' . $f($rr) . '"'
          . ($schneit !== '' ? ' data-schneit="' . $schneit . '"' : '') . '/>'
-         . '<line class="hs-trenn" x1="' . $f($l) . '" y1="' . $f($y) . '" x2="' . $f($l + $w) . '" y2="' . $f($y) . '"/>'
+         . '<line class="hs-trenn" stroke="#10222b" x1="' . $f($l) . '" y1="' . $f($y) . '" x2="' . $f($l + $w) . '" y2="' . $f($y) . '"/>'
          . $zahl($berg, $y - $hh * 0.27, $rp * 1.0) . $zahl($tal, $y + $hh * 0.73, $rp * 0.95);
 }
 
@@ -576,7 +579,8 @@ function karte_namen(array $punkte, float $rp, array $ausschnitt, ?array &$boxen
     // Belegte Flaechen: zuerst alle Punkte, dann die gesetzten Namen
     $belegt = $vorbelegt;
     foreach ($punkte as $p) {
-        $belegt[] = [$p['xy'][0] - $rp, $p['xy'][1] - $rp, $p['xy'][0] + $rp, $p['xy'][1] + $rp];
+        [$hx, $hy] = $p['halb'] ?? [$rp, $rp];   // seit 16.12.2026: Kaestchen bei Prioritaet Schneehoehe
+        $belegt[] = [$p['xy'][0] - $hx, $p['xy'][1] - $hy, $p['xy'][0] + $hx, $p['xy'][1] + $hy];
     }
     // Liegt ein fremder Punkt zu nah am Namen? Ueber/unter dem Namen strenger als seitlich
     $zuNah = function (array $box, array $xy) use ($rp): bool {
@@ -588,9 +592,10 @@ function karte_namen(array $punkte, float $rp, array $ausschnitt, ?array &$boxen
     foreach ($punkte as $k => $p) {
         $b = mb_strlen($p['name']) * 0.55 * $schrift;
         [$x, $y] = $p['xy'];
+        $ab = ($p['halb'][0] ?? $rp) + $rp * 0.3;
         $kandidaten = [
-            'rechts' => [$x + $rp * 1.3, $y - $schrift * 0.6, $x + $rp * 1.3 + $b, $y + $schrift * 0.6],
-            'links'  => [$x - $rp * 1.3 - $b, $y - $schrift * 0.6, $x - $rp * 1.3, $y + $schrift * 0.6],
+            'rechts' => [$x + $ab, $y - $schrift * 0.6, $x + $ab + $b, $y + $schrift * 0.6],
+            'links'  => [$x - $ab - $b, $y - $schrift * 0.6, $x - $ab, $y + $schrift * 0.6],
         ];
         foreach ($kandidaten as $seite => $box) {
             if ($box[0] < $vx || $box[2] > $vx + $vw || $box[1] < $vy || $box[3] > $vy + $vh) {

@@ -242,6 +242,34 @@ if ($stueckAn) {
     }
     $liste = am_stueck_sortieren($liste, $nach === 'summe');
 }
+// Daten fuer das Home-Screen-Widget (seit 16.12.2026, Wunsch Tobias): format=json gibt die
+// Rangliste als JSON aus, sonst dieselbe Rechnung wie die Seite (z. B. ansicht=woche&fav=a,b)
+if (($_GET['format'] ?? '') === 'json') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    header('X-Robots-Tag: noindex');
+    $aus = [];
+    foreach ($liste as $e) {
+        $r = $e['region'];
+        $tj = [];
+        foreach ($tage as $t) {
+            $d = $e['tage'][$t] ?? null;
+            $vorbei = !$d || !empty($d['vorbei']);
+            $offen = !$vorbei && !empty($d['offen']);
+            $c = $d['ens']['chance'] ?? null;
+            $geht = !$vorbei && !$offen && !empty($d['det']['geht']);
+            $tj[] = ['tag' => $t, 'klasse' => $vorbei || $offen ? 'leer' : ($c === null ? ($geht ? 'go' : 'leer') : stufe($c)),
+                     'chance' => $vorbei || $offen || $c === null ? null : (int)round(100 * $c), 'geht' => $geht, 'vorbei' => $vorbei, 'offen' => $offen,
+                     'fenster' => $geht ? $d['det']['von'] . '–' . $d['det']['bis'] : null, 'staerke' => $geht ? staerke_text($d, $sport, false) : null];
+        }
+        $aus[] = ['id' => $r['id'], 'name' => $r['name'], 'fahrt' => fahrzeit_text($e['fahrt']),
+                  'link' => SEITE_URL . '?' . http_build_query(['region' => $r['id'], 'sport' => $sportId]), 'tage' => $tj];
+    }
+    echo json_encode(['modus' => 'wind', 'sport' => $sport['name'] ?? $sportId, 'tage' => $tage, 'regionen' => $aus,
+                      'stand' => $stand['_ts'] ? max(array_map(fn($x) => is_array($x) ? max($x ?: ['']) : (string)$x, $stand['_ts'])) : null],
+                     JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    exit;
+}
 $jetztSeite = $jetzt->setTimezone($tzSeite);
 $trips = $roadtrip && !$geteilt && !$flug
     ? roadtrip_vorschlaege($liste, $tage, $fahrtModell, (int)$jetztSeite->format('G') + (int)$jetztSeite->format('i') / 60)

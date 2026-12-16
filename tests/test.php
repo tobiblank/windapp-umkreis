@@ -1074,6 +1074,13 @@ pruefe(str_contains($html, 'stunden.php?region=adria-nord&amp;sport=') && preg_m
        'mit gewähltem Tag: Karte und Punkt öffnen diesen Tag');
 [, $html] = holen($sitePort, "index.php?region=ammersee&nach=$morgen");
 pruefe(!str_contains($html, 'id="landkarte"'), 'geteilte Vorhersage: keine Landkarte');
+// Widget-Daten (seit 16.12.2026): format=json, Favoriten, 7 Tage
+[$code, $body] = holen($sitePort, 'index.php?format=json&ansicht=woche&fav=adria-nord,ammersee');
+$wj = json_decode($body, true);
+pruefe($code === 200 && is_array($wj) && $wj['modus'] === 'wind' && count($wj['tage']) === 7 && count($wj['regionen']) === 2
+       && count($wj['regionen'][0]['tage']) === 7 && str_starts_with($wj['regionen'][0]['link'], 'https://wohinfahrma.de/?region=')
+       && in_array($wj['regionen'][0]['tage'][1]['klasse'], ['go', 'maybe', 'no', 'nix', 'leer'], true),
+       'Widget-Daten Wind: JSON mit den Favoriten und 7 Tagen');
 [, $html] = holen($sitePort, 'index.php?km=1000');
 pruefe(preg_match('/fahrzeit"[^>]*>5 min Fahrt<span class="km">3 km Straße</', $html) && str_contains($html, 'openrouteservice.org')
        && (str_contains($html, 'Anreise am Vortag') || str_contains($html, 'Abfahrt bis')), 'Fahrzeiten ab Inning: genau, ohne Landweg markiert, Abfahrt, Quelle genannt');
