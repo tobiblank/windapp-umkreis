@@ -492,6 +492,19 @@ details.lawine[open] summary { margin-bottom: 6px; }
 .schnee-bild .s-jetzt { stroke: var(--maybe); stroke-width: 1.2; stroke-dasharray: 2 2; }
 .schnee-bild .s-jetzttext { fill: var(--maybe); }
 .landkarte.ohne-feld .schneeskala { display: block; }
+/* Prioritaet Schneehoehe (seit 16.12.2026): Punkte als Kaestchen, oben Berg, unten Tal (hs_marke_svg) */
+.landkarte .hs-punkt .hs-teil.ohne { fill: var(--nix); opacity: .85; }
+.landkarte .hs-punkt .hs-rand { fill: none; stroke: var(--karte); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.landkarte .hs-punkt.s-go .hs-rand { stroke: var(--text); stroke-width: 2.5px; }
+.landkarte .hs-punkt:hover .hs-rand, .landkarte .hs-punkt:focus .hs-rand { stroke: var(--text); stroke-width: 2px; }
+.landkarte .hs-punkt .hs-trenn { stroke: var(--karte); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.landkarte .hs-punkt text.hszahl { fill: #ffffff; font-family: var(--zahlen); font-weight: 600; text-anchor: middle; pointer-events: none; }
+.landkarte .hs-punkt text.hszahl.dunkel { fill: #10222b; }
+.landkarte.hs-modus .neu-legende, .landkarte .nur-feld-hs { display: none; }
+.landkarte.hs-modus:not(.feld-hs-an):not(.ohne-feld) .neu-legende { display: block; }
+.landkarte.feld-hs-an .nur-feld-hs { display: inline; }
+.landkarte.hs-modus.ohne-feld .hsskala { display: block; }
+.landkarte .hs-punkte-fuss { margin-top: 8px; }
 
 /* Grosse, zoombare Karte im Schnee-Modus (seit 7.12.2026, karte/zoomkarte.js) */
 .zoomkarte-zeile { margin: 4px 0 0; }

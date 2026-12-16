@@ -169,6 +169,52 @@ function schneehoehe_farbe(float $cm): string
     return "rgb($c[0], $c[1], $c[2])";
 }
 
+/** Ist die Schneehoehen-Farbe hell genug, dass die Zahl darauf dunkel stehen muss? */
+function schneehoehe_hell(float $cm): bool
+{
+    [$r, $g, $b] = array_map(function (int $v): float {
+        $v /= 255;
+        return $v <= 0.04045 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4;
+    }, schneehoehe_rgb($cm));
+    return 0.2126 * $r + 0.7152 * $g + 0.0722 * $b > 0.3;
+}
+
+/**
+ * Kartenpunkt bei Prioritaet Schneehoehe (seit 16.12.2026, Wunsch Tobias): statt des Neuschnees
+ * ein Kaestchen mit zwei Zahlen, oben die Schneehoehe am Berg, unten im Tal, jede Haelfte in der
+ * Farbe der Schneehoehen-Skala (dieselbe wie die Flaeche). Ohne Wert oder unter SCHNEEHOEHE_AB
+ * grau. Rueckgabe: SVG-Teile ohne <a>, Mitte bei ($x, $y). $schneit: data-schneit fuer den Rand.
+ */
+function hs_marke_svg(float $x, float $y, float $rp, ?int $berg, ?int $tal, string $schneit = ''): string
+{
+    $w = $rp * 2.5;
+    $hh = $rp * 1.3;               // Hoehe einer Haelfte
+    $rr = $rp * 0.45;              // Eckenradius
+    [$l, $o] = [$x - $w / 2, $y - $hh];
+    $f = fn(float $v): string => (string)round($v, 2);
+    $haelfte = function (?int $cm, bool $oben) use ($l, $o, $w, $hh, $rr, $y, $f): string {
+        $mit = $cm !== null && $cm >= SCHNEEHOEHE_AB;
+        $stil = $mit ? ' style="fill: ' . schneehoehe_farbe((float)$cm) . '"' : '';
+        // Pfad mit runden Ecken nur aussen (oben bzw. unten)
+        $d = $oben
+            ? 'M' . $f($l) . ',' . $f($y) . 'V' . $f($o + $rr) . 'Q' . $f($l) . ',' . $f($o) . ' ' . $f($l + $rr) . ',' . $f($o)
+              . 'H' . $f($l + $w - $rr) . 'Q' . $f($l + $w) . ',' . $f($o) . ' ' . $f($l + $w) . ',' . $f($o + $rr) . 'V' . $f($y) . 'Z'
+            : 'M' . $f($l) . ',' . $f($y) . 'V' . $f($y + $hh - $rr) . 'Q' . $f($l) . ',' . $f($y + $hh) . ' ' . $f($l + $rr) . ',' . $f($y + $hh)
+              . 'H' . $f($l + $w - $rr) . 'Q' . $f($l + $w) . ',' . $f($y + $hh) . ' ' . $f($l + $w) . ',' . $f($y + $hh - $rr) . 'V' . $f($y) . 'Z';
+        return '<path class="hs-teil' . ($mit ? '' : ' ohne') . '" d="' . $d . '"' . $stil . '/>';
+    };
+    $zahl = function (?int $cm, float $ty, float $gr) use ($x, $f): string {
+        $dunkel = $cm !== null && $cm >= SCHNEEHOEHE_AB && schneehoehe_hell((float)$cm);
+        return '<text class="hszahl' . ($dunkel ? ' dunkel' : '') . '" x="' . $f($x) . '" y="' . $f($ty) . '" font-size="' . $f($gr) . '">'
+             . ($cm === null ? '–' : number_format($cm, 0, ',', '.')) . '</text>';
+    };
+    return $haelfte($berg, true) . $haelfte($tal, false)
+         . '<rect class="hs-rand" x="' . $f($l) . '" y="' . $f($o) . '" width="' . $f($w) . '" height="' . $f(2 * $hh) . '" rx="' . $f($rr) . '"'
+         . ($schneit !== '' ? ' data-schneit="' . $schneit . '"' : '') . '/>'
+         . '<line class="hs-trenn" x1="' . $f($l) . '" y1="' . $f($y) . '" x2="' . $f($l + $w) . '" y2="' . $f($y) . '"/>'
+         . $zahl($berg, $y - $hh * 0.27, $rp * 1.0) . $zahl($tal, $y + $hh * 0.73, $rp * 0.95);
+}
+
 /** Legende der Schneehoehe als Farbverlauf 2-300 cm, logarithmisch, mit Marken */
 function schneehoehe_legende(): string
 {
@@ -395,8 +441,18 @@ function zoomkarte_bilder(array $bilder): array
 }
 
 /** Region als GeoJSON-Punkt fuer die grosse Karte; $neu null = ohne Wert (weisser Punkt) */
-function zoomkarte_region(array $region, ?float $neu, bool $geht, string $link, float $rang = 0): array
+function zoomkarte_region(array $region, ?float $neu, bool $geht, string $link, float $rang = 0, ?array $hs = null): array
 {
+    if ($hs !== null) {
+        // Prioritaet Schneehoehe (seit 16.12.2026): zwei Zeilen Berg/Tal, Farbe nach dem Berg
+        $berg = $hs['berg'];
+        $mit = $berg !== null && $berg >= SCHNEEHOEHE_AB;
+        $t = fn(?int $cm): string => $cm === null ? '–' : number_format($cm, 0, ',', '.');
+        return ['type' => 'Feature', 'geometry' => ['type' => 'Point', 'coordinates' => [(float)$region['punkt'][1], (float)$region['punkt'][0]]],
+                'properties' => ['name' => $region['name'], 'link' => $link, 'geht' => $geht, 'rang' => $rang, 'zahl' => true, 'r' => 17,
+                                 'cm' => $t($berg) . "\n" . $t($hs['tal']),
+                                 'farbe' => $mit ? schneehoehe_farbe((float)$berg) : null, 'hell' => !$mit || schneehoehe_hell((float)$berg)]];
+    }
     return ['type' => 'Feature', 'geometry' => ['type' => 'Point', 'coordinates' => [(float)$region['punkt'][1], (float)$region['punkt'][0]]],
             'properties' => ['name' => $region['name'], 'link' => $link, 'geht' => $geht, 'rang' => $rang,
                              'zahl' => $neu !== null && $neu >= 0.5, 'cm' => $neu === null ? '' : number_format(round($neu), 0, ',', '.'),
