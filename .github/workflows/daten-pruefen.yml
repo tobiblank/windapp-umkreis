@@ -17,6 +17,10 @@ on:
         description: "Optional: Schnee-Regionen für die Schneefallgrenze je Modell, z. B. kleinwalsertal,seefeld-leutasch"
         required: false
         default: ""
+      raster:
+        description: "Optional: Werte der Rasterpunkte um Orte, z. B. 47.66,11.88 47.68,11.57"
+        required: false
+        default: ""
       punkte:
         description: "Optional: Punkte für die Höhe laut Open-Meteo (DEM), z. B. 46.447,9.785 50.26,-3.92 (Meer = 0, See = Seespiegel)"
         required: false
@@ -61,7 +65,8 @@ jobs:
       - name: Auswerten
         env:
           GRENZE: ${{ inputs.grenze }}
-        run: php tools/daten_pruefen.php daten_server daten/regionen.json daten/schneeregionen.json "$GRENZE"
+          RASTER: ${{ inputs.raster }}
+        run: php tools/daten_pruefen.php daten_server daten/regionen.json daten/schneeregionen.json "$GRENZE" "$RASTER"
 
       - name: Höhe einzelner Punkte
         if: inputs.punkte != ''
