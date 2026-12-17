@@ -181,6 +181,34 @@ foreach ($daten['schnee_raster'] as $z) {
 }
 ksort($tage);
 echo "$punkte Punkte, $mitWert mit Neuschnee-Werten; Tage: " . implode(', ', array_keys($tage)) . "\n";
+// Seit 17.12.2026: Werte der Rasterpunkte um einzelne Orte (5. Argument, z. B. "47.66,11.88 47.68,11.57"),
+// je Punkt innerhalb von 0,3 Grad: Neuschnee je Tag und Schneehöhe im Modell (Anlass: Spitzingsee ohne Fläche)
+foreach (preg_split('/[\s;]+/', trim($argv[5] ?? ''), -1, PREG_SPLIT_NO_EMPTY) as $ort) {
+    [$olat, $olon] = array_map('floatval', explode(',', $ort) + [1 => 0]);
+    echo "\nRasterpunkte um $olat, $olon (Neuschnee cm je Tag bis 8 Uhr auf " . SCHNEE_RASTER_HOEHE . " m | Schneehöhe Modell cm):\n";
+    $gefunden = 0;
+    foreach (schnee_raster_punkte() as $rp) {
+        [$plat, $plon] = $rp['punkt'];
+        if (abs($plat - $olat) > 0.3 || abs($plon - $olon) > 0.3) {
+            continue;
+        }
+        $gefunden++;
+        $wert = null;
+        foreach ($daten['schnee_raster'] as $z) {
+            if (!empty($z['ok']) && ($i = array_search($rp['id'], $z['regionen'] ?? [], true)) !== false) {
+                $wert = $z['payload'][$i] ?? null;
+            }
+        }
+        $neu = $wert['neu'] ?? [];
+        $hs = $wert['hs'] ?? [];
+        ksort($neu);
+        echo sprintf("  %-14s %s\n", $rp['id'], $wert === null ? 'keine Daten'
+            : implode('  ', array_map(fn($t) => substr($t, 5) . ' ' . ($neu[$t] === null ? '?' : round((float)$neu[$t], 1)) . ' | ' . ($hs[$t] ?? '?'), array_keys($neu))));
+    }
+    if (!$gefunden) {
+        echo "  kein Rasterpunkt im Umkreis von 0,3 Grad (außerhalb von SCHNEE_RASTER_UMRISS)\n";
+    }
+}
 
 // ---------------------------------------------------------------- 6. Schneehöhe Modell gegen Messung
 titel('6. Schneehöhe heute 8 Uhr: Modell (Tourhöhe) gegen Stationen');
