@@ -15,6 +15,9 @@
       "typ": "see",
       "punkt": [48.0, 11.135],
       "zeitzone": "Europe/Berlin",
+      "webcams": [
+        {"name": "Herrsching (addicted Sports)", "url": "https://www.addicted-sports.com/webcam/ammersee/herrsching/", "blick": "Gelände des Herrschinger Segelclubs, Blick über den See nach Nordwesten", "spot": "herrsching"}
+      ],
       "alplakes": "ammersee",
       "fremdprognose": {"name": "ammerseewind.de (kalibriert für Stegen)", "url": "https://ammerseewind.de/", "format": "ammerseewind", "pfad": "export/wohinfahrma.json"},
       "hinweis": "Punkt in der Seemitte. Richtungen hängen hier am Spot, deshalb keine Windlagen auf Regionsebene.",
@@ -65,6 +68,9 @@
       "punkt": [45.2, 12.36],
       "anfahrt": [45.2, 12.305],
       "zeitzone": "Europe/Rome",
+      "webcams": [
+        {"name": "Centro Astoria (Livebild auf der Startseite)", "url": "https://www.centroastoria.it/", "blick": "Astoria Beach mitten in Sottomarina, Blick auf Strand und Meer; Bild unten auf der Startseite", "spot": "sottomarina"}
+      ],
       "infos": [
         {"art": "tipp", "text": "Bora mit 1–2,5 m Welle, Scirocco mit den besten Wellen, reiner Nordwind flach", "quelle": "kite-and-windsurfing-guide.com"}
       ],
@@ -87,6 +93,10 @@
       "punkt": [45.64, 13.38],
       "anfahrt": [45.675, 13.39],
       "zeitzone": "Europe/Rome",
+      "webcams": [
+        {"name": "Grado Pineta (Kite Life FVG)", "url": "https://www.kitelifefvg.it/webcam", "blick": "Isolotto Sacca dei Moreri in Grado Pineta, Blick übers Wasser; auf derselben Seite das Panorama von Grado (Strand und Meer), Marina Julia und Golf von Triest", "spot": "grado-pineta"},
+        {"name": "Grado, Strandeingang (WhatsUpCams)", "url": "https://www.whatsupcams.com/en/webcams/italy/friuli-venezia-giulia/grado/grado-beach-entrance-live-webcam/", "blick": "Hauptstrand Grado (Lido), über den Strandzugang aufs Meer; rund 4 km westlich von Grado Pineta"}
+      ],
       "infos": [
         {"art": "saison", "text": "Kiten nur außerhalb der Hochsaison", "quelle": "kite-and-windsurfing-guide.com"},
         {"art": "gefahr", "text": "Gezeiten 60–80 cm, bei Niedrigwasser zu flach", "quelle": "kite-and-windsurfing-guide.com"},
@@ -109,6 +119,9 @@
       "typ": "see",
       "punkt": [47.59, 11.34],
       "zeitzone": "Europe/Berlin",
+      "webcams": [
+        {"name": "Urfeld (addicted Sports)", "url": "https://www.addicted-sports.com/webcam/walchensee/urfeld/", "blick": "Hotel Karwendelblick am Nordufer, Blick nach Südosten über den See (Sachenbach, Insel Sassau)"}
+      ],
       "alplakes": "walchensee",
       "hinweis": "Thermik-See. Seit 10.11.2026 kommt die Chance für Kite, Wing und Windsurf (ohne Wave) aus Marcos kalibrierter Walchensee-Vorhersage (Zustimmung per Mail 10.11.2026), siehe fremdprognose. Die Regel-Windlage gilt für Segeln und als Rückfall, wenn seine Daten fehlen oder es nach 15 Uhr ist. Regel nach surf-magazin.de (Surfen in Bayern): Thermik aus NO bis N, das ganze Jahr; am besten bei Hochdruck, viel Sonne, großem Tag-Nacht-Unterschied (April/Mai) und leichter Grundströmung aus NW bis NO; reiner West- oder Ostwind stört nicht, Föhn aus Süd killt die Thermik; Frühjahr und Herbst bis 5–6 Bft, Hochsommer meist 3–4 Bft. Geschätzt (Claude): Sektor 350–60°, leichte Grundströmung als 10-m-Modellwind am Punkt höchstens 8 kn, Föhn als Druckdifferenz Bozen − Innsbruck über 4 hPa (Schwelle nach dem Föhndiagramm für Kochel/Tegernsee im selben Artikel, dort ohne Stationspaar), Zeit 11–18 Uhr, Saison März–Oktober, Stärke 10–18 kn. Punkt geschätzt (Seemitte), bitte prüfen.",
       "windlagen": [
@@ -129,6 +142,9 @@
       "punkt": [42.9, 3.15],
       "anfahrt": [42.935, 3.035],
       "zeitzone": "Europe/Paris",
+      "webcams": [
+        {"name": "Webcams von Leucate Tourisme", "url": "https://en.tourisme-leucate.com/webcam", "blick": "La Franqui direkt am Spot des Mondial du Vent, dazu Leucate Plage und Port Leucate", "spot": "coussoules"}
+      ],
       "infos": [
         {"art": "tipp", "text": "Bei Tramontane ins Étang de Leucate: Kitezone Richtung Île de la Rascasse, meist stehtief; bei zu viel Wind weiter südlich bei Port-Barcarès geschützter.", "quelle": "ultimatefrance.com"},
         {"art": "niveau", "text": "Les Coussoules bei starker Tramontane (oft über 40 kn, side-offshore) nur für Fortgeschrittene.", "quelle": "ultimatefrance.com, tourisme-leucate.com"},
@@ -154,6 +170,9 @@
       "punkt": [43.04, 6.05],
       "anfahrt": [43.065, 6.13],
       "zeitzone": "Europe/Paris",
+      "webcams": [
+        {"name": "L'Almanarre (addicted Sports)", "url": "https://www.addicted-sports.com/webcam/hyeres/almanarre/", "blick": "Camping International am Südende des Strands, Blick nach Nordwesten über die Bucht von Almanarre", "spot": "almanarre"}
+      ],
       "infos": [
         {"art": "tipp", "text": "Mistral (W bis NW) ist der Hauptwind an der Almanarre; bei Ostwind auf die andere Seite der Landzunge an die Plage de la Bergerie, dort mit Welle.", "quelle": "se.kiteforum.com, waterwind.it"},
         {"art": "gefahr", "text": "Bei Ostwind ist es an der Almanarre flach, aber ablandig.", "quelle": "se.kiteforum.com"},
@@ -174,6 +193,9 @@
       "punkt": [54.55, 11.2],
       "anfahrt": [54.525, 11.15],
       "zeitzone": "Europe/Berlin",
+      "webcams": [
+        {"name": "Grüner Brink (bei Windy)", "url": "https://www.windy.com/webcams/1236423297", "blick": "Naturstrand Grüner Brink an der Nordküste, Kitespot; Bild von fehmarn.me", "spot": "gruener-brink"}
+      ],
       "hinweis": "Entwurf (Claude), ungeprüft: ohne Windlagen (grob), weil rund um die Insel fast jede Richtung irgendwo geht. Punkt im Fehmarnbelt nördlich der Insel nicht auf der Karte kontrolliert. Anfahrt (Grüner Brink) ungefähr, von Claude am 7.11.2026 für die Fahrzeit gesetzt.",
       "windlagen": [],
       "spots": [
@@ -323,6 +345,9 @@
       "typ": "see",
       "punkt": [47.91, 11.31],
       "zeitzone": "Europe/Berlin",
+      "webcams": [
+        {"name": "St. Heinrich (addicted Sports)", "url": "https://www.addicted-sports.com/webcam/starnbergersee/ammerland/", "blick": "Wassersportcenter St. Heinrich am Südostufer, rund 5 m über dem Wasser, Blick nach Südwesten"}
+      ],
       "alplakes": "starnberger",
       "anfahrt": [47.8492, 11.3402],
       "hinweis": "Entwurf (Claude), ungeprüft: Ohne Windlagen (grob), weil die Richtung von Spot zu Spot wechselt oder nicht sicher bekannt ist. Punkt (Seemitte) geschätzt, nicht auf der Karte kontrolliert. Anfahrt seit 12.12.2026 Erholungsgebiet Ambach, Parkplatz Süd (OpenStreetMap way 93800081); Kitespot laut Tobias, Kiter starten laut kiteforum.com am Nordende beim Steg. Kurz vorher stand hier Bernried, ein Irrtum (Tobias), davor die Seemitte. Seit Mitte Mai 2026 gilt dort ein Kiteverbot auf dem Gelände (siehe infos).",
@@ -339,6 +364,9 @@
       "typ": "see",
       "punkt": [47.645, 11.345],
       "zeitzone": "Europe/Berlin",
+      "webcams": [
+        {"name": "Kochel, trimini (addicted Sports)", "url": "https://www.addicted-sports.com/webcam/kochelsee/trimini/", "blick": "Ufer am trimini, Blick nach Süden über den See zu Jochberg, Kesselberg und Herzogstand"}
+      ],
       "alplakes": "kochelsee",
       "thermik": true,
       "hinweis": "Föhn-Regel seit 10.11.2026 (Wunsch Tobias: am Kochelsee viele Frühaufsteher, die den Föhn nutzen). Nach surf-magazin.de (Surfen in Bayern): Föhn aus Süd über die Alpen, bei abziehendem Hoch im Osten und Tief über Norditalien; gute Chance für Kochel und Tegernsee, wenn das Föhndiagramm über 4 hPa steigt (Stationspaar dort nicht genannt); meist nur bis etwa 9 Uhr, also früh hin und Webcam prüfen; unberechenbar, bricht manchmal nicht durch; Beispiel 8 Bft an Neujahr. Geschätzt (Claude): Druckdifferenz Bozen − Innsbruck ab 4 hPa (Föhndiagramm wie bei kitewetter.at), Sektor 150–230°, Zeit 6–10 Uhr (bis 10, damit im Winter nach Sonnenaufgang um 8 Uhr noch 2 Stunden bleiben), Stärke 16–28 kn, keine Saison. Tagesfenster ab 6 Uhr (fenster_ab), nie vor Sonnenaufgang. Thermik am Kochelsee beschreibt die Quelle nicht, deshalb keine. Kleiner See: die Gitterzelle liegt womöglich an Land. Punkt (Seemitte) geschätzt, nicht auf der Karte kontrolliert.",
@@ -359,6 +387,9 @@
       "punkt": [47.88, 12.48],
       "anfahrt": [47.89, 12.53],
       "zeitzone": "Europe/Berlin",
+      "webcams": [
+        {"name": "Übersee (addicted Sports)", "url": "https://www.addicted-sports.com/webcam/chiemsee/uebersee/", "blick": "Beach Bar Übersee am Südostufer, Blick nach Südwesten über den See Richtung Bernau"}
+      ],
       "alplakes": "chiemsee",
       "hinweis": "Entwurf (Claude), ungeprüft: Ohne Windlagen (grob), weil die Richtung von Spot zu Spot wechselt oder nicht sicher bekannt ist. Punkt östlich der Inseln. Punkt (Seemitte) geschätzt, nicht auf der Karte kontrolliert. Anfahrt (Chieming) ungefähr, von Claude am 7.11.2026 für die Fahrzeit gesetzt.",
       "windlagen": [],
@@ -383,6 +414,9 @@
       "typ": "see",
       "punkt": [47.45, 11.71],
       "zeitzone": "Europe/Vienna",
+      "webcams": [
+        {"name": "Pertisau (addicted Sports)", "url": "https://www.addicted-sports.com/webcam/achensee/achenkirch/", "blick": "Schiffsanleger Pertisau am Westufer, Blick nach Süden über den See"}
+      ],
       "thermik": true,
       "hinweis": "Nach achensee.com (Wassersport): morgens leichter Südwind 1–2 Bft, nachmittags stärkerer Nordwind 3–5 Bft; zwei Kite-Zonen (an der Uferstraße und in Seespitz), für Wassersport Lizenz nötig (Welcome-Center Achensee). surf-magazin.de (Austria Achensee): Thermik aus Nord, von Einheimischen Passat genannt, aber nicht verlässlich; Föhn aus Süd. Geschätzt (Claude): Thermik als Regel-Windlage, Sektor 330–30°, nur bei Sonne, schwachem 10-m-Modellwind am Punkt (höchstens 8 kn) und ohne Föhn (Bozen − Innsbruck höchstens 4 hPa), 12–18 Uhr, April–Oktober, Stärke 10–18 kn; Föhn als normale Windlage aus Süd. Punkt (Seemitte) geschätzt, nicht auf der Karte kontrolliert.",
       "infos": [
@@ -402,6 +436,9 @@
       "typ": "see",
       "punkt": [46.81, 10.52],
       "zeitzone": "Europe/Rome",
+      "webcams": [
+        {"name": "Reschensee mit Kirchturm (yesalps)", "url": "https://www.yesalps.com/en/webcams/passo-resia/lake-reschen-steeple.html", "blick": "Blick auf den See und den Kirchturm bei Graun, nahe dem Kitespot Graun"}
+      ],
       "thermik": true,
       "hinweis": "Regeln nach kitewetter.at (Wind am Reschensee I/II, Föhndiagramm): Talwind aus Süd bei sonnigem Sommerwetter und Druckdifferenz Bozen − Innsbruck ab 0 hPa (besser über +2); unter −4 hPa heben sich Nord und Süd gegen Mittag auf. Nordföhn bei −4 bis −6 hPa oder stärker. Geschätzt (Claude): Stärken, Tageszeit 11–18 Uhr, Saison Mai–September für den Talwind. kitewetter nutzt DWD-Stationsdruck, hier Modell-Meeresspiegeldruck: Schwellen nicht 1:1 übertragbar. Punkt (Seemitte) geschätzt. Punkt am 11.11.2026 auf den See verschoben: der alte (46,82/10,525) lag laut Open-Meteo-Höhenmodell auf 1519 m, also am Ufer; neu 1487 m.",
       "windlagen": [
@@ -417,6 +454,10 @@
       "typ": "see",
       "punkt": [46.447, 9.785],
       "zeitzone": "Europe/Zurich",
+      "webcams": [
+        {"name": "Kitespot Silvaplana (kitesailing.ch)", "url": "https://kitesailing.ch/en/spot/webcam", "blick": "Livestream auf Kitestrand und See beim Sportzentrum Mulets"},
+        {"name": "Silvaplana, Livecams der Gemeinde", "url": "https://silvaplana.ch/en/livecam", "blick": "darunter die Kameras am Sportzentrum Mulets und am Surfcenter"}
+      ],
       "alplakes": "silvaplana",
       "infos": [
         {"art": "saison", "text": "Mitte Februar bis Ende Oktober, früh im Jahr oft noch Eis", "quelle": "unhooked.ch"},
@@ -439,6 +480,9 @@
       "typ": "see",
       "punkt": [45.85, 10.86],
       "zeitzone": "Europe/Rome",
+      "webcams": [
+        {"name": "Torbole (addicted Sports)", "url": "https://www.addicted-sports.com/webcam/gardasee/torbole/", "blick": "Strandpromenade Torbole, Blick nach Süden über den See"}
+      ],
       "alplakes": "garda",
       "thermik": true,
       "fenster_ab": 6,
@@ -499,6 +543,9 @@
       "typ": "see",
       "punkt": [46.93, 8.6],
       "zeitzone": "Europe/Zurich",
+      "webcams": [
+        {"name": "Isleten (Luzern Tourismus)", "url": "https://www.luzern.com/de/webcam/isleten-urnersee", "blick": "Isleten am Westufer, Blick über den Urnersee; Bild von windsurfing-urnersee.ch"}
+      ],
       "alplakes": "lucerneurnersee",
       "infos": [
         {"art": "sperre", "text": "Kiten im November und Dezember verboten", "monate": [11, 12], "sportarten": ["kite"], "quelle": "unhooked.ch, nicht aktuell geprüft"},
@@ -571,6 +618,9 @@
       "punkt": [47.83, 16.75],
       "anfahrt": [47.856, 16.832],
       "zeitzone": "Europe/Vienna",
+      "webcams": [
+        {"name": "Podersdorf (feratel)", "url": "https://www.feratel.com/en/webcams/austria/burgenland/podersdorf-neusiedler-see.html", "blick": "Strandbad und Nordstrand Podersdorf, Ufer mit Steg und Leuchtturm; Surfer im Bild"}
+      ],
       "hinweis": "Entwurf (Claude), ungeprüft: Ohne Windlagen (grob), weil die Richtung von Spot zu Spot wechselt oder nicht sicher bekannt ist. Großer flacher Steppensee, Punkt in der Seemitte; Podersdorf und andere Ufer später als Spots. Punkt (Seemitte) geschätzt, nicht auf der Karte kontrolliert. Anfahrt (Podersdorf) ungefähr, von Claude am 7.11.2026 für die Fahrzeit gesetzt.",
       "windlagen": [],
       "spots": []
@@ -765,6 +815,9 @@
       "punkt": [42.19, 3.17],
       "anfahrt": [42.195, 3.115],
       "zeitzone": "Europe/Madrid",
+      "webcams": [
+        {"name": "Càmping Aquarius (bei Windy)", "url": "https://www.windy.com/webcams/1756280445", "blick": "Camping am Strand von Sant Pere Pescador, Blick nach Osten aufs Meer", "spot": "sant-pere-pescador"}
+      ],
       "infos": [
         {"art": "tipp", "text": "Tramuntana böig, 1–2 Bft schwächer als in Leucate; im Sommer Seewind aus SO", "quelle": "sportif.travel, thekitemag.com"}
       ],
@@ -956,6 +1009,9 @@
       "punkt": [54.4, 12.33],
       "anfahrt": [54.384, 12.523],
       "zeitzone": "Europe/Berlin",
+      "webcams": [
+        {"name": "Prerow (addicted Sports)", "url": "https://www.addicted-sports.com/webcam/ostsee/prerow/", "blick": "DLRG-Turm an der Seebrücke Prerow, Blick nach Nordwesten auf die Ostsee; rund 12 km nördlich von Ahrenshoop, also nicht am Spot"}
+      ],
       "infos": [
         {"art": "zone", "text": "Born ist der einzige offizielle Wassersportzugang zum Bodden auf der Halbinsel; Grenzen des Nationalparks beachten.", "quelle": "surf-magazin.de, off-to-mv.com"},
         {"art": "niveau", "text": "Born: Bodden mit wenig Welle und viel Stehbereich, am besten bei SW. Ahrenshoop (Ostsee): für Könner, Strömung und Buhnen.", "quelle": "off-to-mv.com, se.kiteforum.com"}
@@ -1319,6 +1375,9 @@
       "typ": "see",
       "punkt": [49.125, 10.93],
       "zeitzone": "Europe/Berlin",
+      "webcams": [
+        {"name": "Allmannsdorf (addicted Sports)", "url": "https://www.addicted-sports.com/webcam/brombachsee/allmannsdorf/", "blick": "Dach des Restaurants Sand und Sofa, Blick nach Südwesten über den See", "spot": "allmannsdorf"}
+      ],
       "hinweis": "Von Claude am 15.11.2026 eingetragen, ungeprüft. Spot Allmannsdorf am Ostende des Großen Brombachsees (Webcam addicted-sports.com: Windsurf- und Kitespot). unplug-kitesurf.com: empfohlen bei West, Flachwasser bis Kabbel, Strand Sand und Gras. Sektor und ablandig aus der Lage geschätzt. Regeln für Kiter (Zonen, Zweckverband Brombachsee) nicht geprüft.",
       "windlagen": [{"name": "Südwest bis Nordwest", "sektor": [225, 315]}],
       "spots": [
@@ -1373,6 +1432,9 @@
       "typ": "meer",
       "punkt": [43.24, 16.65],
       "zeitzone": "Europe/Zagreb",
+      "webcams": [
+        {"name": "Zlatni Rat (WhatsUpCams)", "url": "https://www.whatsupcams.com/en/webcams/croatia/split-dalmatia/bol/webcam-bol-zlatni-rat-brac-dalmatia-croatia", "blick": "Blick auf das Horn von Zlatni Rat und den Kanal zu Hvar", "spot": "zlatni-rat"}
+      ],
       "thermik": true,
       "infos": [
         {"art": "zone", "text": "Kein Kiten am Hauptstrand Zlatni Rat im Juli und August; starten und landen dann nur an der Kiteschule (Gebühr).", "quelle": "unplug-kitesurf.com"},
@@ -1394,6 +1456,10 @@
       "typ": "meer",
       "punkt": [42.972, 17.09],
       "zeitzone": "Europe/Zagreb",
+      "webcams": [
+        {"name": "Viganj Windsurf, Strand (WhatsUpCams)", "url": "https://whatsupcams.com/de/webcams/kroatien/dubrovnik-neretva-de/dubrovnik-de/viganj-windsurf-strand", "blick": "Strand der Surfschule in Viganj, Blick auf den Pelješac-Kanal", "spot": "viganj"},
+        {"name": "Viganj, Antony-Boy Autocamp (WhatsUpCams)", "url": "https://www.whatsupcams.com/de/webcams/kroatien/dubrovnik-neretva-de/viganj-peljesac-de/webcam-viganj-peljesac-antony-boy-autocamp", "blick": "vom Campingplatz am Ufer über den Kanal Richtung Korčula", "spot": "viganj"}
+      ],
       "thermik": true,
       "infos": [
         {"art": "tipp", "text": "Maestral wird im engen Kanal zwischen Pelješac und Korčula verstärkt, meist ab frühem Nachmittag 10–18 kn (Juli/August oft mehr); morgens leicht. Auch Jugo wird im Kanal verstärkt.", "quelle": "surf-magazin.de, soulwindsurf.blogspot.com, surf-store.com"},

@@ -5,6 +5,7 @@
     {
       "id": "ammersee",
       "name": "Ammersee",
+      "webcams": [{"name": "Testcam Herrsching", "url": "https://cam.example/herrsching", "blick": "Blick nach Nordwesten"}],
       "land": "DE",
       "typ": "see",
       "punkt": [

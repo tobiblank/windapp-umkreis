@@ -24,6 +24,7 @@ require __DIR__ . '/lib/fahrzeit.php';
 require __DIR__ . '/lib/roadtrip.php';
 require __DIR__ . '/lib/neopren.php';
 require __DIR__ . '/lib/spotinfo.php';
+require __DIR__ . '/lib/webcams.php';
 require __DIR__ . '/lib/maps.php';
 require __DIR__ . '/lib/design.php';
 require __DIR__ . '/lib/favoriten.php';
@@ -1063,6 +1064,7 @@ function trend_titel(array $tr, DateTimeZone $tz, DateTimeImmutable $heute): str
     <?php endif ?>
     <?= maps_html($r) ?>
     <?= spotinfo_html($r) ?>
+    <?= wind_webcams_html($r) ?>
     <?php if (!empty($r['links'])): ?>
       <p class="links klein">Genauer:
         <?php foreach ($r['links'] as $i => $l): ?><?= $i ? ' · ' : '' ?><a href="<?= h($l['url']) ?>" rel="noopener"><?= h($l['name']) ?> ↗</a><?php endforeach ?>

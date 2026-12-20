@@ -6,6 +6,9 @@
  *   Region: id, name, typ (see|meer), punkt [lat, lon], zeitzone,
  *           windlagen [{name, sektor [von, bis], charakter?}], spots [...],
  *           links? [{name, url}] (lokale Spezialprognose, nur verlinkt),
+ *           webcams? [{name, url, blick?, spot?}] (seit 20.12.2026): Webcams mit Blick aufs
+ *           Wasser, nur verlinkt; blick = wo sie steht und wohin sie schaut, spot = Spot-id,
+ *           wenn sie zu einem Spot gehoert (lib/webcams.php),
  *           thermik? true (Modellwind unterschaetzt den Wind vermutlich; auf der Seite markiert)
  *           fenster_ab? Stunde 5-9 (seit 10.11.2026): Tagesfenster frueher beginnen, fuer Morgenwind
  *           (Foehn am Kochelsee); nie vor Sonnenaufgang. Standard FENSTER_AB (9 Uhr)
@@ -191,6 +194,26 @@ function regionen_pruefen(array $d): array
                 if (!sektor_ok($sek)) {
                     $f[] = "$sw: ablandig enthaelt einen ungueltigen Sektor";
                 }
+            }
+        }
+        if (isset($r['webcams']) && !is_array($r['webcams'])) {
+            $f[] = "$wo: webcams muss eine Liste sein";
+        }
+        $camUrls = [];
+        foreach (is_array($r['webcams'] ?? null) ? $r['webcams'] : [] as $c) {
+            if (empty($c['name']) || !is_string($c['name']) || !is_string($c['url'] ?? null) || !preg_match('#^https://[^\s"<>]+$#', $c['url'])) {
+                $f[] = "$wo: webcams braucht name und eine https-Adresse";
+                continue;
+            }
+            if (isset($camUrls[$c['url']])) {
+                $f[] = "$wo: Webcam {$c['url']} doppelt";
+            }
+            $camUrls[$c['url']] = true;
+            if (isset($c['blick']) && (!is_string($c['blick']) || $c['blick'] === '')) {
+                $f[] = "$wo: Webcam {$c['name']}: blick muss Text sein";
+            }
+            if (isset($c['spot']) && !isset($spotIds[$c['spot']])) {
+                $f[] = "$wo: Webcam {$c['name']}: Spot {$c['spot']} gibt es nicht";
             }
         }
     }
