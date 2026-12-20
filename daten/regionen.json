@@ -311,6 +311,9 @@
       "punkt": [54.15, 8.2],
       "anfahrt": [54.305, 8.62],
       "zeitzone": "Europe/Berlin",
+      "webcams": [
+        {"name": "St. Peter-Ording, Strand Ording (Tourismus-Zentrale)", "url": "https://www.st-peter-ording.de/en/webcams/#c258", "blick": "Strandabschnitt Ording mit Wassersportschule und Kitebereich; auf derselben Seite weitere Strand-Webcams von St. Peter-Ording"}
+      ],
       "hinweis": "Entwurf (Claude), ungeprüft: Deutsche Bucht ist groß, vorerst ein Punkt vor Eiderstedt (St. Peter-Ording); Sylt, Ostfriesland wären eigene Regionen. Punkt muss außerhalb des Watts liegen, nicht auf der Karte kontrolliert. Ohne Windlagen (grob), ablandiger Wind wird nicht ausgeschlossen. Gezeiten fehlen. Anfahrt (St. Peter-Ording) ungefähr, von Claude am 7.11.2026 für die Fahrzeit gesetzt.",
       "windlagen": [],
       "spots": []
@@ -334,6 +337,9 @@
       "typ": "meer",
       "punkt": [54.72, 18.55],
       "zeitzone": "Europe/Warsaw",
+      "webcams": [
+        {"name": "Chałupy, Puck-Bucht (bei Windy)", "url": "https://www.windy.com/webcams/1590784331", "blick": "Chałupy auf der Halbinsel Hel, Blick nach Südwesten über die Puck-Bucht"}
+      ],
       "hinweis": "Entwurf (Claude), ungeprüft: Punkt in der Puck-Bucht südlich der Halbinsel Hel (Flachwasser-Spots wie Chałupy), nicht auf der Karte kontrolliert; die offene Ostseeküste bei Władysławowo wäre ein eigener Punkt. Ohne Windlagen (grob).",
       "windlagen": [],
       "spots": []
@@ -527,6 +533,9 @@
       "typ": "see",
       "punkt": [46.13, 9.33],
       "zeitzone": "Europe/Rome",
+      "webcams": [
+        {"name": "Dervio (bei Windy)", "url": "https://www.windy.com/webcams/1564004172", "blick": "Dervio am Ostufer, Blick nach Nordwesten über den See; rund 10 km südlich von Colico und Domaso"}
+      ],
       "alplakes": "como",
       "thermik": true,
       "hinweis": "Entwurf (Claude), ungeprüft: Tivano (N, morgens) und Breva (S, nachmittags) aus allgemeinem Wissen, Sektorgrenzen geschätzt. Punkt im Nordteil bei Dervio/Colico. Thermik: das 10-m-Modellmittel unterschätzt den Wind vermutlich, bis grundstroemung eingebaut ist. Punkt (Seemitte) geschätzt, nicht auf der Karte kontrolliert. Punkt am 11.11.2026 auf den See verschoben: der alte (46,11/9,33) lag laut Open-Meteo-Höhenmodell auf 462 m, also am Hang; neu 197 m = Seespiegel.",
@@ -565,6 +574,9 @@
       "typ": "see",
       "punkt": [46.87, 6.8],
       "zeitzone": "Europe/Zurich",
+      "webcams": [
+        {"name": "Estavayer-le-Lac, See und Schloss (Fribourg Region)", "url": "https://fribourg.ch/de/estavayer-payerne/webcams/estavayerlelac-seeundschloss/", "blick": "Blick auf See und Schloss Estavayer, Blickrichtung laut Anbieter nicht angegeben"}
+      ],
       "alplakes": "neuchatel",
       "hinweis": "Bise (NO) und Westwind laut unhooked, Sektorgrenzen geschätzt. Punkt gegenüber Estavayer. Punkt (Seemitte) geschätzt, nicht auf der Karte kontrolliert.",
       "windlagen": [
@@ -580,6 +592,9 @@
       "typ": "see",
       "punkt": [47.88, 13.55],
       "zeitzone": "Europe/Vienna",
+      "webcams": [
+        {"name": "Attersee, Union Yacht Club (Salzkammergut)", "url": "https://www.salzkammergut.at/oesterreich-poi/detail/430009771/attersee-yacht-club-webcam.html", "blick": "Gelände des Union Yacht Clubs in Attersee am Attersee (Nordwestufer), Blick auf den See; Standbilder alle 15 Minuten"}
+      ],
       "alplakes": "attersee",
       "hinweis": "Entwurf (Claude), ungeprüft: Ohne Windlagen (grob), weil die Richtung von Spot zu Spot wechselt oder nicht sicher bekannt ist. Punkt (Seemitte) geschätzt, nicht auf der Karte kontrolliert.",
       "windlagen": [],
@@ -592,6 +607,9 @@
       "typ": "see",
       "punkt": [47.87, 13.795],
       "zeitzone": "Europe/Vienna",
+      "webcams": [
+        {"name": "Ebensee, Kitespot (bei Windy)", "url": "https://www.windy.com/webcams/1473153168", "blick": "Südende des Traunsees bei Ebensee, Blick nach Südosten auf den Kitespot"}
+      ],
       "alplakes": "traunsee",
       "hinweis": "Entwurf (Claude), ungeprüft: Ohne Windlagen (grob), weil die Richtung von Spot zu Spot wechselt oder nicht sicher bekannt ist. Punkt (Seemitte) geschätzt, nicht auf der Karte kontrolliert.",
       "windlagen": [],
@@ -604,6 +622,9 @@
       "typ": "see",
       "punkt": [47.31, 12.8],
       "zeitzone": "Europe/Vienna",
+      "webcams": [
+        {"name": "Zell am See, Hotel Berner (bergfex)", "url": "https://www.bergfex.at/schmittenhoehe-zellamsee/webcams/c6705/", "blick": "laut Anbieter Blick auf Zell am See, den See und die umliegenden Berge"}
+      ],
       "alplakes": "zeller",
       "thermik": true,
       "hinweis": "Entwurf (Claude), ungeprüft: Ohne Windlagen (grob), weil die Richtung von Spot zu Spot wechselt oder nicht sicher bekannt ist. Thermik: das 10-m-Modellmittel unterschätzt den Wind vermutlich, bis grundstroemung eingebaut ist. Kleiner See: die Gitterzelle liegt womöglich an Land. Punkt (Seemitte) geschätzt, nicht auf der Karte kontrolliert. Stand 10.11.2026: keine Regel-Windlage, weil keine Quelle zu Richtung, Zeit und Bedingungen der Thermik am Zeller See gefunden (salzburgerland.com nennt den See nur allgemein für Segeln, Surfen, Kiten).",
@@ -657,6 +678,9 @@
       "punkt": [40.0, 8.3],
       "anfahrt": [40.035, 8.4],
       "zeitzone": "Europe/Rome",
+      "webcams": [
+        {"name": "Putzu Idu (WhatsUpCams)", "url": "https://www.whatsupcams.com/en/webcams/italy/sardinia/oristano/live-webcam-putzu-idu-beach-arco-di-sarchitteddu-oristano-livecam-sardinia-italy", "blick": "Strand von Putzu Idu mit dem Felsbogen S'Architteddu, Blick aufs Meer", "spot": "putzu-idu"}
+      ],
       "infos": [
         {"art": "tipp", "text": "Kitestart in Putzu Idu; Mini Capo bei Maestrale abgedeckt und schwächer", "quelle": "kite-and-windsurfing-guide.com, waterwind.it"}
       ],
@@ -731,6 +755,9 @@
       "punkt": [52.38, 4.48],
       "anfahrt": [52.375, 4.525],
       "zeitzone": "Europe/Amsterdam",
+      "webcams": [
+        {"name": "Zandvoort, Strand (SkylineWebcams)", "url": "https://www.skylinewebcams.com/webcam/netherlands/north-holland/zandvoort/zandvoort-beach.html", "blick": "Blick über den Strand von Zandvoort aufs Meer, laut Anbieter oft mit Kites im Bild", "spot": "zandvoort"}
+      ],
       "infos": [
         {"art": "zone", "text": "Mehrere Kitezonen, im Sommer an Badetagen teils gesperrt", "quelle": "zandvoort-holland.com"},
         {"art": "gefahr", "text": "Starke Strömung längs der Küste", "quelle": "kiteforum"}
@@ -750,6 +777,9 @@
       "typ": "meer",
       "punkt": [29.14, -13.6],
       "zeitzone": "Atlantic/Canary",
+      "webcams": [
+        {"name": "Playa de Famara (Red Star Surf, in2theBeach)", "url": "https://en.in2thebeach.es/webcam/82/playa-de-famara-redstar", "blick": "Kamera des Surfshops Red Star, Blick auf Strand und Atlantik von Famara", "spot": "famara"}
+      ],
       "infos": [
         {"art": "gefahr", "text": "Bei Hochwasser kein Strand im Kitebereich", "quelle": "unplug-kitesurf.com, hellocanaryislands.com"},
         {"art": "saison", "text": "Passat April bis Oktober fast täglich", "quelle": "unplug-kitesurf.com, thekitespot.com"}
@@ -771,6 +801,9 @@
       "typ": "meer",
       "punkt": [28.78, -13.93],
       "zeitzone": "Atlantic/Canary",
+      "webcams": [
+        {"name": "Corralejo, Hotel Tao Caleta Mar (LineUp)", "url": "https://www.fuerteventuraplayas.com/en/?p=11396", "blick": "Panorama vom Hotel Tao Caleta Mar: Kite Beach, Bucht von Corralejo und Lobos; El Cotillo ist nicht im Bild", "spot": "flag-beach"}
+      ],
       "infos": [
         {"art": "tipp", "text": "Flag Beach: Wind meist erst ab etwa 14 Uhr", "quelle": "fuerteventuraplayas.com, kiteforum"},
         {"art": "gefahr", "text": "Cotillo Lagos: Flachwasser nur bei mittlerem bis hohem Wasser, Felsen", "quelle": "sportif.travel"}
@@ -794,6 +827,9 @@
       "punkt": [28.02, -16.51],
       "anfahrt": [28.045, -16.535],
       "zeitzone": "Atlantic/Canary",
+      "webcams": [
+        {"name": "El Médano Surf und Kitesurf (SkylineWebcams)", "url": "https://www.skylinewebcams.com/en/webcam/espana/canarias/santa-cruz-de-tenerife/surf-kitesurf-medano", "blick": "Blick auf den Strand von El Médano, wo gesurft und gekitet wird", "spot": "el-medano"}
+      ],
       "infos": [
         {"art": "gefahr", "text": "Die Bebauung macht den Wind ufernah böig", "quelle": "surfergalaxy.com, howtowindsurf101.com"}
       ],
@@ -837,6 +873,9 @@
       "typ": "meer",
       "punkt": [43.5, -3.78],
       "zeitzone": "Europe/Madrid",
+      "webcams": [
+        {"name": "Somo und Loredo (Escuela Cántabra de Surf)", "url": "https://escuelacantabradesurf.com/en/somo-web-cam", "blick": "Livebild vom Strand Somo/Loredo mit den Wellen; Liencres ist nicht im Bild", "spot": "somo"}
+      ],
       "hinweis": "unplug-kitesurf.com (Somo River NE und NW), picuco.com (Somo NE side-on), kite-and-windsurfing-guide.com (Winter SW bis NW). Surfspots: S offshore. Sektoren und ablandig geschätzt.",
       "windlagen": [
         {"name": "Nordeste", "sektor": [20, 80]},
@@ -965,6 +1004,9 @@
       "punkt": [44.39, 8.75],
       "anfahrt": [44.427, 8.752],
       "zeitzone": "Europe/Rome",
+      "webcams": [
+        {"name": "Genua-Voltri (SkylineWebcams)", "url": "https://www.skylinewebcams.com/webcam/italia/liguria/genova/genova-voltri.html", "blick": "Strand von Voltri, Blick aufs Meer", "spot": "voltri"}
+      ],
       "infos": [
         {"art": "gefahr", "text": "Tramontana ist ablandig: dann nur mit Sicherheitsboot (die Locals fahren es an windigen Tagen) und nicht über den Wellenbrecher hinaus. Kein Anfängerspot.", "quelle": "kite-and-windsurfing-guide.com"},
         {"art": "saison", "text": "Im Oktober und November oft sehr viel Wind.", "quelle": "kite-and-windsurfing-guide.com"}
@@ -1031,6 +1073,9 @@
       "punkt": [51.07, -4.3],
       "anfahrt": [51.057, -4.232],
       "zeitzone": "Europe/London",
+      "webcams": [
+        {"name": "Westward Ho! (bei Windy)", "url": "https://www.windy.com/webcams/1793900670", "blick": "Blick nach Norden über den Strand von Westward Ho!; laut Webcam-Verzeichnissen am Surf- und Kiteshop Kitemare", "spot": "westward-ho"}
+      ],
       "infos": [
         {"art": "zone", "text": "Westward Ho!: Kitebereich am Ende des Strands gegenüber der Slipanlage, hinter dem Rettungsschwimmer-Häuschen. Saunton: Einschränkungen, wo gestartet werden darf.", "quelle": "extremekites.org (Forum, 2011)"},
         {"art": "gefahr", "text": "Großer Tidenhub: bei Springniedrigwasser weiter Weg zum Wasser; Saunton mit gefährlichen Rippströmungen.", "quelle": "iksurfmag.com, surf-forecast.com"}
@@ -1072,6 +1117,9 @@
       "typ": "meer",
       "punkt": [53.21, -4.56],
       "zeitzone": "Europe/London",
+      "webcams": [
+        {"name": "Rhosneigr, Traeth Crigyll (rhosneigr.co.uk)", "url": "https://rhosneigr.co.uk/rhosneigr-traeth-crigyll-beach-webcam/", "blick": "Strand Traeth Crigyll am Nordrand von Rhosneigr, Blick aufs Meer", "spot": "rhosneigr"}
+      ],
       "infos": [
         {"art": "tipp", "text": "Zwei Buchten, durch Felsen getrennt: Südstrand nach SW, Nordstrand nach W und S; Strand nach Wind und Tide wählen. Beste Wellen meist bei auflaufendem Wasser.", "quelle": "se.kiteforum.com, rhosneigr.co.uk"},
         {"art": "niveau", "text": "Für Mittlere, Könner haben viel Freude; einer der besten Big-Air-Spots Großbritanniens.", "quelle": "unplug-kitesurf.com, northernkites.co.uk"}
@@ -1116,6 +1164,9 @@
       "typ": "meer",
       "punkt": [52.3, -10.04],
       "zeitzone": "Europe/Dublin",
+      "webcams": [
+        {"name": "Brandon Bay (SkylineWebcams)", "url": "https://www.skylinewebcams.com/webcam/ireland/munster/kerry/brandon-bay.html", "blick": "Blick über die Bucht mit ihren langen Stränden, laut Anbieter auch mit Kitern", "spot": "brandon-bay"}
+      ],
       "infos": [
         {"art": "tipp", "text": "Scraggane Bay an der Spitze der Maharees ist vor der Atlantikwelle geschützt und in fast jeder Windrichtung fahrbar.", "quelle": "surf-forecast.com"},
         {"art": "niveau", "text": "Brandon Bay: offener Atlantik, große Wellen; einer der Top-Windsurfspots Irlands.", "quelle": "en.wikipedia.org (Brandon, County Kerry)"}
@@ -1253,6 +1304,9 @@
       "punkt": [38.73, -9.5],
       "anfahrt": [38.732, -9.472],
       "zeitzone": "Europe/Lisbon",
+      "webcams": [
+        {"name": "Praia do Guincho (bei Windy)", "url": "https://www.windy.com/webcams/1255623623", "blick": "Blick über den Strand von Guincho aufs Meer", "spot": "guincho"}
+      ],
       "infos": [
         {"art": "niveau", "text": "Für Mittlere und Könner; bei Dünung sehr anspruchsvoll.", "quelle": "se.kiteforum.com, waterwind.it"},
         {"art": "gefahr", "text": "Felsen an beiden Seiten und in der Mitte des Strands; kaltes Wasser (etwa 11–17 °C).", "quelle": "se.kiteforum.com"}
@@ -1276,6 +1330,9 @@
       "punkt": [37.08, -8.62],
       "anfahrt": [37.11, -8.655],
       "zeitzone": "Europe/Lisbon",
+      "webcams": [
+        {"name": "Meia Praia, Duna Beach (bei Windy)", "url": "https://www.windy.com/webcams/1444849659", "blick": "Duna Beach an der Meia Praia, Blick nach Süden aufs Meer; die Ria de Alvor ist nicht im Bild", "spot": "meia-praia"}
+      ],
       "thermik": true,
       "infos": [
         {"art": "niveau", "text": "Meia Praia: rund 2 km Sand, kleiner Shorebreak, für Einsteiger bis Freestyle.", "quelle": "surf-store.com"},
@@ -1339,6 +1396,9 @@
       "typ": "see",
       "punkt": [51.505, 14.06],
       "zeitzone": "Europe/Berlin",
+      "webcams": [
+        {"name": "Hafencamp Senftenberger See (bei Windy)", "url": "https://www.windy.com/webcams/1464881932", "blick": "Hafencamp in Großkoschen am Südufer des Senftenberger Sees, Blick auf den See; Geierswalder See nicht im Bild"}
+      ],
       "infos": [
         {"art": "zone", "text": "Senftenberger See: rund 60 % gesperrt, zwischen den Bojen bleiben; Kiten nur auf genehmigten Strecken. Geierswalder See: Kiten nur am Ostufer. Partwitzer See: Kiten verboten (Naturschutz).", "quelle": "surf-magazin.de, lbv.brandenburg.de (Befahrensregeln 26.06.2026)"},
         {"art": "niveau", "text": "Geierswalder See, Koschendamm: für Einsteiger bei mäßigem Wind.", "quelle": "surf-magazin.de"}
@@ -1411,6 +1471,9 @@
       "typ": "meer",
       "punkt": [44.27, 15.17],
       "zeitzone": "Europe/Zagreb",
+      "webcams": [
+        {"name": "Nin, Strand (SkylineWebcams)", "url": "https://www.skylinewebcams.com/webcam/hrvatska/zadar/nin/plaza-nin.html", "blick": "Panorama über den Strand von Nin; welcher Abschnitt (Kraljičina plaža oder Ždrijac), sagt der Anbieter nicht"}
+      ],
       "thermik": true,
       "infos": [
         {"art": "niveau", "text": "Lange, flache Sandlagune, sehr gut zum Lernen; weit hüft- bis kniehoch.", "quelle": "wannakitesurf.com, seabreeze.com.au"}
@@ -1481,6 +1544,9 @@
       "typ": "meer",
       "punkt": [44.42, 12.36],
       "zeitzone": "Europe/Rome",
+      "webcams": [
+        {"name": "Porto Corsini, Adriatico Wind Club (bei Windy)", "url": "https://www.windy.com/webcams/1311516125", "blick": "Kiteclub in Porto Corsini, nördlich der Hafeneinfahrt gegenüber Marina di Ravenna"}
+      ],
       "infos": [
         {"art": "tipp", "text": "Bei starker Bora (NO) ist Marina di Ravenna der beste Spot der Emilia-Romagna; die Wellen brechen dort an den Molen am besten.", "quelle": "kite-and-windsurfing-guide.com"},
         {"art": "saison", "text": "Scirocco April bis September meist 10–20 kn, in den übrigen Monaten Bora 20–30 kn.", "quelle": "se.kiteforum.com, unplug-kitesurf.com (Lido di Classe, Cervia)"}
@@ -1503,6 +1569,9 @@
       "punkt": [43.33, 13.78],
       "anfahrt": [43.3, 13.73],
       "zeitzone": "Europe/Rome",
+      "webcams": [
+        {"name": "Civitanova Marche, Strand (SkylineWebcams)", "url": "https://www.skylinewebcams.com/webcam/italia/marche/macerata/civitanova-marche.html", "blick": "Stadtstrand von Civitanova, Blick aufs Meer; ob der Kite Beach im Bild ist, ist offen"}
+      ],
       "infos": [
         {"art": "niveau", "text": "Civitanova: meist mäßiger Wind, zum entspannten Cruisen; üblich 14er Kite und 6,5er Segel. Porto Potenza etwas windiger.", "quelle": "kite-and-windsurfing-guide.com"},
         {"art": "zone", "text": "Marzocca/Montemarciano (nördlich von Ancona): in der Hochsaison Kiten nur in der ausgewiesenen Zone.", "quelle": "kite-and-windsurfing-guide.com"}
@@ -1525,6 +1594,9 @@
       "punkt": [42.27, 14.58],
       "anfahrt": [42.247, 14.522],
       "zeitzone": "Europe/Rome",
+      "webcams": [
+        {"name": "Fossacesia Marina (SkylineWebcams)", "url": "https://www.skylinewebcams.com/webcam/italia/abruzzo/chieti/fossacesia-marina.html", "blick": "Strand von Fossacesia Marina, Blick aufs Meer", "spot": "fossacesia"}
+      ],
       "infos": [
         {"art": "tipp", "text": "Fossacesia: im Sommer bei Hochdruck nachmittags Thermik aus OSO, im Frühjahr viele Tage über 10 kn; weißer Kieselstrand.", "quelle": "kite-and-windsurfing-guide.com"},
         {"art": "zone", "text": "Pescara Portanuova (südlich der Marina): in der Hochsaison Kiteverbot, Strand zu schmal.", "quelle": "kite-and-windsurfing-guide.com"}
@@ -1546,6 +1618,9 @@
       "punkt": [43.35, 10.42],
       "anfahrt": [43.36, 10.445],
       "zeitzone": "Europe/Rome",
+      "webcams": [
+        {"name": "Rosignano, Spiagge Bianche (SkylineWebcams)", "url": "https://www.skylinewebcams.com/webcam/italia/toscana/livorno/rosignano-solvay.html", "blick": "vom Bootsclub Lillatro auf die Spiagge Bianche am Nordende des Strands, rund 3 km nördlich von Vada", "spot": "pietrabianca"}
+      ],
       "infos": [
         {"art": "tipp", "text": "Pietrabianca: bei Scirocco (einziger Wind über Backbord), Libeccio auflandig, Maestrale fast side-shore; geht bei Thermik und bei Tiefdruck.", "quelle": "visittuscany.com"}
       ],
@@ -1586,6 +1661,9 @@
       "punkt": [42.72, 10.93],
       "anfahrt": [42.735, 10.965],
       "zeitzone": "Europe/Rome",
+      "webcams": [
+        {"name": "Marina di Grosseto (SkylineWebcams)", "url": "https://www.skylinewebcams.com/webcam/italia/toscana/grosseto/marina-di-grosseto.html", "blick": "laut Anbieter Kite's Angels Beach in Marina di Grosseto, Meer und Kiter im Bild"}
+      ],
       "thermik": true,
       "infos": [
         {"art": "tipp", "text": "Im Sommer ab dem frühen Nachmittag oft Thermik aus NW mit 14–20 kn.", "quelle": "ikointl.com (Kite's Angels Beach)"},
