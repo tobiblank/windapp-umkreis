@@ -898,7 +898,7 @@ pruefe(str_contains($html, 'Nördliche Adria') && str_contains($html, 'Ammersee'
 pruefe(str_contains($html, 'id="installieren" hidden') && str_contains($html, 'beforeinstallprompt'), 'Hinweis zum Installieren vorhanden, zunächst verborgen');
 [, $html] = holen($sitePort, 'index.php?km=100');
 pruefe(!str_contains($html, 'Nördliche Adria') && str_contains($html, 'Ammersee'), 'Umkreis 100 km: nur Ammersee');
-pruefe(str_contains($html, 'Testcam Herrsching ↗') && str_contains($html, 'Blick nach Nordwesten'), 'Kachel zeigt die Webcams der Region');
+pruefe(str_contains($html, 'class="link-zeile"') && str_contains($html, 'Testcam Herrsching') && str_contains($html, 'Blick nach Nordwesten'), 'Kachel zeigt die Webcams der Region');
 [, $html] = holen($sitePort, 'index.php?ort=45.6789,13.1234');
 pruefe(str_contains($html, 'value="45.7,13.1"'), 'Standort wird auf 0,1 Grad gerundet');
 $morgen = (new DateTimeImmutable('tomorrow', new DateTimeZone('Europe/Berlin')))->format('Y-m-d');
