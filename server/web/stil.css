@@ -134,7 +134,10 @@ a { color: var(--akzent); }
 .tag { border-radius: 12px; padding: 8px 6px 6px; text-align: center; background: var(--nix-bg); }
 a.tag { display: block; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 a.tag:active { filter: brightness(.94); }
-.region[data-ziel] { cursor: pointer; }
+/* Hand-Zeiger nur mit Maus (seit 20.12.2026): Am Handy vererbt sich cursor:pointer auf alles in der
+   Kachel; Chrome faerbte dann bei jedem Tipp, auch auf einen Link, die ganze Kachel ein und
+   zog daneben gegangene Tipps auf die Kachel statt auf den Link. */
+@media (hover: hover) and (pointer: fine) { .region[data-ziel] { cursor: pointer; } }
 .region-kopf h2 .region-link { color: inherit; text-decoration: none; }
 /* Deine Regionen (seit 13.11.2026): Stern hinter dem Namen, Zeile ueber dem Zeitraum */
 .region-kopf h2 .fav { font: inherit; font-size: 18px; line-height: 1; background: none; border: 0; padding: 2px 4px; margin-left: 4px; cursor: pointer; color: transparent; -webkit-text-stroke: 1.2px var(--leise); vertical-align: 1px; }
@@ -565,6 +568,8 @@ div.acc { cursor: default; }
 .link-liste { display: grid; gap: 8px; margin: 0 0 10px; }
 .link-zeile { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; border: 1px solid var(--linie); border-radius: 12px; color: var(--text); text-decoration: none; font-size: 15px; box-sizing: border-box; }
 .link-zeile > span { flex: 1; display: flex; flex-direction: column; }
+.link-zeile:active { background: var(--linie); }
+.webcams-wind .link-liste { margin: 8px 0 4px; } .webcams-wind .link-zeile .marker { align-self: flex-start; margin: 2px 0; }
 .link-zeile, .link-zeile > :last-child { color: var(--akzent); } .link-zeile > span { color: var(--text); }
 .schnell { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
 .schnell-panel { background: var(--grund); border-radius: 14px; padding: 12px; margin: 0 0 12px; }

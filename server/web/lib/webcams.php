@@ -25,12 +25,14 @@ function wind_webcams_html(array $region, bool $offen = false): string
         return '';
     }
     $e = fn(?string $s) => htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    $o = '<details class="spotinfo webcams-wind klein"' . ($offen ? ' open' : '') . '><summary>Webcams (' . count($cams) . ')</summary><ul>';
+    // Grosse Zeilen wie im Schnee-Modus (seit 20.12.2026): Die kleinen Textlinks trafen am Handy
+    // oft daneben, der Tipp landete dann in der Kachel und tat nichts.
+    $o = '<details class="spotinfo webcams-wind klein"' . ($offen ? ' open' : '') . '><summary>Webcams (' . count($cams) . ')</summary><div class="link-liste">';
     foreach ($cams as $c) {
         $spot = webcam_spot_name($region, $c['spot'] ?? null);
-        $o .= '<li><a href="' . $e($c['url']) . '" rel="noopener">' . $e($c['name']) . ' ↗</a>'
+        $o .= '<a class="link-zeile" href="' . $e($c['url']) . '" rel="noopener"><span>' . $e($c['name'])
             . ($spot !== null && count($region['spots'] ?? []) > 1 ? ' <span class="marker">' . $e($spot) . '</span>' : '')
-            . (!empty($c['blick']) ? '<br><span class="leise">' . $e($c['blick']) . '</span>' : '') . '</li>';
+            . (!empty($c['blick']) ? '<span class="leise klein">' . $e($c['blick']) . '</span>' : '') . '</span>↗</a>';
     }
-    return $o . '</ul><p class="leise">Nur verlinkt, Bilder und Rechte beim Anbieter. Blickrichtung laut Anbieter, nicht laufend geprüft.</p></details>';
+    return $o . '</div><p class="leise">Nur verlinkt, Bilder und Rechte beim Anbieter. Blickrichtung laut Anbieter, nicht laufend geprüft.</p></details>';
 }
