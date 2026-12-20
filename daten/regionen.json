@@ -69,7 +69,7 @@
       "anfahrt": [45.2, 12.305],
       "zeitzone": "Europe/Rome",
       "webcams": [
-        {"name": "Centro Astoria (Livebild auf der Startseite)", "url": "https://www.centroastoria.it/", "blick": "Astoria Beach mitten in Sottomarina, Blick auf Strand und Meer; Bild unten auf der Startseite", "spot": "sottomarina"}
+        {"name": "Centro Astoria (Wetterseite mit Livebild)", "url": "https://www.centroastoria.it/de/wetter/", "blick": "Astoria Beach mitten in Sottomarina, Blick auf Strand und Meer", "spot": "sottomarina"}
       ],
       "infos": [
         {"art": "tipp", "text": "Bora mit 1–2,5 m Welle, Scirocco mit den besten Wellen, reiner Nordwind flach", "quelle": "kite-and-windsurfing-guide.com"}
