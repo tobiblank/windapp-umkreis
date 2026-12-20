@@ -24,6 +24,7 @@ require "$ROOT/server/web/lib/stunden.php";
 require "$ROOT/server/web/lib/neopren.php";
 require "$ROOT/server/web/lib/amstueck.php";
 require "$ROOT/server/web/lib/maps.php";
+require "$ROOT/server/web/lib/webcams.php";
 
 $fehler = 0;
 function pruefe(bool $ok, string $was): void
@@ -69,6 +70,24 @@ pruefe(count(regionen_pruefen($kaputt)) === 5, 'kaputter Katalog: 5 Fehler gefun
 $mitLink = ['regionen' => [['id' => 'x', 'name' => 'X', 'typ' => 'see', 'punkt' => [1, 1], 'zeitzone' => 'UTC', 'windlagen' => [],
     'links' => [['name' => 'gut', 'url' => 'https://example.org/a'], ['name' => 'schlecht', 'url' => 'javascript:alert(1)']]]]];
 pruefe(count(regionen_pruefen($mitLink)) === 1, 'links: nur https-Adressen erlaubt');
+
+// Webcams im Wind-Modus (seit 20.12.2026)
+$mitCam = $katalog;
+$mitCam['regionen'][0]['webcams'] = [
+    ['name' => 'A', 'url' => 'http://x.example/cam'],
+    ['name' => 'B', 'url' => 'https://x.example/b', 'spot' => 'gibtsnicht'],
+    ['name' => 'C', 'url' => 'https://x.example/b'],
+];
+pruefe(count(regionen_pruefen($mitCam)) === 3, 'webcams: https, Spot muss existieren, keine doppelte Adresse');
+$camRegion = ['id' => 't', 'name' => 'T', 'spots' => [['id' => 's1', 'name' => 'Spot Eins'], ['id' => 's2', 'name' => 'Zwei']],
+              'webcams' => [['name' => 'Cam <1>', 'url' => 'https://x.example/?a=1&b=2', 'blick' => 'nach Süden', 'spot' => 's1']]];
+$camHtml = wind_webcams_html($camRegion);
+pruefe(str_contains($camHtml, 'Webcams (1)') && str_contains($camHtml, 'href="https://x.example/?a=1&amp;b=2"')
+       && str_contains($camHtml, 'Cam &lt;1&gt;') && str_contains($camHtml, 'nach Süden') && str_contains($camHtml, 'Spot Eins'),
+       'Webcams: Link, Blick und Spot, alles maskiert');
+pruefe(wind_webcams_html(['id' => 'leer', 'spots' => []]) === '', 'ohne Webcams kein Block');
+$katalogCams = array_sum(array_map(fn($r) => count($r['webcams'] ?? []), $katalog['regionen']));
+pruefe($katalogCams >= 20, "Katalog hat $katalogCams Webcams");
 $mitLink['regionen'][0]['links'] = [];
 $mitLink['regionen'][0]['thermik'] = 'ja';
 pruefe(count(regionen_pruefen($mitLink)) === 1, 'thermik: nur true oder false');
@@ -879,6 +898,7 @@ pruefe(str_contains($html, 'Nördliche Adria') && str_contains($html, 'Ammersee'
 pruefe(str_contains($html, 'id="installieren" hidden') && str_contains($html, 'beforeinstallprompt'), 'Hinweis zum Installieren vorhanden, zunächst verborgen');
 [, $html] = holen($sitePort, 'index.php?km=100');
 pruefe(!str_contains($html, 'Nördliche Adria') && str_contains($html, 'Ammersee'), 'Umkreis 100 km: nur Ammersee');
+pruefe(str_contains($html, 'Testcam Herrsching ↗') && str_contains($html, 'Blick nach Nordwesten'), 'Kachel zeigt die Webcams der Region');
 [, $html] = holen($sitePort, 'index.php?ort=45.6789,13.1234');
 pruefe(str_contains($html, 'value="45.7,13.1"'), 'Standort wird auf 0,1 Grad gerundet');
 $morgen = (new DateTimeImmutable('tomorrow', new DateTimeZone('Europe/Berlin')))->format('Y-m-d');
@@ -926,6 +946,7 @@ pruefe(str_contains($html, '<meta name="robots" content="noindex">') && !str_con
        'indexieren nur mit true, ungültiger Google-Code wird ignoriert');
 [, $html] = holen($sitePort, 'stunden.php?region=ammersee');
 pruefe(str_contains($html, '<meta name="robots" content="noindex">'), 'Stundenseite bleibt noindex');
+pruefe(str_contains($html, 'Webcams (1)') && str_contains($html, 'https://cam.example/herrsching'), 'Stundenseite zeigt die Webcams der Region');
 $robots = (string)file_get_contents("$ROOT/server/web/robots.txt");
 pruefe(str_contains($robots, "Disallow: /*?\n") && str_contains($robots, "Disallow: /stunden.php\n")
        && str_contains($robots, 'Sitemap: https://wohinfahrma.de/sitemap.xml') && !preg_match('/^Disallow: \/\s*$/m', $robots),
