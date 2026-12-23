@@ -29,6 +29,8 @@ name: Sammeln
 #
 # Rot heisst: mindestens ein Abruf ist fehlgeschlagen (GitHub mailt). Was geklappt
 # hat, ist trotzdem hochgeladen; die App zeigt dann den letzten guten Stand.
+# Seit 23.12.2026: Fehlen nur einzelne Warndienste oder Messnetze, bleibt der Lauf gruen
+# (gelber Hinweis); der Server holt sie etwa halbstuendlich selbst.
 
 # Seit 11.11.2026: Der Zeitplan von GitHub startete oft Stunden zu spaet (geplant 5:25,
 # gelaufen 13:38; geplant 17:25, gelaufen 22:26) oder gar nicht. Deshalb stoesst

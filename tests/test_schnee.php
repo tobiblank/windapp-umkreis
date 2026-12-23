@@ -173,6 +173,26 @@ $sCmd = fn(string $ziel, string $extra = '') => 'UMKREIS_TEST_URL=' . escapeshel
 exec($sCmd("$tmp/schnee"), $ausS, $rcS);
 $ausText = implode("\n", $ausS);
 pruefe($rcS === 0 && !str_contains($ausText, 'FEHLER'), 'Action-Lauf mit --schnee ohne Fehler' . ($rcS ? ': ' . substr($ausText, -400) : ''));
+// Seit 23.12.2026: einzelne Dienste nicht erreichbar -> gelber Hinweis, Exit 0; alle weg -> Exit 1
+$sAus = function (array $weg) use ($sCmd, $tmp): array {
+    $kat = json_decode(file_get_contents(__DIR__ . '/schneeregionen_test.json'), true);
+    foreach (['lawinendienste', 'messnetze'] as $feld) {
+        foreach ($kat[$feld] as $id => $_) {
+            if (!$weg || in_array($id, $weg, true)) {
+                $kat[$feld][$id]['abruf'] = 'http://127.0.0.1:1/{datum}';
+            }
+        }
+    }
+    file_put_contents("$tmp/schnee_aus.json", json_encode($kat));
+    $ziel = "$tmp/schnee_aus" . count($weg);
+    exec(str_replace(escapeshellarg(__DIR__ . '/schneeregionen_test.json'), escapeshellarg("$tmp/schnee_aus.json"), $sCmd($ziel, '--nur lawine,stationen')), $aus, $rc);
+    return [$rc, implode("\n", $aus)];
+};
+[$rcT, $textT] = $sAus(['slf', 'tirol']);
+pruefe($rcT === 0 && str_contains($textT, 'lawine/slf: FEHLER') && str_contains($textT, '::warning::lawine: slf nicht erreicht') && str_contains($textT, '::warning::stationen: tirol nicht erreicht'),
+       'einzelner Warndienst und einzelnes Messnetz weg: Hinweis, Lauf bleibt grün' . ($rcT ? ': ' . substr($textT, -400) : ''));
+[$rcT, $textT] = $sAus([]);
+pruefe($rcT === 1 && str_contains($textT, 'lawine: Abruf fehlgeschlagen') && !str_contains($textT, '::warning::lawine'), 'alle Warndienste weg: Lauf rot');
 foreach (['schnee_vorhersage', 'schnee_ensemble', 'schnee_raster', 'lawine', 'vorhersage'] as $q) {
     pruefe(count(glob("$tmp/schnee/$q/" . gmdate('Y-m-d') . '_*.ndjson.gz')) === 1, "$q: eine gezippte Datei für den Lauf");
 }

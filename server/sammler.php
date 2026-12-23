@@ -539,6 +539,7 @@ function alte_zippen(string $dataDir, string $quelle): void
 // ===================================================================
 
 $probleme = [];
+$hinweise = [];   // Action: Aussetzer einzelner Warndienste/Netze, macht den Lauf nicht rot (seit 23.12.2026)
 $bericht  = [];
 
 /**
@@ -674,6 +675,7 @@ foreach (quellen($KATALOG, $MODELLE, $SCHNEE, $SCHNEE_MODELLE) as $name => $q) {
     }
 
     if (($q['art'] ?? '') === 'lawine') {
+        $aussetzer = [];
         foreach ($q['dienste'] as $id => $dienst) {
             [$zeile, $f] = lawine_abrufen($id, $dienst, $ersatz, $TIMEOUT, $bericht);
             if (!anhaengen($DATA_DIR, $name, $zeile, $LAUF)) {
@@ -682,12 +684,20 @@ foreach (quellen($KATALOG, $MODELLE, $SCHNEE, $SCHNEE_MODELLE) as $name => $q) {
             }
             if ($f !== null) {
                 $bericht[] = "$name/$id: FEHLER $f";
-                $alleOk = false;
+                $aussetzer[] = $id;
             }
+        }
+        // Die Action erreicht einzelne Dienste (SLF, Tirol) oft nicht; der Server holt sie
+        // etwa halbstuendlich selbst (lawine_holen.php). Rot nur, wenn gar keiner antwortet.
+        if ($aussetzer && $ACTION && count($aussetzer) < count($q['dienste'])) {
+            $hinweise[] = "$name: " . implode(', ', $aussetzer) . ' nicht erreicht, die uebrigen Warndienste sind da';
+        } elseif ($aussetzer) {
+            $alleOk = false;
         }
     }
 
     if (($q['art'] ?? '') === 'stationen') {
+        $aussetzer = [];
         foreach ($q['netze'] as $netz => $info) {
             [$zeile, $f] = stationen_abrufen($netz, $info, $q['ids'][$netz] ?? [], $ersatz, $TIMEOUT, $bericht);
             if (!anhaengen($DATA_DIR, $name, $zeile, $LAUF)) {
@@ -696,8 +706,15 @@ foreach (quellen($KATALOG, $MODELLE, $SCHNEE, $SCHNEE_MODELLE) as $name => $q) {
             }
             if ($f !== null) {
                 $bericht[] = "$name/$netz: FEHLER $f";
-                $alleOk = false;
+                $aussetzer[] = $netz;
             }
+        }
+        // Die Action erreicht einzelne Dienste (SLF, Tirol) oft nicht; der Server holt sie
+        // etwa halbstuendlich selbst (lawine_holen.php). Rot nur, wenn gar keiner antwortet.
+        if ($aussetzer && $ACTION && count($aussetzer) < count($q['netze'])) {
+            $hinweise[] = "$name: " . implode(', ', $aussetzer) . ' nicht erreicht, die uebrigen Messnetze sind da';
+        } elseif ($aussetzer) {
+            $alleOk = false;
         }
     }
 
@@ -785,6 +802,9 @@ foreach ($quelleOk as $name => $ok) {
 
 if ($DEBUG) {
     echo implode("\n", $bericht), "\n";
+}
+foreach ($hinweise as $h) {
+    echo "::warning::$h\n";   // gelber Hinweis am Lauf, keine Mail
 }
 if ($probleme) {
     echo "Windapp Umkreis Sammler:\n- ", implode("\n- ", $probleme), "\n";
