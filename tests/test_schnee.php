@@ -179,7 +179,7 @@ $sAus = function (array $weg) use ($sCmd, $tmp): array {
     foreach (['lawinendienste', 'messnetze'] as $feld) {
         foreach ($kat[$feld] as $id => $_) {
             if (!$weg || in_array($id, $weg, true)) {
-                $kat[$feld][$id]['abruf'] = 'http://127.0.0.1:1/{datum}';
+                $kat[$feld][$id]['abruf'] = 'https://127.0.0.1:1/{datum}/{id}';
             }
         }
     }
