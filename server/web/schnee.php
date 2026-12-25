@@ -984,7 +984,7 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
   <?php if (!empty($schnee['webcams']['stationen'])): ?><p>Webcams: verlinkt, nicht eingebunden; die meisten von <a href="https://www.foto-webcam.eu/" rel="noopener">foto-webcam.eu</a>, Entfernung Luftlinie zur Messstation.</p><?php endif ?>
   <?= design_schalter() ?>
   <?= maennchen_ton_schalter() ?>
-  <p><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+  <p><a href="https://ammerseewind.de/feedback.php?app=wohinfahrma">Fehler melden / Wunsch</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
 </footer>
 </main>
 
