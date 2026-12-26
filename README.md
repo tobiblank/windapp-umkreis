@@ -297,6 +297,14 @@ Seit 10.11.2026. Für manche Regionen gibt es eine an Messwerten kalibrierte Spe
   - **Frische:** `generated_at` (Ortszeit) höchstens 18 h alt, `status` success (`fremdprognose_garda()`).
   - **Format** am 23.11.2026 über eine Zusammenfassung gesehen, nicht als Rohtext: `{generated_at, status, nowcast: {date, generated_at, days: [{date, peler: {...}, ora: {...}, storm}], peler, ora}, webcam}`. Fehlt ein Feld, fällt die Region auf die Regel-Windlagen zurück (`fremd/gardasee-nord` im Ergebnis von `lawine_holen.php` zeigt den Fehler).
 
+## Welches Modell ab Tag 3?
+
+Geprüft am 26.12.2026 für den Ammersee (Anlass: Di 29.12.2026 hier 0 %, im Ausblick von ammerseewind.de 76 %). Vorhersagen 3–7 Tage vorher gegen Messwerte Oberpfaffenhofen, rund 1.040 Tage seit 2/2024; Zahlen und Skripte in stegen-wind, Branch `langfrist`, `analysis/README.md`, „Langfrist“.
+
+- ECMWF und ICON sind einzeln gleich gut, GFS ist klar schlechter; das Mittel aus ECMWF und ICON ist an Tag 3–5 besser als jedes allein.
+- Rohwerte von ECMWF und ICON liegen in Oberpfaffenhofen rund 2,5 kn unter dem gemessenen 2-h-Wind. Ohne Umrechnung verpasst Wohinfahrma am Ammersee ab Tag 3 Windtage.
+- Vorschlag, noch nicht entschieden: ammerseewind.de rechnet Tag 3–7 mit Ensemble, auf ECMWF + ICON gezogen und umgerechnet, und exportiert das an Wohinfahrma. Gilt nur für den Ammersee, andere Regionen sind nicht geprüft.
+
 ## Regel-Windlagen
 
 Seit 7.11.2026, nach dem Vorbild lokaler Vorhersageseiten (kitewetter.at, kitesailing.ch, unhooked). Für Thermik- und Föhnlagen ist der 10-m-Modellwind am See schlecht; diese Seiten schließen aus Druckdifferenzen und Grundströmung, **ob** die Windlage kommt. Eine Windlage mit `druck` und/oder `grundstroemung` ist eine Regel-Windlage:
