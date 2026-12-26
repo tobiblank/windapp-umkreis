@@ -256,6 +256,38 @@ function vorhersage_stunden(array $eintrag, DateTimeZone $tz): array
     return $out;
 }
 
+/** Gilt die Umrechnung der Region (Katalogfeld umrechnung) an diesem Tag? 'ab_tag' zaehlt ab heute = 0 */
+function umrechnung_gilt(array $region, string $tag, DateTimeImmutable $jetzt): bool
+{
+    if (empty($region['umrechnung'])) {
+        return false;
+    }
+    $ab = $jetzt->setTimezone(new DateTimeZone($region['zeitzone']))->modify('+' . $region['umrechnung']['ab_tag'] . ' day');
+    return $tag >= $ab->format('Y-m-d');
+}
+
+/**
+ * Umrechnung auf eine Messstation (seit 26.12.2026, Katalogfeld umrechnung, erst Starnberger See):
+ * ab 'ab_tag' nur das Mittel der genannten Modelle, dann c + k * Wind. Das Ensemble folgt ueber
+ * ensemble_angleichen(). Richtung, Boeen und Wetter bleiben beim Mittel aller Modelle; Stunden
+ * ohne Wert dieser Modelle bleiben roh.
+ */
+function vorhersage_umrechnen(array $vh, array $region, array $eintrag, DateTimeZone $tz, DateTimeImmutable $jetzt): array
+{
+    $u = $region['umrechnung'] ?? null;
+    if (!$u) {
+        return $vh;
+    }
+    $reihen = array_intersect_key(modell_reihen($eintrag['hourly'], 'wind_speed_10m'), array_flip($u['modelle']));
+    foreach (ortszeiten($eintrag['hourly']['time'], $tz) as $i => [$tag, $s]) {
+        $w = array_filter(array_map(fn($x) => $x[$i] ?? null, $reihen), fn($v) => $v !== null);
+        if ($w && isset($vh[$tag][$s]) && umrechnung_gilt($region, $tag, $jetzt)) {
+            $vh[$tag][$s]['kn'] = max(0.0, $u['c'] + $u['k'] * array_sum($w) / count($w));
+        }
+    }
+    return $vh;
+}
+
 /**
  * Wellen je Ortstag und Stunde mit allen Werten (seit 7.11.2026):
  * ['hoehe', 'periode', 'richtung', 'swell', 'swell_periode', 'swell_richtung'] (null, wo fehlt)
@@ -1149,7 +1181,7 @@ function region_bewerten(array $region, array $daten, array $sport, array $tage,
     $jetzt ??= new DateTimeImmutable('now');
     $tz = new DateTimeZone($region['zeitzone']);
     [$lat, $lon] = $region['punkt'];
-    $vh = $daten['vorhersage'] ? vorhersage_stunden($daten['vorhersage'], $tz) : [];
+    $vh = $daten['vorhersage'] ? vorhersage_umrechnen(vorhersage_stunden($daten['vorhersage'], $tz), $region, $daten['vorhersage'], $tz, $jetzt) : [];
     $ws = welle_stunden($daten['welle'] ?? null, $tz);
     $wd = welle_details($daten['welle'] ?? null, $tz);
     $wt = wasser_stunden($daten['wasser'] ?? null, $tz);
@@ -1421,7 +1453,8 @@ function fremdprognose_ammerseewind(array $j, ?int $jetzt = null): ?array
         return null;
     }
     $tage = [];
-    foreach ($j['tage'] ?? [] as $tag => $d) {
+    // Seit 26.12.2026 'ausblick' mit Tag 3-7 (nur Chance und Spitze, ohne Stunden)
+    foreach ((array)($j['tage'] ?? []) + (array)($j['ausblick'] ?? []) as $tag => $d) {
         if (!is_string($tag) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $tag) || !is_array($d) || !empty($d['vorbei'])) {
             continue;
         }

@@ -18,6 +18,8 @@
  *           Datei <data_dir>/fremd/<id>.json;
  *           seit 11.11.2026 optional format (walchensee, ammerseewind) und pfad (Datei im Ordner
  *           winddaten von ammerseewind.de, wenn config.php fuer die Region nichts nennt)
+ *           umrechnung? {station, modelle, c, k, ab_tag} (seit 26.12.2026): ab diesem Tag (heute = 0)
+ *           Wind = c + k * Mittel der genannten Modelle statt des Mittels aller Modelle
  *           alplakes? "ammersee": Schluessel des Simstrat-Seemodells bei Alplakes (Eawag),
  *           nur bei Seen; der Sammler holt damit die Wassertemperatur (seit 8.11.2026)
  *           anfahrt? [lat, lon] (Ziel fuer die Fahrzeit, z. B. Parkplatz am Spot; sonst
@@ -150,6 +152,14 @@ function regionen_pruefen(array $d): array
         }
         if (isset($r['alplakes']) && (($r['typ'] ?? '') !== 'see' || !is_string($r['alplakes']) || !preg_match('/^[a-z0-9]+$/', $r['alplakes']))) {
             $f[] = "$wo: alplakes nur bei Seen, als Schluessel des Simstrat-Modells (a-z, 0-9)";
+        }
+        if (isset($r['umrechnung'])) {
+            $u = $r['umrechnung'];
+            if (!is_array($u) || empty($u['station']) || !is_string($u['station']) || empty($u['modelle']) || !is_array($u['modelle'])
+                || !is_numeric($u['c'] ?? null) || !is_numeric($u['k'] ?? null) || $u['k'] <= 0
+                || !is_int($u['ab_tag'] ?? null) || $u['ab_tag'] < 0 || $u['ab_tag'] > 7) {
+                $f[] = "$wo: umrechnung braucht station, modelle, c, k (> 0) und ab_tag (0-7)";
+            }
         }
         if (isset($r['fenster_ab']) && (!is_int($r['fenster_ab']) || $r['fenster_ab'] < 5 || $r['fenster_ab'] > 9)) {
             $f[] = "$wo: fenster_ab muss eine ganze Stunde von 5 bis 9 sein";

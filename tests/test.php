@@ -1435,6 +1435,18 @@ fremdprognosen_laden(['fremdprognosen' => ['walchensee' => "$aDir/walchensee"]],
 $ay = fremd_einmischen($aRegion, $fProTag, SPORTARTEN['segeln'], $fUm('10:00'));
 pruefe(abs($ay['2030-07-10']['ens']['chance'] - 0.3) < 1e-9, 'Segeln: auch von ammerseewind.de');
 $az = fremd_einmischen($aRegion, $fProTag, SPORTARTEN['kitefoil'], $fUm('10:00'));
+$aAus = fremdprognose_ammerseewind($aExport(['ausblick' => ['2030-07-13' => ['chance' => ['twintip' => 0.55], 'spitze' => 14.6, 'sektor' => 'west'],
+                                                             '2030-07-10' => ['chance' => ['twintip' => 0.01]]]]), $fJetzt);
+pruefe(($aAus['tage']['2030-07-13']['chancen']['twintip'] ?? null) === 0.55 && $aAus['tage']['2030-07-13']['peak_kt'] === 14.6
+       && $aAus['tage']['2030-07-10']['chancen']['twintip'] === 0.62, 'Ausblick Tag 3-7 gelesen, tage geht vor');
+// Umrechnung auf eine Messstation (seit 26.12.2026)
+$uR = ['zeitzone' => 'Europe/Berlin', 'umrechnung' => ['station' => 'X', 'modelle' => ['icon_eu', 'ecmwf_ifs'], 'c' => 1.0, 'k' => 1.5, 'ab_tag' => 3]];
+$uE = ['hourly' => ['time' => ['2030-07-12T10:00', '2030-07-13T10:00', '2030-07-13T11:00'], 'wind_speed_10m_icon_eu' => [8, 8, null],
+                    'wind_speed_10m_ecmwf_ifs' => [12, 12, 12], 'wind_speed_10m_gfs_seamless' => [4, 4, 4]]];
+$uTz = new DateTimeZone('Europe/Berlin'); $uJ = new DateTimeImmutable('2030-07-10T08:00:00Z');
+$uV = vorhersage_umrechnen(vorhersage_stunden($uE, $uTz), $uR, $uE, $uTz, $uJ);
+pruefe(abs($uV['2030-07-12'][12]['kn'] - 8.0) < 1e-9 && abs($uV['2030-07-13'][12]['kn'] - 16.0) < 1e-9 && abs($uV['2030-07-13'][13]['kn'] - 19.0) < 1e-9, 'Umrechnung erst ab Tag 3, ohne GFS, ICON-EU darf fehlen');
+pruefe(bewertung_stunde($uR, '2030-07-13', $uJ) === 'umgerechnet' && bewertung_stunde($uR, '2030-07-13', $uJ->modify('+1 day')) === null, 'Zwischenspeicher: neu, wenn die Umrechnung wegfällt');
 pruefe(!isset($az['2030-07-10']['fremd']) && abs($az['2030-07-10']['ens']['chance'] - 0.05) < 1e-9, 'Sportart ohne Zahl im Export: eigener Wert');
 pruefe(!isset(fremd_einmischen($aRegion, $fProTag, SPORTARTEN['kite_wave'], $fUm('10:00'))['2030-07-10']['fremd']), 'Wave: eigener Wert');
 $aSpaet = fremd_einmischen($aRegion, $fProTag, SPORTARTEN['kite_twintip'], $fUm('12:00'));

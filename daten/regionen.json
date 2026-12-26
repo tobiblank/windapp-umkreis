@@ -354,6 +354,7 @@
       "webcams": [
         {"name": "St. Heinrich (addicted Sports)", "url": "https://www.addicted-sports.com/webcam/starnbergersee/ammerland/", "blick": "Wassersportcenter St. Heinrich am Südostufer, rund 5 m über dem Wasser, Blick nach Südwesten"}
       ],
+      "umrechnung": {"station": "Oberpfaffenhofen", "modelle": ["icon_eu", "ecmwf_ifs"], "c": 0.6746, "k": 1.1034, "ab_tag": 3},
       "alplakes": "starnberger",
       "anfahrt": [47.8492, 11.3402],
       "hinweis": "Entwurf (Claude), ungeprüft: Ohne Windlagen (grob), weil die Richtung von Spot zu Spot wechselt oder nicht sicher bekannt ist. Punkt (Seemitte) geschätzt, nicht auf der Karte kontrolliert. Anfahrt seit 12.12.2026 Erholungsgebiet Ambach, Parkplatz Süd (OpenStreetMap way 93800081); Kitespot laut Tobias, Kiter starten laut kiteforum.com am Nordende beim Steg. Kurz vorher stand hier Bernried, ein Irrtum (Tobias), davor die Seemitte. Seit Mitte Mai 2026 gilt dort ein Kiteverbot auf dem Gelände (siehe infos).",

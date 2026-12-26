@@ -42,7 +42,7 @@ function region_stunden(array $region, array $daten, array $sport, string $tag, 
     $bew = fremd_einmischen($region, region_bewerten($region, $daten, $sport, [$tag], $jetzt), $sport, $jetzt)[$tag];
     $fenster = tagesfenster($tag, $tz, (float)$region['punkt'][0], (float)$region['punkt'][1], region_fenster_ab($region));
 
-    $vh = vorhersage_stunden($daten['vorhersage'], $tz);
+    $vh = vorhersage_umrechnen(vorhersage_stunden($daten['vorhersage'], $tz), $region, $daten['vorhersage'], $tz, $jetzt ?? new DateTimeImmutable('now'));
     $ws = welle_stunden($daten['welle'] ?? null, $tz);
     $wd = welle_details($daten['welle'] ?? null, $tz);
     $ens = ensemble_angleichen(ensemble_stunden($daten['ensemble'] ?? null, $tz), $vh);
