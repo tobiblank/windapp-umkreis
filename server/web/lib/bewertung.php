@@ -256,19 +256,23 @@ function vorhersage_stunden(array $eintrag, DateTimeZone $tz): array
     return $out;
 }
 
-/** Gilt die Umrechnung der Region (Katalogfeld umrechnung) an diesem Tag? 'ab_tag' zaehlt ab heute = 0 */
-function umrechnung_gilt(array $region, string $tag, DateTimeImmutable $jetzt): bool
+/**
+ * Modelle der Umrechnung (Katalogfeld umrechnung) an diesem Tag: ab 'ab_tag' (heute = 0) 'modelle',
+ * davor 'modelle_nah' (seit 26.12.2026, dieselben vier wie in der Kalibrierung). null = keine Umrechnung
+ */
+function umrechnung_modelle(array $region, string $tag, DateTimeImmutable $jetzt): ?array
 {
-    if (empty($region['umrechnung'])) {
-        return false;
+    $u = $region['umrechnung'] ?? null;
+    if (!$u) {
+        return null;
     }
-    $ab = $jetzt->setTimezone(new DateTimeZone($region['zeitzone']))->modify('+' . $region['umrechnung']['ab_tag'] . ' day');
-    return $tag >= $ab->format('Y-m-d');
+    $ab = $jetzt->setTimezone(new DateTimeZone($region['zeitzone']))->modify('+' . $u['ab_tag'] . ' day');
+    return $tag >= $ab->format('Y-m-d') ? $u['modelle'] : ($u['modelle_nah'] ?? null);
 }
 
 /**
  * Umrechnung auf eine Messstation (seit 26.12.2026, Katalogfeld umrechnung, erst Starnberger See):
- * ab 'ab_tag' nur das Mittel der genannten Modelle, dann c + k * Wind. Das Ensemble folgt ueber
+ * je Tag nur das Mittel der Modelle aus umrechnung_modelle(), dann c + k * Wind. Das Ensemble folgt ueber
  * ensemble_angleichen(). Richtung, Boeen und Wetter bleiben beim Mittel aller Modelle; Stunden
  * ohne Wert dieser Modelle bleiben roh.
  */
@@ -278,10 +282,12 @@ function vorhersage_umrechnen(array $vh, array $region, array $eintrag, DateTime
     if (!$u) {
         return $vh;
     }
-    $reihen = array_intersect_key(modell_reihen($eintrag['hourly'], 'wind_speed_10m'), array_flip($u['modelle']));
+    $reihen = modell_reihen($eintrag['hourly'], 'wind_speed_10m');
+    $je = [];   // [tag => Reihen der Modelle dieses Tages]
     foreach (ortszeiten($eintrag['hourly']['time'], $tz) as $i => [$tag, $s]) {
-        $w = array_filter(array_map(fn($x) => $x[$i] ?? null, $reihen), fn($v) => $v !== null);
-        if ($w && isset($vh[$tag][$s]) && umrechnung_gilt($region, $tag, $jetzt)) {
+        $je[$tag] ??= array_intersect_key($reihen, array_flip(umrechnung_modelle($region, $tag, $jetzt) ?? []));
+        $w = array_filter(array_map(fn($x) => $x[$i] ?? null, $je[$tag]), fn($v) => $v !== null);
+        if ($w && isset($vh[$tag][$s])) {
             $vh[$tag][$s]['kn'] = max(0.0, $u['c'] + $u['k'] * array_sum($w) / count($w));
         }
     }

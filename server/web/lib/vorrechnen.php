@@ -54,12 +54,12 @@ function daten_schluessel(string $dataDir): string
 }
 
 /** UTC-Stunde, fuer die ein Eintrag gilt: nur wenn $tag in der Zeitzone der Region heute ist;
- *  'umgerechnet', wenn die Umrechnung der Region an dem Tag gilt (wechselt um Mitternacht) */
+ *  an spaeteren Tagen die Modelle der Umrechnung, falls die Region eine hat (wechseln um Mitternacht) */
 function bewertung_stunde(array $region, string $tag, DateTimeImmutable $jetzt): ?string
 {
     $lok = $jetzt->setTimezone(new DateTimeZone($region['zeitzone']));
     return $lok->format('Y-m-d') === $tag ? $jetzt->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H')
-        : (umrechnung_gilt($region, $tag, $jetzt) ? 'umgerechnet' : null);
+        : (($m = umrechnung_modelle($region, $tag, $jetzt)) !== null ? implode(',', $m) : null);
 }
 
 function cache_lesen(string $datei): ?array

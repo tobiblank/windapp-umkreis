@@ -568,8 +568,8 @@ function abschnitt(array $r, ?array $st, array $sport, float $ymax, string $tag,
   <b>Modelle:</b> <?= h(implode(', ', array_values($st['modelle'] ?? []))) ?>; Ensemble: 51 Läufe von ECMWF. <b>Windfenster</b> <?= h($sport['name']) ?>: <?= h($wind) ?>.
   <b>Fahrbar</b> heißt im Modellmittel: Wind im Fenster, Richtung passt, nicht ablandig, kein Gewitter, Welle passt. Hinterlegt: Tagesfenster. Zeiten in Ortszeit der Region.
   Bei Regel-Windlagen rechnet die Bewertung mit einer typischen Stärke; die Linien zeigen trotzdem den Modellwind. In der Chance zählt eine Regel nur so oft, wie sie an einer Messstation zutraf, ungeprüft nur zu 40 %.
-<?php if (umrechnung_gilt($region, $tag, $jetzt)): $um = $region['umrechnung']; ?>
-  <b>Umgerechnet:</b> Ab Tag <?= (int)$um['ab_tag'] ?> zählt hier nur das Mittel aus <?= h(implode(' und ', array_map(fn($m) => STUNDEN_MODELLNAMEN[$m] ?? $m, $um['modelle']))) ?>, umgerechnet auf die Messstation <?= h($um['station']) ?>. Die dicke Linie liegt deshalb meist über den dünnen Modelllinien. Am See selbst nicht nachgemessen.
+<?php if ($umM = umrechnung_modelle($region, $tag, $jetzt)): $um = $region['umrechnung']; ?>
+  <b>Umgerechnet:</b> An diesem Tag zählt hier nur das Mittel aus <?= h(implode(', ', array_map(fn($m) => STUNDEN_MODELLNAMEN[$m] ?? $m, $umM))) ?>, umgerechnet auf die Messstation <?= h($um['station']) ?>. Die dicke Linie liegt deshalb meist über den dünnen Modelllinien. Am See selbst nicht nachgemessen.
 <?php endif ?>
 </p>
 <footer class="fuss klein leise">

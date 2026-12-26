@@ -1446,7 +1446,11 @@ $uE = ['hourly' => ['time' => ['2030-07-12T10:00', '2030-07-13T10:00', '2030-07-
 $uTz = new DateTimeZone('Europe/Berlin'); $uJ = new DateTimeImmutable('2030-07-10T08:00:00Z');
 $uV = vorhersage_umrechnen(vorhersage_stunden($uE, $uTz), $uR, $uE, $uTz, $uJ);
 pruefe(abs($uV['2030-07-12'][12]['kn'] - 8.0) < 1e-9 && abs($uV['2030-07-13'][12]['kn'] - 16.0) < 1e-9 && abs($uV['2030-07-13'][13]['kn'] - 19.0) < 1e-9, 'Umrechnung erst ab Tag 3, ohne GFS, ICON-EU darf fehlen');
-pruefe(bewertung_stunde($uR, '2030-07-13', $uJ) === 'umgerechnet' && bewertung_stunde($uR, '2030-07-13', $uJ->modify('+1 day')) === null, 'Zwischenspeicher: neu, wenn die Umrechnung wegfällt');
+$uN = $uR; $uN['umrechnung']['modelle_nah'] = ['icon_eu', 'ecmwf_ifs', 'gfs_seamless', 'icon_d2'];
+$uW = vorhersage_umrechnen(vorhersage_stunden($uE, $uTz), $uN, $uE, $uTz, $uJ);
+pruefe(abs($uW['2030-07-12'][12]['kn'] - 13.0) < 1e-9 && abs($uW['2030-07-13'][12]['kn'] - 16.0) < 1e-9, 'Umrechnung vor Tag 3 mit modelle_nah');
+pruefe(bewertung_stunde($uN, '2030-07-13', $uJ) !== bewertung_stunde($uN, '2030-07-13', $uJ->modify('+1 day')), 'Zwischenspeicher: neu, wenn die Modelle wechseln');
+pruefe(bewertung_stunde($uR, '2030-07-13', $uJ) === 'icon_eu,ecmwf_ifs' && bewertung_stunde($uR, '2030-07-13', $uJ->modify('+1 day')) === null, 'Zwischenspeicher: neu, wenn die Umrechnung wegfällt');
 pruefe(!isset($az['2030-07-10']['fremd']) && abs($az['2030-07-10']['ens']['chance'] - 0.05) < 1e-9, 'Sportart ohne Zahl im Export: eigener Wert');
 pruefe(!isset(fremd_einmischen($aRegion, $fProTag, SPORTARTEN['kite_wave'], $fUm('10:00'))['2030-07-10']['fremd']), 'Wave: eigener Wert');
 $aSpaet = fremd_einmischen($aRegion, $fProTag, SPORTARTEN['kite_twintip'], $fUm('12:00'));

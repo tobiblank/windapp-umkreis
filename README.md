@@ -304,7 +304,7 @@ Geprüft am 26.12.2026 für den Ammersee (Anlass: Di 29.12.2026 hier 0 %, im Aus
 - ECMWF und ICON sind einzeln gleich gut, GFS ist klar schlechter; das Mittel aus ECMWF und ICON ist an Tag 3–5 besser als jedes allein.
 - Rohwerte von ECMWF und ICON liegen in Oberpfaffenhofen rund 2,5 kn unter dem gemessenen 2-h-Wind. Ohne Umrechnung verpasst Wohinfahrma am Ammersee ab Tag 3 Windtage.
 - **Umgesetzt am 26.12.2026** (Entscheidung Tobias): ammerseewind.de zieht das Ensemble für Tag 3–7 auf das Mittel aus ECMWF 9 km und ICON-EU (ab etwa Tag 5 nur ECMWF), rechnet auf Oberpfaffenhofen um und exportiert das als `ausblick`; die Region Ammersee übernimmt es (`fremdprognose_ammerseewind()`), ohne Stundenwerte.
-- **Starnberger See** (Wunsch Tobias): dieselbe Rechnung hier in der App ab Tag 3, mit dem eigenen Vorhersagepunkt (Katalogfeld `umrechnung`: `station`, `modelle`, `c`, `k`, `ab_tag`; `vorhersage_umrechnen()`). Werte aus `stunde_linear` der Kalibrierung vom 3.12.2026, fest eingetragen. Am See nicht nachgemessen. Heute bis übermorgen bleibt dort das rohe Mittel aller Modelle, deshalb ist zwischen Tag 2 und 3 ein Sprung möglich.
+- **Starnberger See** (Wunsch Tobias): dieselbe Rechnung hier in der App ab Tag 3, mit dem eigenen Vorhersagepunkt (Katalogfeld `umrechnung`: `station`, `modelle`, `c`, `k`, `ab_tag`; `vorhersage_umrechnen()`). Werte aus `stunde_linear` der Kalibrierung vom 3.12.2026, fest eingetragen. Am See nicht nachgemessen. Seit dem Vormittag des 26.12.2026 auch heute bis übermorgen (Wunsch Tobias), dort mit denselben vier Modellen wie die Kalibrierung (`modelle_nah`: ICON-D2, ICON-EU, ECMWF, GFS).
 - Andere Regionen sind nicht geprüft und bleiben unverändert.
 
 ## Regel-Windlagen
