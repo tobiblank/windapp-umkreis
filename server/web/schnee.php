@@ -963,7 +963,8 @@ $quellen = array_filter($dienste, fn($d) => $d['freigegeben']);
     <div class="aufklapp">
       <?= lawine_html($r, $lageVon[$r['id']] ?? [], $dienste, $tage, $lagen) ?>
       <?= $ansicht === 'bald' ? stationen_block_html(stationen_region($r, $messungen), $messnetze, $tzSeite, $heute) : '' ?>
-      <?= $ansicht === 'bald' ? webcams_html($r, $schnee['webcams'], $messnetze, $messungen) : '' ?>
+      <?php // Webcams in jedem Zeitraum (seit 27.12.2026): sie zeigen das Bild von jetzt ?>
+      <?= webcams_html($r, $schnee['webcams'], $messnetze, $messungen) ?>
     </div>
     <?php if (!empty($r['links'])): ?>
       <p class="links klein">Genauer:
