@@ -769,6 +769,8 @@ pruefe(str_contains($hw, '<option value="neu" selected>Neuschnee</option>') && s
 pruefe(preg_match('#id="r-schnee-a".*?<summary><span class="acc-t">Lawinenlage</span><span class="acc-r"><span class="acc-tag">Heute <span class="lw lw\d[^"]*"[^>]*>.*? \d</span></span></span></summary>.*?Für die gewählten Tage gibt es noch keinen Lagebericht#su', $hR) === 1
        && !str_contains($hR, 'Lawinenlage nur für heute und morgen'),
        'Reise: Lawinenlage von heute trotzdem (seit 10.12.2026)');
+pruefe(preg_match('#id="r-schnee-a".*?<span class="acc-t">Webcams</span><span class="acc-r">2</span>#s', $hR) === 1 && !str_contains($hR, 'Schneehöhe gemessen'),
+       'Reise: Webcams auch bei den späteren Tagen (seit 27.12.2026), Messwerte weiter nur heute bis übermorgen');
 [, $html] = holen($wPort, "schnee.php?region=schnee-a&nach=$t1");
 pruefe(str_contains($html, 'Geteilte Vorhersage') && !str_contains($html, 'id="r-schnee-b"') && !str_contains($html, 'id="wahl"'), 'geteilte Vorhersage: nur diese Region, ohne Auswahl');
 [, $html] = holen($wPort, 'schnee_stunden.php?region=schnee-a&tag=' . $t1);
