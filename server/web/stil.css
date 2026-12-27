@@ -405,6 +405,12 @@ a.tag:active { filter: brightness(.94); }
 .tag .himmel .kamm { font-size: 14px; margin-left: 2px; vertical-align: top; }
 .tag .zeile { display: block; font: 600 15px/1.35 var(--zahlen); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tag .zeile .k { font: 400 11px/1 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--leise); }
+/* Schmale Kachel (z. B. vier Tage am Handy, seit 27.12.2026): Beschriftung ueber dem Wert, sonst laufen "≈ 141 cm" und "−12 / −11°" hinaus */
+.tag:has(> .zeile) { container-type: inline-size; }
+@container (max-width: 88px) {
+  .tag .zeile { line-height: 1.15; margin-top: 4px; }
+  .tag .zeile .k { display: block; line-height: 1.2; }
+}
 .tag .chance { display: block; margin-top: 3px; font-size: 11px; color: var(--leise); min-height: 1.2em; }
 .tag.s-go .chance { color: var(--s-go); font-weight: 600; } .tag.s-maybe .chance { color: var(--s-maybe); font-weight: 600; }
 .lw.lw-leer { background: transparent; color: var(--leise); border-color: var(--linie); font-weight: 400; }
