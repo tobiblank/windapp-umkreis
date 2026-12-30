@@ -359,6 +359,7 @@
       "land": "PL",
       "typ": "meer",
       "punkt": [53.97, 14.35],
+      "anfahrt": [53.915, 14.255],
       "zeitzone": "Europe/Warsaw",
       "webcams": [
         {"name": "Świnoujście (webcamera.pl)", "url": "https://swinoujscie.webcamera.pl/", "blick": "Strand von Swinemünde, Blick auf die Ostsee", "spot": "swinoujscie"},
@@ -368,7 +369,7 @@
         {"art": "tipp", "text": "Starker Nordost bringt hier die besten Wellen der polnischen Küste. In Swinemünde bei O bis NO auch Flachwasser in Lee der Landzunge, wenig Strömung.", "quelle": "surf-magazin.de, kite-and-windsurfing-guide.com"},
         {"art": "zone", "text": "Swinemünde: außerhalb der Badezone starten. Misdroy: Strand im Hochsommer sehr voll, Einstieg westlich der Seebrücke.", "quelle": "deskidoplywania.pl, surf-magazin.de"}
       ],
-      "hinweis": "Von Claude am 30.12.2026 eingetragen (Wunsch Tobias), ungeprüft. surf-magazin.de: Swinemünde O bis NO für Welle, W für kleinen Chop; Misdroy starker NO am besten, alle nördlichen Richtungen auflandig, WNW Bump and Jump. deskidoplywania.pl: Swinemünde NW, N, NO, O. Sektorgrenzen und ablandig (Küste nach Norden offen) geschätzt.",
+      "hinweis": "Von Claude am 30.12.2026 eingetragen (Wunsch Tobias), ungeprüft. surf-magazin.de: Swinemünde O bis NO für Welle, W für kleinen Chop; Misdroy starker NO am besten, alle nördlichen Richtungen auflandig, WNW Bump and Jump. deskidoplywania.pl: Swinemünde NW, N, NO, O. Sektorgrenzen und ablandig (Küste nach Norden offen) geschätzt. Anfahrt (erster Spot, Ortslage) ungefähr, nur für die Fahrzeit.",
       "windlagen": [],
       "spots": [
         {"id": "swinoujscie", "name": "Świnoujście (Westufer der Swine)", "windlagen": [{"name": "Nordost bis Ost", "sektor": [20, 100], "charakter": "Welle"}, {"name": "West bis Nord", "sektor": [260, 20], "charakter": "Chop"}], "ablandig": [[120, 250]]},
@@ -381,6 +382,7 @@
       "land": "PL",
       "typ": "meer",
       "punkt": [54.06, 14.72],
+      "anfahrt": [54.035, 14.8],
       "zeitzone": "Europe/Warsaw",
       "webcams": [
         {"name": "Dziwnów, Strand (webcamera.pl)", "url": "https://dziwnow-plaza.webcamera.pl/", "blick": "Ostseestrand von Dziwnów, schwenkbare Kamera; nicht die Bucht mit den Kitespots"}
@@ -390,7 +392,7 @@
         {"art": "niveau", "text": "Flaches, weit hinaus stehtiefes Wasser ohne Welle, gut für Einsteiger und Twintip. Der Wind ist in Wrzosowo selten gleichmäßig; große Wiese zum Aufbauen.", "quelle": "kitesurfingszczecin.pl, kiteforum.pl"},
         {"art": "gefahr", "text": "Dziwnówek: enger Einstieg zwischen Steg und einer nicht markierten tiefen Rinne für Boote; hohes Schilf stört den Start an Land.", "quelle": "kitesurfingszczecin.pl"}
       ],
-      "hinweis": "Von Claude am 30.12.2026 eingetragen (Wunsch Tobias), ungeprüft. kitesurfingszczecin.pl: Dziwnówek nur bei SW, Wrzosowo WNW bis NNW; kitetrips.pl und kiteforum.pl: Wrzosowo auch bei W auflandig, südliche Richtungen dort böig. Sektorgrenzen und ablandig geschätzt. Vorhersagepunkt auf der Ostsee vor Dziwnów; die Bucht (Zatoka Wrzosowska) ist für die Modelle zu klein, dort bei SW und W eher weniger Wind als gerechnet. Der Ostseestrand von Dziwnów ist nicht eingetragen: keine Angaben zu Windrichtungen gefunden.",
+      "hinweis": "Von Claude am 30.12.2026 eingetragen (Wunsch Tobias), ungeprüft. kitesurfingszczecin.pl: Dziwnówek nur bei SW, Wrzosowo WNW bis NNW; kitetrips.pl und kiteforum.pl: Wrzosowo auch bei W auflandig, südliche Richtungen dort böig. Sektorgrenzen und ablandig geschätzt. Vorhersagepunkt auf der Ostsee vor Dziwnów; die Bucht (Zatoka Wrzosowska) ist für die Modelle zu klein, dort bei SW und W eher weniger Wind als gerechnet. Der Ostseestrand von Dziwnów ist nicht eingetragen: keine Angaben zu Windrichtungen gefunden. Anfahrt (erster Spot, Ortslage) ungefähr, nur für die Fahrzeit.",
       "windlagen": [],
       "spots": [
         {"id": "dziwnowek", "name": "Dziwnówek (Bucht)", "windlagen": [{"name": "Südwest", "sektor": [200, 255], "charakter": "Flachwasser, stehtief"}], "ablandig": [[320, 100]]},
@@ -428,6 +430,7 @@
       "land": "PL",
       "typ": "meer",
       "punkt": [54.8, 17.5],
+      "anfahrt": [54.76, 17.55],
       "zeitzone": "Europe/Warsaw",
       "webcams": [
         {"name": "Łeba, Strand (webcamera.pl)", "url": "https://leba.webcamera.pl/", "blick": "Strand von Łeba, Blick auf die Ostsee", "spot": "leba-mole"}
@@ -436,7 +439,7 @@
         {"art": "niveau", "text": "Saubere, kräftige Wellen, eher für Fortgeschrittene; in Łeba nehmen Welle und Strömung mit dem Abstand zur Mole zu.", "quelle": "surf-magazin.de"},
         {"art": "zone", "text": "Slowinzischer Nationalpark: Kiten auf dem Łebsko-See und dem Gardno-See verboten, am Meer nur in schmalen Abschnitten erlaubt. Zum Lernen der Sarbsko-See bei Łeba.", "quelle": "deskidoplywania.pl"}
       ],
-      "hinweis": "Von Claude am 30.12.2026 eingetragen (Wunsch Tobias), ungeprüft. surf-magazin.de: Łeba W bis WNW in Lee der Mole, ONO auf der Westseite; Rowy SW bis WSW mit den besten Wellen, dazu NO, Einstieg westlich der Flussmündung. deskidoplywania.pl: Łeba W, NW, N, NO. Sektorgrenzen und ablandig (Küste nach Nordnordwest offen) geschätzt. Rowy liegt rund 35 km westlich von Łeba und rechnet mit demselben Punkt vor Łeba. Sarbsko-See nicht als Spot eingetragen: keine Angaben zu Windrichtungen.",
+      "hinweis": "Von Claude am 30.12.2026 eingetragen (Wunsch Tobias), ungeprüft. surf-magazin.de: Łeba W bis WNW in Lee der Mole, ONO auf der Westseite; Rowy SW bis WSW mit den besten Wellen, dazu NO, Einstieg westlich der Flussmündung. deskidoplywania.pl: Łeba W, NW, N, NO. Sektorgrenzen und ablandig (Küste nach Nordnordwest offen) geschätzt. Rowy liegt rund 35 km westlich von Łeba und rechnet mit demselben Punkt vor Łeba. Sarbsko-See nicht als Spot eingetragen: keine Angaben zu Windrichtungen. Anfahrt (erster Spot, Ortslage) ungefähr, nur für die Fahrzeit.",
       "windlagen": [],
       "spots": [
         {"id": "leba-mole", "name": "Łeba (an der Hafenmole)", "windlagen": [{"name": "West bis Nord", "sektor": [255, 20], "charakter": "Welle"}, {"name": "Nordost", "sektor": [20, 80], "charakter": "Welle"}], "ablandig": [[95, 240]]},
