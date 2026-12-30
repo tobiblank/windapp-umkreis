@@ -1,5 +1,5 @@
 {
-  "stand": "2026-11-19",
+  "stand": "2026-12-30",
   "druckpunkte": {
     "bozen": {"name": "Bozen", "punkt": [46.5, 11.35]},
     "innsbruck": {"name": "Innsbruck", "punkt": [47.26, 11.39]},
@@ -338,11 +338,110 @@
       "punkt": [54.72, 18.55],
       "zeitzone": "Europe/Warsaw",
       "webcams": [
-        {"name": "Chałupy, Puck-Bucht (bei Windy)", "url": "https://www.windy.com/webcams/1590784331", "blick": "Chałupy auf der Halbinsel Hel, Blick nach Südwesten über die Puck-Bucht"}
+        {"name": "Chałupy, Puck-Bucht (bei Windy)", "url": "https://www.windy.com/webcams/1590784331", "blick": "Chałupy auf der Halbinsel Hel, Blick nach Südwesten über die Puck-Bucht", "spot": "chalupy-bucht"}
       ],
-      "hinweis": "Entwurf (Claude), ungeprüft: Punkt in der Puck-Bucht südlich der Halbinsel Hel (Flachwasser-Spots wie Chałupy), nicht auf der Karte kontrolliert; die offene Ostseeküste bei Władysławowo wäre ein eigener Punkt. Ohne Windlagen (grob).",
+      "infos": [
+        {"art": "niveau", "text": "Puck-Bucht: großer Flachwasser-Stehbereich für alle Stufen. Ostseeseite der Halbinsel: Welle, für Fortgeschrittene.", "quelle": "surf-magazin.de, deskidoplywania.pl"},
+        {"art": "zone", "text": "Puck-Bucht: Start und Landung an Badestellen nur im markierten Streifen, 50 m Abstand zu Badenden, im 50-m-Streifen am Ufer nicht gleiten (Verordnung Nr. 5 des Seeamts Gdynia).", "quelle": "deskidoplywania.pl"},
+        {"art": "zone", "text": "Rewa: an der Sandbank Rybitwia Mielizna Fahrverbot vom 1. Juli bis 31. Oktober; das Schutzgebiet Beka (Redamündung) meiden.", "quelle": "deskidoplywania.pl"}
+      ],
+      "hinweis": "Punkt in der Puck-Bucht südlich der Halbinsel Hel. Spots von Claude am 30.12.2026 eingetragen (Wunsch Tobias), ungeprüft; vorher grob ohne Windlagen. deskidoplywania.pl: Chałupy (Bucht) W am besten, NW, S, SO, ablandig N und NO; Seestrand der Halbinsel N, NO, NW, ablandig S und SW; Rewa NW, N, NO, O. surf-magazin.de: Innenseite West bis Süd, Ostseeseite Nordwest, Südost und Nord. Sektorgrenzen und ablandig (Rewa, Seeseite) geschätzt. Die Ostseeseite rechnet mit demselben Punkt in der Bucht, also eher zu wenig Wind und Welle.",
       "windlagen": [],
-      "spots": []
+      "spots": [
+        {"id": "chalupy-bucht", "name": "Chałupy (Bucht)", "windlagen": [{"name": "Südost bis Nordwest", "sektor": [130, 325], "charakter": "Flachwasser, stehtief"}], "ablandig": [[330, 80]]},
+        {"id": "chalupy-ostsee", "name": "Chałupy / Jastarnia (Ostsee)", "windlagen": [{"name": "Nordwest bis Ost", "sektor": [295, 100], "charakter": "Welle"}], "ablandig": [[140, 280]]},
+        {"id": "rewa", "name": "Rewa", "windlagen": [{"name": "Nordwest bis Ost", "sektor": [300, 105], "charakter": "Flachwasser"}], "ablandig": [[180, 270]]}
+      ]
+    },
+    {
+      "id": "swinemuende",
+      "name": "Swinemünde / Misdroy (Świnoujście, Międzyzdroje)",
+      "land": "PL",
+      "typ": "meer",
+      "punkt": [53.97, 14.35],
+      "zeitzone": "Europe/Warsaw",
+      "webcams": [
+        {"name": "Świnoujście (webcamera.pl)", "url": "https://swinoujscie.webcamera.pl/", "blick": "Strand von Swinemünde, Blick auf die Ostsee", "spot": "swinoujscie"},
+        {"name": "Międzyzdroje West (webcamera.pl)", "url": "https://miedzyzdroje-plaza-zachod.webcamera.pl/", "blick": "Westlicher Strand von Misdroy, Blick auf die Ostsee", "spot": "miedzyzdroje"}
+      ],
+      "infos": [
+        {"art": "tipp", "text": "Starker Nordost bringt hier die besten Wellen der polnischen Küste. In Swinemünde bei O bis NO auch Flachwasser in Lee der Landzunge, wenig Strömung.", "quelle": "surf-magazin.de, kite-and-windsurfing-guide.com"},
+        {"art": "zone", "text": "Swinemünde: außerhalb der Badezone starten. Misdroy: Strand im Hochsommer sehr voll, Einstieg westlich der Seebrücke.", "quelle": "deskidoplywania.pl, surf-magazin.de"}
+      ],
+      "hinweis": "Von Claude am 30.12.2026 eingetragen (Wunsch Tobias), ungeprüft. surf-magazin.de: Swinemünde O bis NO für Welle, W für kleinen Chop; Misdroy starker NO am besten, alle nördlichen Richtungen auflandig, WNW Bump and Jump. deskidoplywania.pl: Swinemünde NW, N, NO, O. Sektorgrenzen und ablandig (Küste nach Norden offen) geschätzt.",
+      "windlagen": [],
+      "spots": [
+        {"id": "swinoujscie", "name": "Świnoujście (Westufer der Swine)", "windlagen": [{"name": "Nordost bis Ost", "sektor": [20, 100], "charakter": "Welle"}, {"name": "West bis Nord", "sektor": [260, 20], "charakter": "Chop"}], "ablandig": [[120, 250]]},
+        {"id": "miedzyzdroje", "name": "Międzyzdroje (westlich der Seebrücke)", "windlagen": [{"name": "Nord bis Nordost", "sektor": [350, 75], "charakter": "Welle"}, {"name": "Westnordwest", "sektor": [280, 350], "charakter": "Bump and Jump"}], "ablandig": [[100, 245]]}
+      ]
+    },
+    {
+      "id": "dziwnow",
+      "name": "Dievenow (Dziwnów, Zalew Kamieński)",
+      "land": "PL",
+      "typ": "meer",
+      "punkt": [54.06, 14.72],
+      "zeitzone": "Europe/Warsaw",
+      "webcams": [
+        {"name": "Dziwnów, Strand (webcamera.pl)", "url": "https://dziwnow-plaza.webcamera.pl/", "blick": "Ostseestrand von Dziwnów, schwenkbare Kamera; nicht die Bucht mit den Kitespots"}
+      ],
+      "infos": [
+        {"art": "tipp", "text": "Bei Südwest nach Dziwnówek, bei West bis Nordwest nach Wrzosowo; beide liegen wenige Kilometer auseinander an derselben Bucht.", "quelle": "kitesurfingszczecin.pl, kitetrips.pl"},
+        {"art": "niveau", "text": "Flaches, weit hinaus stehtiefes Wasser ohne Welle, gut für Einsteiger und Twintip. Der Wind ist in Wrzosowo selten gleichmäßig; große Wiese zum Aufbauen.", "quelle": "kitesurfingszczecin.pl, kiteforum.pl"},
+        {"art": "gefahr", "text": "Dziwnówek: enger Einstieg zwischen Steg und einer nicht markierten tiefen Rinne für Boote; hohes Schilf stört den Start an Land.", "quelle": "kitesurfingszczecin.pl"}
+      ],
+      "hinweis": "Von Claude am 30.12.2026 eingetragen (Wunsch Tobias), ungeprüft. kitesurfingszczecin.pl: Dziwnówek nur bei SW, Wrzosowo WNW bis NNW; kitetrips.pl und kiteforum.pl: Wrzosowo auch bei W auflandig, südliche Richtungen dort böig. Sektorgrenzen und ablandig geschätzt. Vorhersagepunkt auf der Ostsee vor Dziwnów; die Bucht (Zatoka Wrzosowska) ist für die Modelle zu klein, dort bei SW und W eher weniger Wind als gerechnet. Der Ostseestrand von Dziwnów ist nicht eingetragen: keine Angaben zu Windrichtungen gefunden.",
+      "windlagen": [],
+      "spots": [
+        {"id": "dziwnowek", "name": "Dziwnówek (Bucht)", "windlagen": [{"name": "Südwest", "sektor": [200, 255], "charakter": "Flachwasser, stehtief"}], "ablandig": [[320, 100]]},
+        {"id": "wrzosowo", "name": "Wrzosowo (Bucht)", "windlagen": [{"name": "West bis Nordnordwest", "sektor": [255, 350], "charakter": "Flachwasser, stehtief, böig"}], "ablandig": [[45, 170]]}
+      ]
+    },
+    {
+      "id": "kolberg",
+      "name": "Kolberg (Kołobrzeg, Dźwirzyno)",
+      "land": "PL",
+      "typ": "meer",
+      "punkt": [54.2, 15.48],
+      "zeitzone": "Europe/Warsaw",
+      "webcams": [
+        {"name": "Kołobrzeg, Weststrand (webcamera.pl)", "url": "https://www.webcamera.pl/kamera/zachodnia-plaza-kolobrzeg/", "blick": "Weststrand von Kolberg, Blick auf die Ostsee"},
+        {"name": "Dźwirzyno, Strand (webcamera.pl)", "url": "https://dzwirzyno-plaza.webcamera.pl/", "blick": "Strand und Hafeneinfahrt von Dźwirzyno, schwenkbare Kamera", "spot": "dzwirzyno"},
+        {"name": "Resko-See (webcamera.pl)", "url": "https://dzwirzyno-kamera.webcamera.pl/", "blick": "Blick auf den Resko-See (Jezioro Resko Przymorskie) bei Dźwirzyno", "spot": "resko-see"}
+      ],
+      "infos": [
+        {"art": "tipp", "text": "Bei Südwest auf den flachen Resko-See, bei West bis Nordwest ans Meer; bei West ist Kolberg in Lee der großen Hafenmole besser als Dźwirzyno.", "quelle": "letskite.ch, surf-magazin.de"},
+        {"art": "gefahr", "text": "Buhnen vor Dźwirzyno und Kolberg: Einstieg in Dźwirzyno westlich der Hafeneinfahrt, dort stehen sie weiter auseinander.", "quelle": "surf-magazin.de, kite-and-windsurfing-guide.com"},
+        {"art": "niveau", "text": "Kolberg (Ostsee): für Könner. Resko-See: flach, am Ufer stehtief, auch für Einsteiger; bei N und NO böig.", "quelle": "unplug-kitesurf.com, dziobak.pl"}
+      ],
+      "hinweis": "Von Claude am 30.12.2026 eingetragen (Wunsch Tobias), ungeprüft. unplug-kitesurf.com: Kolberg W und WNW, Dźwirzyno NO, W, NW. surf-magazin.de: Dźwirzyno W bis NW, NO fahrbar; bei W besser Kolberg in Lee der Mole. letskite.ch: Resko-See am besten W und SW; zyciezwiatrem.pl: W dort auflandig, N sideshore. Sektorgrenzen und ablandig (Küste nach Nordnordwest offen, also SW ablandig) geschätzt. Lage Resko-See: Wasserstation Dźwirzyno laut sbt.ug.edu.pl. Vorhersagepunkt auf der Ostsee, am See bei SW eher weniger Wind.",
+      "windlagen": [],
+      "spots": [
+        {"id": "kolobrzeg", "name": "Kołobrzeg (Lee der Hafenmole)", "windlagen": [{"name": "West bis Westnordwest", "sektor": [255, 305], "charakter": "Welle"}], "ablandig": [[80, 240]]},
+        {"id": "dzwirzyno", "name": "Dźwirzyno (Ostsee)", "windlagen": [{"name": "West bis Nordwest", "sektor": [255, 330], "charakter": "Welle"}, {"name": "Nordost", "sektor": [25, 70], "charakter": "Welle"}], "ablandig": [[80, 240]]},
+        {"id": "resko-see", "name": "Resko-See (Dźwirzyno)", "punkt": [54.1492, 15.3993], "windlagen": [{"name": "Südwest bis Nordwest", "sektor": [205, 320], "charakter": "Flachwasser"}], "ablandig": [[30, 150]]}
+      ]
+    },
+    {
+      "id": "leba",
+      "name": "Łeba / Rowy",
+      "land": "PL",
+      "typ": "meer",
+      "punkt": [54.8, 17.5],
+      "zeitzone": "Europe/Warsaw",
+      "webcams": [
+        {"name": "Łeba, Strand (webcamera.pl)", "url": "https://leba.webcamera.pl/", "blick": "Strand von Łeba, Blick auf die Ostsee", "spot": "leba-mole"}
+      ],
+      "infos": [
+        {"art": "niveau", "text": "Saubere, kräftige Wellen, eher für Fortgeschrittene; in Łeba nehmen Welle und Strömung mit dem Abstand zur Mole zu.", "quelle": "surf-magazin.de"},
+        {"art": "zone", "text": "Slowinzischer Nationalpark: Kiten auf dem Łebsko-See und dem Gardno-See verboten, am Meer nur in schmalen Abschnitten erlaubt. Zum Lernen der Sarbsko-See bei Łeba.", "quelle": "deskidoplywania.pl"}
+      ],
+      "hinweis": "Von Claude am 30.12.2026 eingetragen (Wunsch Tobias), ungeprüft. surf-magazin.de: Łeba W bis WNW in Lee der Mole, ONO auf der Westseite; Rowy SW bis WSW mit den besten Wellen, dazu NO, Einstieg westlich der Flussmündung. deskidoplywania.pl: Łeba W, NW, N, NO. Sektorgrenzen und ablandig (Küste nach Nordnordwest offen) geschätzt. Rowy liegt rund 35 km westlich von Łeba und rechnet mit demselben Punkt vor Łeba. Sarbsko-See nicht als Spot eingetragen: keine Angaben zu Windrichtungen.",
+      "windlagen": [],
+      "spots": [
+        {"id": "leba-mole", "name": "Łeba (an der Hafenmole)", "windlagen": [{"name": "West bis Nord", "sektor": [255, 20], "charakter": "Welle"}, {"name": "Nordost", "sektor": [20, 80], "charakter": "Welle"}], "ablandig": [[95, 240]]},
+        {"id": "rowy", "name": "Rowy", "windlagen": [{"name": "Südwest bis West", "sektor": [220, 285], "charakter": "Welle"}, {"name": "Nordost", "sektor": [25, 70], "charakter": "Welle"}], "ablandig": [[85, 210]]}
+      ]
     },
     {
       "id": "starnberger-see",
