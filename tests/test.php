@@ -514,6 +514,23 @@ $standN = daten_laden("$tmp/action_n", ['vorhersage']);
 pruefe($rcN === 0 && str_contains(implode("\n", $ausN), 'vorhersage/0: nachgeholt') && count($standN['vorhersage']) === count($standA['vorhersage'])
        && count(glob("$tmp/action_n/vorhersage/*.ndjson.gz")) === 1 && !glob("$tmp/action_n/vorhersage/*.ndjson"),
        'Action: fehlgeschlagener Teil am Ende nachgeholt, kein Fehler, Datei gezippt' . ($rcN === 0 ? '' : ': ' . implode(' | ', array_slice($ausN, -4))));
+// ICON-2I nur fuer italienische Regionen (seit 31.12.2026); lehnt Open-Meteo es ab, ohne das Modell
+$m2i = 'wind_speed_10m_italia_meteo_arpae_icon_2i';
+pruefe(isset($standA['vorhersage']['adria-nord']['hourly'][$m2i]) && !isset($standA['vorhersage']['ammersee']['hourly'][$m2i])
+       && isset($standA['vorhersage']['adria-nord']['hourly']['wind_speed_10m_ecmwf_ifs']), 'ICON-2I: zusätzlich in Italien, nicht am Ammersee');
+$portM = $port + 12;
+$serverM = proc_open(['php', '-S', "127.0.0.1:$portM", __DIR__ . '/fake_openmeteo.php'], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipesM, null,
+                     array_merge(getenv(), ['FAKE_OHNE_MODELL' => 'italia_meteo_arpae_icon_2i']));
+for ($i = 0; $i < 50 && !@fsockopen('127.0.0.1', $portM); $i++) {
+    usleep(100000);
+}
+exec('UMKREIS_TEST_URL=' . escapeshellarg("http://127.0.0.1:$portM") . ' php ' . escapeshellarg("$ROOT/server/sammler.php")
+     . ' --action ' . escapeshellarg(__DIR__ . "/regionen_test.json") . ' ' . escapeshellarg("$tmp/action_m") . ' 2>&1', $ausM, $rcM);
+proc_terminate($serverM);
+$standM = daten_laden("$tmp/action_m", ['vorhersage']);
+pruefe($rcM === 0 && count($ausM) === 1 && str_starts_with($ausM[0], '::warning::vorhersage/')
+       && isset($standM['vorhersage']['adria-nord']['hourly']['wind_speed_10m_ecmwf_ifs']) && !isset($standM['vorhersage']['adria-nord']['hourly'][$m2i]),
+       'ICON-2I abgelehnt (HTTP 400): Region ohne das Modell geholt, Hinweis statt Fehler');
 proc_terminate($server);
 
 // ---------------------------------------------------------------
@@ -526,6 +543,7 @@ $detA = $stA['bewertung']['det'];
 pruefe($fahrbar && min($fahrbar) === $detA['von'] && max($fahrbar) + 1 === $detA['bis'], 'fahrbare Stunden = Fenster der Bewertung (' . implode(',', $fahrbar) . ')');
 pruefe(count($stA['modelle']) >= 2 && abs($stA['stunden'][$detA['von']]['ens_anteil'] - 1.0) < 1e-9
        && $stA['stunden'][$detA['von']]['ens_p10'] <= $stA['stunden'][$detA['von']]['ens_p90'], 'je Stunde Modelle, Anteil der Läufe, Spanne p10 bis p90');
+pruefe(($stA['modelle']['italia_meteo_arpae_icon_2i'] ?? null) === 'ICON-2I', 'Stundenseite nennt ICON-2I');
 pruefe($stA['von'] === $stA['fenster'][0] - STUNDEN_RAND && perzentil([1, 2, 3, 4], 0.5) === 2.5, 'gezeigt: Fenster mit Rand; Perzentil interpoliert');
 pruefe(region_stunden($adriaR, ['vorhersage' => null], $kite, $morgen) === null, 'ohne Vorhersage: keine Stundenwerte');
 // Wetter (seit 13.11.2026): Symbol und Luft je Stunde und Tag

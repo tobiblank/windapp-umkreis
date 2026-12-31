@@ -10,7 +10,7 @@
 
 const STUNDEN_MODELLNAMEN = [
     'icon_d2' => 'ICON-D2', 'icon_eu' => 'ICON-EU', 'ecmwf_ifs' => 'ECMWF', 'gfs_seamless' => 'GFS',
-    'meteofrance_arome_france_hd' => 'AROME', '_' => 'Modell',
+    'meteofrance_arome_france_hd' => 'AROME', 'italia_meteo_arpae_icon_2i' => 'ICON-2I', '_' => 'Modell',
 ];
 const STUNDEN_RAND = 2;   // so viele Stunden vor und nach dem Tagesfenster zeigen
 

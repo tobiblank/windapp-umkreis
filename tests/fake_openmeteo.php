@@ -32,6 +32,15 @@ if ($ausfall && $pfad === '/v1/forecast' && (int)@file_get_contents($ausfall) > 
     exit;
 }
 
+// Seit 31.12.2026: Umgebung FAKE_OHNE_MODELL=<Modell>: Anfragen mit diesem Modell antworten 400
+// (prueft den Rueckfall ohne Landmodell)
+$unbekannt = getenv('FAKE_OHNE_MODELL');
+if ($unbekannt && str_contains($_SERVER['REQUEST_URI'], $unbekannt)) {
+    http_response_code(400);
+    echo '{"error":true,"reason":"Unbekanntes Modell"}';
+    exit;
+}
+
 // Ersatz fuer Alplakes (seit 8.11.2026): /simulations/1d/point/simstrat/{see}/{von}/{bis}/{tiefe}
 // Wie die echte API alle 3 Stunden, ein paar Sekunden nach der vollen Stunde, von gestern
 // 1 Uhr UTC bis in 4 Tagen. Ammersee: abwechselnd 10 und 13 Grad (prueft das Fuellen der

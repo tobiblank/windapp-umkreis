@@ -97,6 +97,7 @@
     },
     {
       "id": "adria-nord",
+      "land": "IT",
       "name": "Nördliche Adria",
       "typ": "meer",
       "punkt": [

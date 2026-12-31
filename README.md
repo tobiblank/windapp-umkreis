@@ -405,7 +405,7 @@ Ergebnis am 11.11.2026 (Lauf vom 10.11.2026, 22:26 UTC):
 
 | Quelle | Inhalt | Takt als Cronjob |
 |---|---|---|
-| `vorhersage` | ICON-D2, ICON-EU, ECMWF IFS 9 km, GFS, AROME-HD: Wind, Richtung, Böen, Temperatur, Wettercode, Regen, Bewölkung; 8 Tage (bis 8.11.2026: 7) | stündlich |
+| `vorhersage` | ICON-D2, ICON-EU, ECMWF IFS 9 km, GFS, AROME-HD, in Italien dazu ICON-2I: Wind, Richtung, Böen, Temperatur, Wettercode, Regen, Bewölkung; 8 Tage (bis 8.11.2026: 7) | stündlich |
 | `ensemble` | ECMWF IFS 0,25°, 51 Läufe: Wind, Richtung, Bewölkung; 8 Tage | alle 6 h |
 | `welle` | Marine API: Wellenhöhe, -richtung, -periode, Swell; nur `typ: meer`; 8 Tage | alle 3 h |
 | `wasser` | Marine API: Meerestemperatur (`sea_surface_temperature`); nur `typ: meer`; 8 Tage | alle 6 h |
@@ -414,6 +414,8 @@ Ergebnis am 11.11.2026 (Lauf vom 10.11.2026, 22:26 UTC):
 | `hoehe` / `hoehe_ensemble` | Wind in 850 und 700 hPa, nur Regionen mit Grundströmung in dieser Höhe | stündlich / alle 6 h |
 
 Außerhalb ihres Gebiets liefert Open-Meteo für ein Modell null; das Mittel nimmt dann die übrigen.
+
+**ICON-2I für Italien** (seit 31.12.2026, Wunsch Tobias): Die Regionen mit `land: IT` bekommen in der Quelle `vorhersage` zusätzlich ICON-2I (ItaliaMeteo/ARPAE, rund 2 km, 3 Tage voraus, alle 12 Stunden neu; `italia_meteo_arpae_icon_2i`, `LANDMODELLE` in `server/sammler.php`). Es zählt im Mittel wie jedes andere Modell, danach rechnet das Mittel wie bisher weiter. Italienische Regionen stehen deshalb in eigenen Abrufen. Lehnt Open-Meteo das Modell ab (HTTP 400), holt der Sammler sie ohne ICON-2I und gibt einen gelben Hinweis am Lauf. Nicht dabei: Luftdruck, Höhenwind, Schnee-Modus und „Thermik prüfen“; wo eine fremde Prognose zählt (Gardasee Nord), ändert sich deren Chance nicht. Anlass: Ravenna am 31.12.2026 vormittags, laut Tobias vor Ort knapp 10 kn; am Vorabend sagten für 9 Uhr ICON-2I 10 kn, ICON-D2 9 kn, ECMWF 18 kn, GFS 16 kn. Ein einzelner Tag, kein Beleg für eine stärkere Gewichtung; offen ist ein Abgleich mit einer Messstation an der Küste.
 
 **Gitterzelle:** Open-Meteo wählt die Zelle standardmäßig bevorzugt an Land (`cell_selection=land`). Am 7.11.2026 lieferte das ECMWF-Ensemble für die Adria (angefragt 45,5° N) deshalb 45,75° N mit 0 m Höhe an der friaulischen Küste: alle 51 Läufe 6–11 kn, die feineren Modelle 17 kn. Meer-Regionen werden seitdem getrennt mit `cell_selection=sea` abgerufen. Seen bleiben beim Standard, weil ungeprüft ist, wie `sea` im Binnenland wirkt. Bei kleinen Seen (Kochelsee, Zeller See) liegt die Zelle deshalb womöglich an Land; prüfen über `latitude`/`longitude`/`elevation` im ersten echten Lauf. Welche Zelle geliefert wurde, steht in `latitude`/`longitude`/`elevation` jedes Eintrags.
 

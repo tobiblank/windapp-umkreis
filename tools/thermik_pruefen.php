@@ -28,7 +28,7 @@ ini_set('memory_limit', '2G');
 require __DIR__ . '/../server/web/lib/regionen.php';
 require __DIR__ . '/../server/web/lib/bewertung.php';
 
-const TP_MODELLE = 'icon_d2,icon_eu,ecmwf_ifs,gfs_seamless,meteofrance_arome_france_hd';   // wie der Sammler
+const TP_MODELLE = 'icon_d2,icon_eu,ecmwf_ifs,gfs_seamless,meteofrance_arome_france_hd';   // wie der Sammler (ohne ICON-2I fuer Italien)
 const TP_MODELLE_ERSATZ = 'icon_seamless,ecmwf_ifs025,gfs_seamless';
 const TP_HIST = 'https://historical-forecast-api.open-meteo.com/v1/forecast';
 const TP_SUCH_KM = 25;          // Kandidaten im Umkreis

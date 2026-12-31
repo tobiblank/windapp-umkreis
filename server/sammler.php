@@ -201,6 +201,14 @@ function stationen_action(array $schnee): array
     return array_filter(array_intersect_key($schnee['messnetze'] ?? [], stationen_benoetigt($schnee)), fn($n) => empty($n['abruf_stunden_utc']));
 }
 
+/**
+ * Zusaetzliche Modelle der Quelle vorhersage je Land (seit 31.12.2026, Wunsch Tobias):
+ * ICON-2I (ItaliaMeteo/ARPAE, rund 2 km, 3 Tage, alle 12 h neu) fuer die italienischen
+ * Regionen. Es zaehlt im Mittel wie jedes andere Modell. Nur Wind und Wetter, nicht
+ * Luftdruck, Hoehenwind und Schnee.
+ */
+const LANDMODELLE = ['IT' => 'italia_meteo_arpae_icon_2i'];
+
 function quellen_wind(array $katalog, string $modelle): array
 {
     $alle = $katalog['regionen'];
@@ -233,6 +241,7 @@ function quellen_wind(array $katalog, string $modelle): array
             'query'    => 'hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,'
                         . 'temperature_2m,weather_code,precipitation,cloud_cover'
                         . "&models=$modelle&wind_speed_unit=kn&forecast_days=8&timezone=UTC",
+            'landmodelle' => LANDMODELLE,
         ],
         'ensemble' => [
             'every'    => 360,
@@ -380,6 +389,32 @@ function teile(array $regionen, int $groesse): array
         }
     }
     return $out;
+}
+
+/**
+ * Wie teile(), aber Regionen eines Landes mit eigenem Modell (LANDMODELLE) in eigenen
+ * Teilen. Rueckgabe Liste von [regionen, zusatz, modell oder null]; die mit Modell zuletzt.
+ */
+function teile_mit_modell(array $regionen, int $groesse, array $landmodelle): array
+{
+    $gruppen = ['' => []];
+    foreach ($regionen as $r) {
+        $gruppen[$landmodelle[$r['land'] ?? ''] ?? ''][] = $r;
+    }
+    $out = [];
+    foreach ($gruppen as $modell => $gruppe) {
+        foreach (teile($gruppe, $groesse) as [$teil, $zusatz]) {
+            $out[] = [$teil, $zusatz, $modell !== '' ? $modell : null];
+        }
+    }
+    return $out;
+}
+
+/** Ein Modell an models= anhaengen, wenn es dort noch nicht steht */
+function query_mit_modell(string $query, string $modell): string
+{
+    return preg_replace_callback('/(?<=[&?]models=)[^&]*/', fn($m) =>
+        in_array($modell, explode(',', $m[0]), true) ? $m[0] : "$m[0],$modell", $query);
 }
 
 // ===================================================================
@@ -549,11 +584,18 @@ $bericht  = [];
  * fehlgeschlagene Teile am Ende noch einmal holen kann.
  */
 $folgeFehler = 0;
-$teilAbrufen = function (string $name, array $q, int $teilNr, array $teil, string $url) use (
-    &$bericht, &$probleme, &$folgeFehler, $DATA_DIR, $LAUF, $ACTION, $TIMEOUT, $OM_LIMIT, $OM_WARNUNG_AB
+$teilAbrufen = function (string $name, array $q, int $teilNr, array $teil, string $url, ?string $ohne = null) use (
+    &$bericht, &$probleme, &$hinweise, &$folgeFehler, $DATA_DIR, $LAUF, $ACTION, $TIMEOUT, $OM_LIMIT, $OM_WARNUNG_AB
 ): bool {
     $ids = array_column($teil, 'id');
     $r = abruf($url, $TIMEOUT, "$name/$teilNr", $bericht);
+    // Lehnt Open-Meteo den Abruf mit dem Landmodell ab (HTTP 400, etwa wenn das Modell
+    // umbenannt wird), ohne das Modell holen: sonst haetten diese Regionen gar keine Vorhersage
+    if ($r['http'] === 400 && $ohne !== null) {
+        $hinweise[] = "$name/$teilNr: Abruf mit zusaetzlichem Landmodell abgelehnt, ohne das Modell geholt";
+        $bericht[] = end($hinweise) . ': ' . substr(preg_replace('/\s+/', ' ', $r['body']), 0, 200);
+        $r = abruf($ohne, $TIMEOUT, "$name/$teilNr", $bericht);
+    }
     // Mehrere Teile hintereinander ohne Antwort: Ausfall, nicht mehr jeweils zweimal
     // wiederholen (sonst laeuft die Action bei einem Ausfall in ihr Zeitlimit)
     $folgeFehler = $r['http'] === 0 ? $folgeFehler + 1 : 0;
@@ -564,7 +606,7 @@ $teilAbrufen = function (string $name, array $q, int $teilNr, array $teil, strin
     }
 
     // Im Action-Modus nicht zaehlen: kein bleibender Zustand, Abrufe von GitHub-IPs
-    $omHeute = $ACTION ? 0.0 : om_zaehlen($DATA_DIR, om_gewicht($q['query'], count($teil)));
+    $omHeute = $ACTION ? 0.0 : om_zaehlen($DATA_DIR, om_gewicht((string)parse_url($url, PHP_URL_QUERY), count($teil)));
     if (!$ACTION && $omHeute >= $OM_LIMIT * $OM_WARNUNG_AB) {
         $warnStempel = "$DATA_DIR/.state/openmeteo.warnung";
         if (@file_get_contents($warnStempel) !== gmdate('Y-m-d')) {
@@ -611,7 +653,7 @@ $teilAbrufen = function (string $name, array $q, int $teilNr, array $teil, strin
         return false;
     }
 };
-$nachholen = [];   // Action: [name, q, teilNr, teil, url] der fehlgeschlagenen Teile
+$nachholen = [];   // Action: [name, q, teilNr, teil, url, ohne] der fehlgeschlagenen Teile
 $quelleOk = [];    // Action: Quelle ohne Fehler (nach dem Nachholen)
 
 
@@ -718,9 +760,13 @@ foreach (quellen($KATALOG, $MODELLE, $SCHNEE, $SCHNEE_MODELLE) as $name => $q) {
         }
     }
 
-    foreach (in_array($q['art'] ?? '', ['alplakes', 'lawine', 'stationen'], true) ? [] : teile($q['regionen'], $q['teil'] ?? $TEIL_GROESSE) as $teilNr => [$teil, $zusatz]) {
+    foreach (in_array($q['art'] ?? '', ['alplakes', 'lawine', 'stationen'], true) ? [] : teile_mit_modell($q['regionen'], $q['teil'] ?? $TEIL_GROESSE, $q['landmodelle'] ?? []) as $teilNr => [$teil, $zusatz, $modell]) {
         $ids = array_column($teil, 'id');
         $url = test_url($q['basis'] . '?' . koordinaten($teil) . '&' . $q['query'] . $zusatz, $ersatz);
+        $ohne = null;   // Ersatz-URL ohne das Landmodell
+        if ($modell !== null) {
+            [$ohne, $url] = [$url, query_mit_modell($url, $modell)];
+        }
         // Open-Meteo zaehlt je Minute (ein Ort und ein Ensemble-Abruf wiegen mehrfach).
         // Am 8.11.2026 (52 Regionen) gingen ensemble/0 und /1 durch, /2 bekam HTTP 429.
         // Deshalb vor jedem weiteren Ensemble-Teil eine Minute Pause.
@@ -732,9 +778,9 @@ foreach (quellen($KATALOG, $MODELLE, $SCHNEE, $SCHNEE_MODELLE) as $name => $q) {
             $bericht[] = "$name/$teilNr: Pause $pause s (Minutenlimit)";
             sleep($pause);
         }
-        if (!$teilAbrufen($name, $q, $teilNr, $teil, $url)) {
+        if (!$teilAbrufen($name, $q, $teilNr, $teil, $url, $ohne)) {
             if ($ACTION) {
-                $nachholen[] = [$name, $q, $teilNr, $teil, $url];
+                $nachholen[] = [$name, $q, $teilNr, $teil, $url, $ohne];
             } else {
                 $alleOk = false;
             }
@@ -779,13 +825,13 @@ if ($ACTION && $nachholen) {
         sleep($pause);
         $folgeFehler = 0;
         unset($GLOBALS['umkreis_abruf_wiederholungen']);
-        foreach ($nachholen as $i => [$name, $q, $teilNr, $teil, $url]) {
+        foreach ($nachholen as $i => [$name, $q, $teilNr, $teil, $url, $ohne]) {
             if ($i > 0 && (str_ends_with($name, 'ensemble') || $name === 'schnee_raster')) {
                 $pause = umkreis_wartezeit('UMKREIS_PAUSE_ENSEMBLE', 61);
                 $bericht[] = "$name/$teilNr: Pause $pause s (Minutenlimit)";
                 sleep($pause);
             }
-            if ($teilAbrufen($name, $q, $teilNr, $teil, $url)) {
+            if ($teilAbrufen($name, $q, $teilNr, $teil, $url, $ohne)) {
                 $bericht[] = "$name/$teilNr: nachgeholt";
             } else {
                 $quelleOk[$name] = false;
